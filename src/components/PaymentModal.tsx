@@ -593,7 +593,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             </div>
           ) : (
             <>
-              {/* Payment Method Switcher (Cash, QR, Split, Calculator) */}
+              {/* Payment Method Switcher (Cash, QR, Split) */}
               <div className={`grid grid-cols-3 gap-1 p-0.5 bg-slate-100 rounded-xl mb-2 shrink-0`}>
                 <button
                   type="button"
