@@ -1,0 +1,525 @@
+import React, {useEffect, useState} from 'react';
+import {ArrowLeft, ChevronLeft, Settings, User} from 'lucide-react';
+import {BlankLabelStudio} from './components/BlankLabelStudio';
+import {CalculatorView} from './components/CalculatorView';
+import {HistoryView} from './components/HistoryView';
+import {OrderLabelModal} from './components/OrderLabelModal';
+import {PaymentModal} from './components/PaymentModal';
+import {PosTerminal} from './components/PosTerminal';
+import {SettingsView} from './components/SettingsView';
+import {SideMenuDrawer} from './components/SideMenuDrawer';
+import {VideoStudioView} from './components/VideoStudioView';
+import {VideoUrlPlayer} from './components/VideoUrlPlayer';
+import type {
+  MediaSettings,
+  MotionPresetId,
+  PaymentMethod,
+  StoreSettings,
+  TabId,
+  Transaction,
+  VideoSourceType,
+} from './types/pos';
+import {formatThaiDateTime, generateReceiptNo} from './utils/format';
+import {
+  clearUploadedVideo,
+  getUploadedVideo,
+  saveUploadedVideo,
+} from './utils/mediaDb';
+import {inferVideoMimeType} from './utils/videoSource';
+
+const SETTINGS_STORAGE_KEY = 'grab_driver_pos_settings_v4';
+const SCOOPY_PREFILL_FLAG_KEY = 'grab_driver_pos_scoopy_prefill_v1';
+const MEDIA_STORAGE_KEY = 'grab_driver_pos_media_v3';
+const MEDIA_MULTIPRESET_MIGRATION_KEY = 'grab_driver_pos_multipreset_init_v1';
+const HISTORY_STORAGE_KEY = 'smart_pos_history_v1';
+
+const DEFAULT_SETTINGS: StoreSettings = {
+  storeName: 'ยินดีต้อนรับ',
+  welcomeTitle: 'ยินดีต้อนรับ',
+  welcomeSubtitle: 'ขอบคุณที่ใช้บริการ',
+  headerLogoDataUrl: '',
+  driverName: 'ธนากร ราชพันแสน',
+  driverSubInfo: 'Scoopy-i',
+  footerText: 'ขอบคุณที่ใช้บริการ',
+  promptPayId: '0812345678',
+  promptPayAccountName: 'บัญชีรับเงินพร้อมเพย์',
+  soundEnabled: true,
+};
+
+const DEFAULT_MEDIA: MediaSettings = {
+  sourceType: 'preset',
+  presetId: 'convenience-promo',
+  selectedPresets: ['convenience-promo', 'promptpay-guide', 'express-ride', 'grab-sticker-sheet'],
+  presetMultiPlay: true,
+  presetIntervalSec: 6,
+  transitionEffect: 'random',
+  customPresetImageDataUrl: '',
+  customPresetAccentLine: '',
+  customPresetHeadline: '',
+  customPresetSubline: '',
+  videoUrl: '',
+  uploadedVideoName: '',
+  autoplay: true,
+  loop: true,
+  muted: true,
+  rotationEnabled: false,
+  rotationIntervalSec: 10,
+  rotationSources: ['preset'],
+  marqueeEnabled: true,
+  marqueeText:
+    'สะดวก ง่าย จ่ายได้ทุกช่องทาง · รองรับเงินสด QR พร้อมเพย์ และแบ่งจ่ายผสม เงินสด + พร้อมเพย์ · ขอบคุณที่ใช้บริการ',
+  marqueeSpeed: 'medium',
+  marqueeStyle: 'scroll',
+  marqueeBlink: false,
+  marqueePosition: 'bottom',
+  marqueeTheme: 'green',
+  marqueeSize: 'md',
+};
+
+function loadFromStorage<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return {...fallback, ...JSON.parse(raw)};
+  } catch {
+    return fallback;
+  }
+}
+
+function loadHistoryFromStorage(): Transaction[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadInitialMedia(): MediaSettings {
+  const loaded = loadFromStorage(MEDIA_STORAGE_KEY, DEFAULT_MEDIA);
+  try {
+    const migrated = localStorage.getItem(MEDIA_MULTIPRESET_MIGRATION_KEY);
+    if (!migrated) {
+      localStorage.setItem(MEDIA_MULTIPRESET_MIGRATION_KEY, '1');
+      const currentSelected: MotionPresetId[] = Array.isArray(loaded.selectedPresets)
+        ? loaded.selectedPresets
+        : [];
+      const defaultRotationPresets: MotionPresetId[] = [
+        'convenience-promo',
+        'promptpay-guide',
+        'express-ride',
+        'grab-sticker-sheet',
+      ];
+      const mergedSelected: MotionPresetId[] =
+        currentSelected.length > 1
+          ? currentSelected
+          : Array.from(new Set<MotionPresetId>([loaded.presetId, ...defaultRotationPresets]));
+      return {
+        ...loaded,
+        presetMultiPlay: true,
+        selectedPresets: mergedSelected,
+        presetIntervalSec: loaded.presetIntervalSec || 6,
+        transitionEffect: loaded.transitionEffect || 'random',
+      };
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return loaded;
+}
+
+function loadInitialSettings(): StoreSettings {
+  const loaded = loadFromStorage(SETTINGS_STORAGE_KEY, DEFAULT_SETTINGS);
+  try {
+    const prefilled = localStorage.getItem(SCOOPY_PREFILL_FLAG_KEY);
+    if (!prefilled) {
+      localStorage.setItem(SCOOPY_PREFILL_FLAG_KEY, '1');
+      if (!loaded.driverSubInfo?.trim()) {
+        return {...loaded, driverSubInfo: 'Scoopy-i'};
+      }
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return loaded;
+}
+
+const TAB_TITLES: Record<TabId, string> = {
+  home: 'หน้าแรก',
+  calculator: 'เครื่องคิดเลข',
+  player: 'เครื่องเล่นวิดีโอ URL',
+  history: 'รายได้และประวัติบิล',
+  settings: 'ตั้งค่าทั้งหมด',
+  video: 'วิดีโอและภาพเคลื่อนไหว',
+  'label-studio': 'สร้างกระดาษเปล่า',
+};
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<TabId>('home');
+  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
+  const [now, setNow] = useState<Date>(() => new Date());
+
+  const [settings, setSettings] = useState<StoreSettings>(() => loadInitialSettings());
+  const [media, setMedia] = useState<MediaSettings>(() => loadInitialMedia());
+  const [transactions, setTransactions] = useState<Transaction[]>(() =>
+    loadHistoryFromStorage(),
+  );
+
+  const [uploadedVideoUrl, setUploadedVideoUrl] = useState<string | null>(null);
+  const [checkoutState, setCheckoutState] = useState<{
+    isOpen: boolean;
+    amount: number;
+    method: PaymentMethod;
+  }>({
+    isOpen: false,
+    amount: 0,
+    method: 'promptpay',
+  });
+  const [resetSignal, setResetSignal] = useState<number>(0);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [isOrderLabelOpen, setIsOrderLabelOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 15000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [settings]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MEDIA_STORAGE_KEY, JSON.stringify(media));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [media]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(transactions));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [transactions]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getUploadedVideo().then((blob) => {
+      if (cancelled || !blob) return;
+      const nextUrl = URL.createObjectURL(blob);
+      setUploadedVideoUrl((prev) => prev ?? nextUrl);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const currentUrl = uploadedVideoUrl;
+    return () => {
+      if (currentUrl) {
+        URL.revokeObjectURL(currentUrl);
+      }
+    };
+  }, [uploadedVideoUrl]);
+
+  const handleUploadVideo = async (file: File) => {
+    const playBlob = file.type
+      ? file
+      : new Blob([file], {type: inferVideoMimeType(file.name)});
+    const nextUrl = URL.createObjectURL(playBlob);
+    setUploadedVideoUrl(nextUrl);
+    setMedia((prev) => {
+      const prevSources: VideoSourceType[] =
+        Array.isArray(prev.rotationSources) && prev.rotationSources.length > 0
+          ? prev.rotationSources
+          : ['preset', 'uploaded', 'url'];
+      const nextSources: VideoSourceType[] = prevSources.includes('uploaded')
+        ? prevSources
+        : [...prevSources, 'uploaded'];
+      return {
+        ...prev,
+        sourceType: 'uploaded',
+        uploadedVideoName: file.name,
+        rotationSources: nextSources,
+      };
+    });
+    await saveUploadedVideo(file);
+  };
+
+  const handleRemoveUploadedVideo = async () => {
+    await clearUploadedVideo();
+    setUploadedVideoUrl(null);
+    setMedia((prev) => ({
+      ...prev,
+      sourceType: 'preset',
+      uploadedVideoName: '',
+    }));
+  };
+
+  const handleOpenCheckout = (amount: number, initialMethod: PaymentMethod) => {
+    if (amount <= 0) return;
+    setCheckoutState({
+      isOpen: true,
+      amount,
+      method: initialMethod,
+    });
+  };
+
+  const handleCompletePayment = (payload: {
+    method: PaymentMethod;
+    cashReceived: number;
+    changeAmount: number;
+    qrAmount: number;
+    cashPart: number;
+    note?: string;
+  }): Transaction => {
+    const newTx: Transaction = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      receiptNo: generateReceiptNo(transactions.length),
+      createdAt: new Date().toISOString(),
+      totalAmount: checkoutState.amount,
+      ...payload,
+    };
+    setTransactions((prev) => [newTx, ...prev]);
+    setResetSignal((s) => s + 1);
+    return newTx;
+  };
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Ignore fullscreen API restrictions in embedded iframes
+    }
+  };
+
+  return (
+    <div className={`app-shell h-dvh flex flex-col bg-[#F3F5F7] text-[#1A1D1F] ${activeTab === 'home' ? 'app-shell-home' : ''}`}>
+      {activeTab === 'label-studio' ? (
+        <BlankLabelStudio
+          settings={settings}
+          onBackHome={() => setActiveTab('home')}
+        />
+      ) : (
+        <>
+          {/* Grab Driver Top Bar with Side-Slide Settings Tab */}
+          <header className="app-header sticky top-0 z-45 bg-white border-b border-slate-200/90 shadow-2xs pt-safe w-full overflow-hidden shrink-0">
+            <div className="max-w-7xl mx-auto pl-2.5 sm:pl-5 pr-0 py-1.5 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3.5">
+              {/* Left Side: Logo in Defined Frame + Driver & Vehicle Info */}
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0 max-w-[50%] sm:max-w-md shrink">
+                <div className="w-12 h-12 sm:w-15 sm:h-15 md:w-16 md:h-16 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-slate-50 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
+                  {settings.headerLogoDataUrl ? (
+                    <img
+                      src={settings.headerLogoDataUrl}
+                      alt="โลโก้ร้าน"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 text-[#00B14F]">
+                      <User className="w-5 h-5 sm:w-6 sm:h-6" />
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-col items-start justify-center min-w-0">
+                  {settings.driverName.trim() && (
+                    <p className="font-display font-extrabold text-[clamp(13px,3.4vw,18px)] sm:text-lg md:text-xl text-[#1A1D1F] leading-snug truncate max-w-full">
+                      {settings.driverName.trim()}
+                    </p>
+                  )}
+                  {settings.driverSubInfo?.trim() && (
+                    <p className="font-display font-bold text-[clamp(11px,2.8vw,14px)] sm:text-sm md:text-base text-[#00883D] leading-none mt-0.5 truncate max-w-full">
+                      {settings.driverSubInfo.trim()}
+                    </p>
+                  )}
+                  <time
+                    dateTime={now.toISOString()}
+                    className="text-[10px] sm:text-xs font-mono-tabular font-medium text-slate-500 leading-none mt-1 truncate max-w-full whitespace-nowrap tabular-nums"
+                  >
+                    {formatThaiDateTime(now)}
+                  </time>
+                </div>
+              </div>
+
+              {/* Right Side: Welcome Message + Slide Settings Button (Strictly Bounded) */}
+              <div className="flex items-center justify-end gap-1.5 sm:gap-3 min-w-0 flex-1">
+                {(settings.welcomeTitle.trim() || settings.welcomeSubtitle.trim()) && (
+                  <div className="flex flex-col items-end justify-center text-right min-w-0 flex-1">
+                    {settings.welcomeTitle.trim() && (
+                      <h1 className="font-display font-black text-[clamp(14px,3.8vw,26px)] sm:text-2xl md:text-3xl text-[#00883D] leading-tight tracking-tight truncate max-w-full">
+                        {settings.welcomeTitle.trim()}
+                      </h1>
+                    )}
+                    {settings.welcomeSubtitle.trim() && (
+                      <p className="font-display font-medium text-[10px] sm:text-xs md:text-sm text-slate-500 leading-none mt-0.5 truncate max-w-full">
+                        {settings.welcomeSubtitle.trim()}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setIsDrawerOpen(true)}
+                  aria-label="เปิดแถบเมนูและตั้งค่าด้านข้าง"
+                  className="h-10 sm:h-12 pl-2 sm:pl-3 pr-2.5 sm:pr-3.5 rounded-l-2xl bg-[#00B14F] hover:bg-[#009944] text-white flex items-center gap-1 sm:gap-1.5 shadow-xs shrink-0 cursor-pointer transition-colors active:translate-x-0.5"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
+                  <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5" />
+                  <span className="hidden sm:inline font-display font-bold text-xs sm:text-sm whitespace-nowrap">
+                    ตั้งค่า
+                  </span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* Main Content Workspace */}
+          <main className={`app-main flex-1 min-h-0 w-full max-w-7xl mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 pb-safe ${activeTab === 'home' ? 'app-main-home' : 'overflow-y-auto'}`}>
+            {activeTab !== 'home' && (
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setActiveTab('home')}
+              className="h-10 px-3.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-display font-semibold text-[#1A1D1F] flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <ArrowLeft className="w-4 h-4 text-[#00B14F]" />
+              <span>กลับหน้าคิดเงิน</span>
+            </button>
+            <h2 className="font-display font-bold text-sm sm:text-base text-slate-700 truncate">
+              {TAB_TITLES[activeTab]}
+            </h2>
+          </div>
+        )}
+
+        {(activeTab === 'home' || activeTab === 'calculator') && (
+          <div className={activeTab === 'home' ? '' : 'hidden'}>
+          <PosTerminal
+            media={media}
+            uploadedVideoUrl={uploadedVideoUrl}
+            soundEnabled={settings.soundEnabled}
+            recentTransactions={transactions}
+            resetSignal={resetSignal}
+            onCheckout={handleOpenCheckout}
+            onOpenOrderLabel={() => setIsOrderLabelOpen(true)}
+            onOpenCalculator={() => setActiveTab('calculator')}
+            onOpenVideoStudio={() => setActiveTab('video')}
+            onOpenHistory={() => setActiveTab('history')}
+          />
+          </div>
+        )}
+
+        {activeTab === 'calculator' && <CalculatorView onBack={() => setActiveTab('home')} />}
+
+        {activeTab === 'history' && (
+          <HistoryView
+            transactions={transactions}
+            onClearAll={() => setTransactions([])}
+            onDeleteOne={(id) =>
+              setTransactions((prev) => prev.filter((item) => item.id !== id))
+            }
+          />
+        )}
+
+        {activeTab === 'settings' && (
+          <SettingsView
+            settings={settings}
+            onUpdate={setSettings}
+            onResetDefaults={() => setSettings(DEFAULT_SETTINGS)}
+            isFullscreen={isFullscreen}
+            onToggleFullscreen={toggleFullscreen}
+          />
+        )}
+
+        {activeTab === 'video' && (
+          <VideoStudioView
+            media={media}
+            uploadedVideoUrl={uploadedVideoUrl}
+            onUpdateMedia={setMedia}
+            onUploadVideo={handleUploadVideo}
+            onRemoveUploadedVideo={handleRemoveUploadedVideo}
+            onOpenUrlPlayer={() => setActiveTab('player')}
+          />
+        )}
+
+        {activeTab === 'player' && (
+          <VideoUrlPlayer
+            initialUrl={media.videoUrl}
+            onPlayUrl={(validUrl) =>
+              setMedia((prev) => ({
+                ...prev,
+                videoUrl: validUrl,
+              }))
+            }
+          />
+        )}
+
+          </main>
+
+          {/* Clean Footer (Desktop & Tablet) */}
+          <footer className="hidden md:block mt-auto bg-white border-t border-slate-200/80">
+            <div className="max-w-7xl mx-auto px-6 h-11 flex items-center justify-between text-xs text-slate-500">
+              <span className="font-display font-semibold text-[#00883D]">{settings.footerText}</span>
+              <span>รองรับเงินสด · QR พร้อมเพย์ · และจ่ายผสม</span>
+            </div>
+          </footer>
+        </>
+      )}
+
+      <SideMenuDrawer
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        settings={settings}
+        onUpdateSettings={setSettings}
+        media={media}
+        onUpdateMedia={setMedia}
+        transactionCount={transactions.length}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={toggleFullscreen}
+      />
+
+      <PaymentModal
+        isOpen={checkoutState.isOpen}
+        totalAmount={checkoutState.amount}
+        initialMethod={checkoutState.method}
+        settings={settings}
+        media={media}
+        now={now}
+        onClose={() => setCheckoutState((prev) => ({...prev, isOpen: false}))}
+        onComplete={handleCompletePayment}
+      />
+
+      <OrderLabelModal
+        isOpen={isOrderLabelOpen}
+        onClose={() => setIsOrderLabelOpen(false)}
+        onOpenBlankLabel={() => {
+          setIsOrderLabelOpen(false);
+          setActiveTab('label-studio');
+        }}
+      />
+    </div>
+  );
+}

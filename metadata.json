@@ -1,0 +1,6 @@
+{
+  "name": "Grab Driver Style POS — ระบบรับชำระเงิน",
+  "description": "แอพคิดเงินและรับชำระเงินสไตล์ Grab Driver รองรับวิดีโอ ข้อความเคลื่อนไหว เงินสด QR พร้อมเพย์ และจ่ายผสม เงินสด+พร้อมเพย์",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

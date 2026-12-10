@@ -1,0 +1,399 @@
+import React, {useRef, useState} from 'react';
+import {Check, ImagePlus, Maximize2, Minimize2, RotateCcw, Smartphone, Trash2, Volume2, VolumeX, X} from 'lucide-react';
+import type {StoreSettings} from '../types/pos';
+import {formatPromptPayDisplay, validatePromptPayId} from '../utils/promptpay';
+import {PromptPayQr} from './PromptPayQr';
+import {PWAInstallButton} from './PWAInstallButton';
+
+interface SettingsViewProps {
+  settings: StoreSettings;
+  onUpdate: (next: StoreSettings) => void;
+  onResetDefaults: () => void;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
+}
+
+export const SettingsView: React.FC<SettingsViewProps> = ({
+  settings,
+  onUpdate,
+  onResetDefaults,
+  isFullscreen = false,
+  onToggleFullscreen,
+}) => {
+  const [savedFeedback, setSavedFeedback] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const ppValidation = validatePromptPayId(settings.promptPayId);
+
+  const handleFieldChange = <K extends keyof StoreSettings>(key: K, value: StoreSettings[K]) => {
+    onUpdate({...settings, [key]: value});
+    setSavedFeedback(true);
+    setTimeout(() => setSavedFeedback(false), 1800);
+  };
+
+  const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      if (!result) return;
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 512;
+        const scale = Math.min(1, maxDim / Math.max(img.width || maxDim, img.height || maxDim));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          handleFieldChange('headerLogoDataUrl', canvas.toDataURL('image/png'));
+        } else {
+          handleFieldChange('headerLogoDataUrl', result);
+        }
+      };
+      img.src = result;
+    };
+    reader.readAsDataURL(file);
+    if (logoInputRef.current) logoInputRef.current.value = '';
+  };
+
+  return (
+    <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h2 className="font-display font-bold text-lg text-[#1A1D1F]">
+              ตั้งค่าโปรไฟล์และพร้อมเพย์
+            </h2>
+            <p className="text-xs text-slate-500">
+              ข้อมูลถูกบันทึกอัตโนมัติลงในอุปกรณ์ของคุณ
+            </p>
+          </div>
+          {savedFeedback && (
+            <span className="text-xs font-semibold text-[#00B14F] flex items-center gap-1">
+              <Check className="w-4 h-4" />
+              บันทึกแล้ว
+            </span>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              ข้อความกล่องด้านบน (เช่น ยินดีต้อนรับ)
+            </label>
+            <div className="relative">
+              <input
+                type="text"
+                value={settings.welcomeTitle}
+                onChange={(e) => handleFieldChange('welcomeTitle', e.target.value)}
+                placeholder="เว้นว่างได้หากต้องการลบข้อความ"
+                className="w-full h-11 pl-3.5 pr-9 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
+              />
+              {settings.welcomeTitle && (
+                <button
+                  type="button"
+                  onClick={() => handleFieldChange('welcomeTitle', '')}
+                  aria-label="ลบข้อความด้านบน"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              ข้อความรองด้านบน (ไม่บังคับ)
+            </label>
+            <div className="relative">
+              <input
+                type="text"
+                value={settings.welcomeSubtitle}
+                onChange={(e) => handleFieldChange('welcomeSubtitle', e.target.value)}
+                placeholder="เว้นว่างได้หากต้องการลบข้อความ"
+                className="w-full h-11 pl-3.5 pr-9 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
+              />
+              {settings.welcomeSubtitle && (
+                <button
+                  type="button"
+                  onClick={() => handleFieldChange('welcomeSubtitle', '')}
+                  aria-label="ลบข้อความรองด้านบน"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              ชื่อไดรเวอร์ (แสดงด้านบนซ้าย)
+            </label>
+            <div className="relative">
+              <input
+                type="text"
+                value={settings.driverName}
+                onChange={(e) => handleFieldChange('driverName', e.target.value)}
+                placeholder="เว้นว่างได้หากต้องการลบข้อความ"
+                className="w-full h-11 pl-3.5 pr-9 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
+              />
+              {settings.driverName && (
+                <button
+                  type="button"
+                  onClick={() => handleFieldChange('driverName', '')}
+                  aria-label="ลบชื่อไดรเวอร์"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              ข้อมูลรถ / รหัสไดรเวอร์ (ไม่บังคับ)
+            </label>
+            <div className="relative">
+              <input
+                type="text"
+                value={settings.driverSubInfo ?? ''}
+                onChange={(e) => handleFieldChange('driverSubInfo', e.target.value)}
+                placeholder="เช่น ทะเบียน กข 1234"
+                className="w-full h-11 pl-3.5 pr-9 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
+              />
+              {settings.driverSubInfo && (
+                <button
+                  type="button"
+                  onClick={() => handleFieldChange('driverSubInfo', '')}
+                  aria-label="ลบข้อมูลรถ"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              ข้อความท้ายหน้าจอ (Footer)
+            </label>
+            <div className="relative">
+              <input
+                type="text"
+                value={settings.footerText}
+                onChange={(e) => handleFieldChange('footerText', e.target.value)}
+                placeholder="เว้นว่างได้หากต้องการลบข้อความ"
+                className="w-full h-11 pl-3.5 pr-9 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
+              />
+              {settings.footerText && (
+                <button
+                  type="button"
+                  onClick={() => handleFieldChange('footerText', '')}
+                  aria-label="ลบข้อความท้ายหน้าจอ"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="sm:col-span-2 pt-1">
+            <label className="block text-xs font-semibold text-slate-700 mb-2">
+              รูปภาพ / โลโก้ หน้าข้อความด้านบน
+            </label>
+            <input
+              ref={logoInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+              onChange={handleLogoFileChange}
+              className="hidden"
+            />
+            <div className="flex items-center gap-3 flex-wrap">
+              <div className="w-14 h-14 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
+                {settings.headerLogoDataUrl ? (
+                  <img
+                    src={settings.headerLogoDataUrl}
+                    alt="ตัวอย่างโลโก้"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <ImagePlus className="w-5 h-5 text-slate-400" />
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => logoInputRef.current?.click()}
+                className="h-10 px-4 rounded-xl bg-[#EAFBF1] hover:bg-[#D7F5E3] text-[#00883D] text-xs font-display font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <ImagePlus className="w-4 h-4" />
+                <span>{settings.headerLogoDataUrl ? 'เปลี่ยนรูป / โลโก้' : 'อัปโหลดรูป / โลโก้'}</span>
+              </button>
+              {settings.headerLogoDataUrl && (
+                <button
+                  type="button"
+                  onClick={() => handleFieldChange('headerLogoDataUrl', '')}
+                  className="h-10 px-3 rounded-xl border border-rose-200 hover:bg-rose-50 text-rose-600 text-xs font-display font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>ลบรูป</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-3 border-t border-slate-100 space-y-4">
+          <h3 className="font-display font-bold text-sm text-[#1A1D1F]">
+            บัญชีรับเงิน QR พร้อมเพย์ (PromptPay)
+          </h3>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                เบอร์มือถือ (10 หลัก) หรือ เลขผู้เสียภาษี (13 หลัก)
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={settings.promptPayId}
+                onChange={(e) => handleFieldChange('promptPayId', e.target.value)}
+                placeholder="เช่น 0812345678"
+                className={`w-full h-11 px-3.5 rounded-xl border text-sm font-mono-tabular focus:outline-none ${
+                  ppValidation.valid
+                    ? 'border-slate-200 focus:border-[#00B14F]'
+                    : 'border-amber-400 focus:border-amber-600 bg-amber-50/40'
+                }`}
+              />
+              {!ppValidation.valid && (
+                <p className="text-[11px] text-amber-700 mt-1">{ppValidation.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                ชื่อบัญชีแสดงบนหน้าจอ QR
+              </label>
+              <input
+                type="text"
+                value={settings.promptPayAccountName}
+                onChange={(e) => handleFieldChange('promptPayAccountName', e.target.value)}
+                placeholder="เช่น พาร์ทเนอร์คนขับ"
+                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#EAFBF1] flex items-center justify-center text-[#00B14F]">
+              {settings.soundEnabled ? (
+                <Volume2 className="w-5 h-5" />
+              ) : (
+                <VolumeX className="w-5 h-5 text-slate-400" />
+              )}
+            </div>
+            <div>
+              <p className="font-display font-semibold text-sm text-slate-800">
+                เสียงปุ่มกดและเสียงแจ้งเตือนรับเงิน
+              </p>
+              <p className="text-xs text-slate-500">
+                เปิดเสียงติ๊ดเวลาสัมผัสปุ่มตัวเลขและเสียงเมื่อชำระเงินสำเร็จ
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.soundEnabled}
+            onClick={() => handleFieldChange('soundEnabled', !settings.soundEnabled)}
+            className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
+              settings.soundEnabled ? 'bg-[#00B14F]' : 'bg-slate-300'
+            }`}
+          >
+            <div
+              className={`w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
+                settings.soundEnabled ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#EAFBF1] flex items-center justify-center text-[#00883D] shrink-0">
+              <Smartphone className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="font-display font-semibold text-sm text-slate-800">
+                โหมดเต็มจอและติดตั้งลงเครื่อง (PWA / APK)
+              </p>
+              <p className="text-xs text-slate-500">
+                ซ่อนแถบเบราว์เซอร์เพื่อแสดงผลเต็มหน้าจอบนมือถือและแท็บเล็ต
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton />
+            {onToggleFullscreen && (
+              <button
+                type="button"
+                onClick={onToggleFullscreen}
+                className="h-9 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-display font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer"
+              >
+                {isFullscreen ? (
+                  <Minimize2 className="w-3.5 h-3.5" />
+                ) : (
+                  <Maximize2 className="w-3.5 h-3.5" />
+                )}
+                <span>{isFullscreen ? 'ย่อหน้าจอ' : 'แสดงเต็มจอ'}</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="pt-3 border-t border-slate-100 flex justify-end">
+          <button
+            type="button"
+            onClick={onResetDefaults}
+            className="h-10 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-display font-semibold text-slate-600 flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>คืนค่าเริ่มต้น</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col items-center text-center">
+        <h3 className="font-display font-bold text-base text-[#1A1D1F] mb-1">
+          ตัวอย่าง QR พร้อมเพย์หน้าร้าน
+        </h3>
+        <p className="text-xs text-slate-500 mb-4">
+          ทดสอบสแกนด้วยแอปธนาคาร (ตัวอย่างยอด ฿ 1.00)
+        </p>
+
+        <PromptPayQr promptPayId={settings.promptPayId} amount={1} size={196} />
+
+        <div className="mt-4 text-xs text-slate-600 space-y-0.5">
+          <p className="font-semibold text-[#1A1D1F]">
+            {settings.promptPayAccountName || settings.storeName}
+          </p>
+          <p className="font-mono-tabular text-slate-500">
+            หมายเลขพร้อมเพย์: {formatPromptPayDisplay(settings.promptPayId)}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
