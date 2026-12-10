@@ -828,3 +828,105 @@
     min-height: 40px;
   }
 }
+
+
+/* Split-screen / Samsung Multi Window: compact header and preserve usable POS controls. */
+@media (max-width: 600px) and (max-height: 680px) {
+  .app-shell-home .app-header > div {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+  }
+  .app-shell-home .app-header > div > div:first-child > div:first-child {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 9px !important;
+  }
+  .app-shell-home .app-main-home {
+    padding: 3px 5px calc(env(safe-area-inset-bottom, 0px) + 2px) !important;
+  }
+  .app-shell-home .pos-home-grid {
+    grid-template-rows: minmax(64px, 0.52fr) minmax(0, 1.48fr);
+    gap: 3px;
+  }
+  .app-shell-home .pos-main-column {
+    gap: 3px !important;
+  }
+  .app-shell-home .pos-payment-actions {
+    flex-basis: clamp(30px, 8dvh, 36px);
+    gap: 3px !important;
+  }
+  .app-shell-home .pos-payment-actions > button {
+    border-radius: 8px !important;
+    padding-left: 1px !important;
+    padding-right: 1px !important;
+  }
+  .app-shell-home .pos-payment-actions svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+  .app-shell-home .pos-payment-actions span {
+    font-size: clamp(6px, 1.65vw, 8px) !important;
+    line-height: 1 !important;
+  }
+  .app-shell-home .pos-main-column > div:first-child h2 {
+    font-size: clamp(11px, 2.8vw, 14px) !important;
+  }
+  .app-shell-home .pos-main-column [data-testid="amount-display"],
+  .app-shell-home .pos-main-column > div:first-child span {
+    font-size: clamp(25px, 6vw, 34px) !important;
+  }
+  .app-shell-home .pos-keypad {
+    gap: 3px !important;
+  }
+  .app-shell-home .pos-keypad > div {
+    gap: 3px !important;
+  }
+  .app-shell-home .pos-keypad button {
+    border-radius: 10px !important;
+    font-size: clamp(16px, 4.4vw, 22px) !important;
+  }
+}
+
+/* In a short landscape split window, place video and register side by side. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .app-shell-home .app-header > div {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+  }
+  .app-shell-home .app-header > div > div:first-child > div:first-child {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .app-shell-home .app-main-home {
+    padding: 3px 5px calc(env(safe-area-inset-bottom, 0px) + 2px) !important;
+  }
+  .app-shell-home .pos-home-grid {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .app-shell-home .pos-banner-column,
+  .app-shell-home .pos-main-column {
+    grid-row: 1;
+  }
+  .app-shell-home .pos-banner-column { grid-column: 1; }
+  .app-shell-home .pos-main-column { grid-column: 2; }
+  .app-shell-home .pos-main-column {
+    gap: 3px !important;
+  }
+  .app-shell-home .pos-payment-actions {
+    flex-basis: clamp(28px, 9dvh, 34px);
+    gap: 2px !important;
+  }
+  .app-shell-home .pos-payment-actions span {
+    font-size: clamp(6px, 1.25vw, 8px) !important;
+  }
+  .app-shell-home .pos-keypad,
+  .app-shell-home .pos-keypad > div {
+    gap: 3px !important;
+  }
+  .app-shell-home .pos-keypad button {
+    border-radius: 8px !important;
+    font-size: clamp(14px, 2.3vw, 20px) !important;
+  }
+}
