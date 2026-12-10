@@ -1,5 +1,5 @@
 import React, {useRef, useState} from 'react';
-import {Check, ImagePlus, Maximize2, Minimize2, RotateCcw, Smartphone, Trash2, Volume2, VolumeX, X} from 'lucide-react';
+import {Bluetooth, Check, ImagePlus, Maximize2, Minimize2, RotateCcw, Smartphone, Trash2, Volume2, VolumeX, X} from 'lucide-react';
 import type {StoreSettings} from '../types/pos';
 import {formatPromptPayDisplay, validatePromptPayId} from '../utils/promptpay';
 import {PromptPayQr} from './PromptPayQr';
@@ -21,6 +21,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onToggleFullscreen,
 }) => {
   const [savedFeedback, setSavedFeedback] = useState(false);
+  const [printerDevice, setPrinterDevice] = useState<any>(null);
+  const [printerStatus, setPrinterStatus] = useState('ยังไม่ได้เชื่อมต่อ');
+  const [printerBusy, setPrinterBusy] = useState(false);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
   const ppValidation = validatePromptPayId(settings.promptPayId);
 
@@ -28,6 +31,25 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     onUpdate({...settings, [key]: value});
     setSavedFeedback(true);
     setTimeout(() => setSavedFeedback(false), 1800);
+  };
+
+  const connectBlePrinter = async () => {
+    const bluetooth = (navigator as any).bluetooth;
+    if (!bluetooth?.requestDevice) { setPrinterStatus('WebView นี้ไม่รองรับ Bluetooth LE'); return; }
+    setPrinterBusy(true);
+    try {
+      const device = await bluetooth.requestDevice({acceptAllDevices: true, optionalServices: ['battery_service']});
+      device.addEventListener('gattserverdisconnected', () => { setPrinterDevice(null); setPrinterStatus('ตัดการเชื่อมต่อแล้ว'); });
+      if (!device.gatt) throw new Error('อุปกรณ์ไม่มี GATT service');
+      await device.gatt.connect();
+      setPrinterDevice(device);
+      setPrinterStatus('เชื่อมต่อ BLE แล้ว: ' + (device.name || 'Bluetooth device'));
+    } catch (error) { setPrinterStatus(error instanceof Error ? error.message : 'ไม่สามารถเชื่อมต่อได้'); }
+    finally { setPrinterBusy(false); }
+  };
+  const disconnectBlePrinter = () => {
+    try { printerDevice?.gatt?.disconnect(); }
+    finally { setPrinterDevice(null); setPrinterStatus('ตัดการเชื่อมต่อแล้ว'); }
   };
 
   const handleLogoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -291,6 +313,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               />
             </div>
           </div>
+        </div>
+
+        <div className="pt-4 border-t border-slate-100 space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#EAFBF1] flex items-center justify-center text-[#00883D]"><Bluetooth className="w-5 h-5" /></div>
+            <div><p className="font-display font-semibold text-sm text-slate-800">เครื่องพิมพ์ Bluetooth (BLE)</p><p className="text-xs text-slate-500">ค้นหาและเชื่อมต่ออุปกรณ์ Bluetooth Low Energy</p></div>
+          </div>
+          <p className="text-xs text-slate-600 break-words">{printerStatus}</p>
+          <div className="flex gap-2">
+            <button type="button" disabled={printerBusy || !!printerDevice} onClick={connectBlePrinter} className="h-10 px-4 rounded-xl bg-[#00883D] text-white text-sm font-bold disabled:opacity-50">{printerBusy ? 'กำลังค้นหา…' : 'ค้นหา / เชื่อมต่อ'}</button>
+            <button type="button" disabled={!printerDevice} onClick={disconnectBlePrinter} className="h-10 px-4 rounded-xl border border-slate-200 text-slate-700 text-sm font-bold disabled:opacity-50">ตัดการเชื่อมต่อ</button>
+          </div>
+          <p className="text-[11px] text-amber-700">ข้อจำกัด: ใช้ได้เฉพาะอุปกรณ์ที่รองรับ BLE และ Android WebView ที่อนุญาต Web Bluetooth เท่านั้น เครื่องพิมพ์ Bluetooth Classic (SPP) และรุ่นที่ใช้ SDK เฉพาะยังไม่รองรับในส่วนนี้</p>
         </div>
 
         <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-4">
