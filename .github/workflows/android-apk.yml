@@ -60,7 +60,7 @@ jobs:
           if re.search(r'android:screenOrientation="[^"]+"', tag):
               tag = re.sub(r'android:screenOrientation="[^"]+"', 'android:screenOrientation="portrait"', tag)
           else:
-              tag = tag[:-1] + ' android:screenOrientation="sensor">'
+              tag = tag[:-1] + ' android:screenOrientation="portrait">'
           source = source[:activity.start()] + tag + source[activity.end():]
           manifest.write_text(source, encoding="utf-8")
 
