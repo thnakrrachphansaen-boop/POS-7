@@ -434,7 +434,7 @@ export default function App() {
           </header>
 
           {/* Main Content Workspace */}
-          <main className={`app-main flex-1 min-h-0 w-full max-w-7xl mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 pb-safe ${'overflow-y-auto'}`}>
+          <main className={`app-main flex-1 min-h-0 w-full max-w-7xl mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 pb-safe ${activeTab === 'home' ? 'app-main-home' : 'overflow-y-auto'}`}>
             {activeTab !== 'home' && activeTab !== 'calculator' && (
           <div className="mb-4 flex items-center justify-between gap-3">
             <button
@@ -452,7 +452,7 @@ export default function App() {
         )}
 
         {activeTab === 'home' && (
-          <div>
+          <div className="home-workspace w-full h-full min-h-0">
           <PosTerminal
             media={media}
             uploadedVideoUrl={uploadedVideoUrl}
