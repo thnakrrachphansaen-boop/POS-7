@@ -49,13 +49,13 @@ jobs:
           android = Path("android/app/src/main")
           manifest = android / "AndroidManifest.xml"
           source = manifest.read_text(encoding="utf-8")
-          activity = re.search(r'<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>', source, re.S)
+          activity = re.search(r'<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>', source, re.S)
           if not activity:
-              activity = re.search(r'<activity\\b[^>]*>', source, re.S)
+              activity = re.search(r'<activity\b[^>]*>', source, re.S)
           if not activity:
               raise SystemExit("AndroidManifest.xml has no activity element")
           tag = activity.group(0)
-          tag = re.sub(r'\\s+android:screenOrientation="[^"]+"', '', tag)
+          tag = re.sub(r'\s+android:screenOrientation="[^"]+"', '', tag)
           tag = tag[:-1] + ' android:screenOrientation="fullSensor">'
           source = source[:activity.start()] + tag + source[activity.end():]
           manifest.write_text(source, encoding="utf-8")
