@@ -187,6 +187,22 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
+  // Android system Back: close the active overlay/page, then return to the POS home.
+  useEffect(() => {
+    const armBackEntry = () => window.history.pushState({pos7BackGuard: true}, '', window.location.href);
+    armBackEntry();
+    const handleSystemBack = () => {
+      if (checkoutState.isOpen) setCheckoutState((prev) => ({...prev, isOpen: false}));
+      else if (isCalculatorOpen) setIsCalculatorOpen(false);
+      else if (isOrderLabelOpen) setIsOrderLabelOpen(false);
+      else if (isDrawerOpen) setIsDrawerOpen(false);
+      else if (activeTab !== 'home') setActiveTab('home');
+      armBackEntry();
+    };
+    window.addEventListener('popstate', handleSystemBack);
+    return () => window.removeEventListener('popstate', handleSystemBack);
+  }, [activeTab, checkoutState.isOpen, isCalculatorOpen, isOrderLabelOpen, isDrawerOpen]);
+
   useEffect(() => {
     const onFsChange = () => {
       setIsFullscreen(Boolean(document.fullscreenElement));
