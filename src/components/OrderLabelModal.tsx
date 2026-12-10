@@ -88,7 +88,7 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
   const [previewDataUrl, setPreviewDataUrl] = useState<string>('');
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [printFit, setPrintFit] = useState<'narrow' | 'fit' | 'full' | 'custom'>('full');
+  const [printFit, setPrintFit] = useState<'narrow' | 'fit' | 'full' | null>('full');
   const [printMargins, setPrintMargins] = useState({top: 0, right: 0, bottom: 0, left: 0});
   const [printDarkness, setPrintDarkness] = useState<number>(55);
   const [printCopies, setPrintCopies] = useState<number>(1);
@@ -653,7 +653,7 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
                   <img
                     src={previewDataUrl}
                     alt={`ตัวอย่างใบปะหน้า ${fullOrderCode}`}
-                    className="max-h-64 object-contain bg-white border border-slate-300 shadow-md rounded-xs"
+                    className="max-h-[65vh] max-w-full object-contain bg-white border border-slate-300 shadow-md rounded-xs"
                     style={{width: '100%', filter: printImageFilter}}
                   />
                 ) : (
@@ -666,10 +666,10 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
               <div>
                 <p className="text-xs font-display font-bold text-slate-800 mb-2">ขอบเขตการพิมพ์</p>
                 <div className="grid grid-cols-4 gap-2">
-                  {([{id:'narrow',label:'แคบ',margin:5},{id:'fit',label:'พอดี',margin:2},{id:'full',label:'เต็มหน้า',margin:0},{id:'custom',label:'กำหนดเอง'}] as const).map((option) => (
+                  {([{id:'narrow',label:'แคบ',margin:5},{id:'fit',label:'พอดี',margin:2},{id:'full',label:'เต็มหน้า',margin:0}] as const).map((option) => (
                     <button key={option.id} type="button" onClick={() => {
                       setPrintFit(option.id);
-                      if (option.id !== 'custom') setPrintMargins({top:option.margin,right:option.margin,bottom:option.margin,left:option.margin});
+                      setPrintMargins({top:option.margin,right:option.margin,bottom:option.margin,left:option.margin});
                     }}
                       className={`h-9 rounded-lg border text-xs font-bold ${printFit === option.id ? 'bg-[#EAFBF1] border-[#00B14F] text-[#00883D]' : 'bg-slate-50 border-slate-200 text-slate-600'}`}>
                       {option.label}
@@ -694,7 +694,7 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
                         onChange={(event) => {
                           const next = Number(event.target.value);
                           if (!Number.isFinite(next)) return;
-                          setPrintFit('custom');
+                          setPrintFit(null);
                           setPrintMargins((current) => ({...current,[edge.key]:Math.min(12,Math.max(0,next))}));
                         }}
                         className="mt-1 w-full h-9 rounded-lg border border-slate-300 px-2 text-center font-mono-tabular text-sm font-bold text-slate-800 focus:border-[#00B14F] focus:outline-none"
