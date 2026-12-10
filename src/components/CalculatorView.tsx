@@ -127,15 +127,15 @@ export const CalculatorView: React.FC<{onBack: () => void}> = ({onBack}) => {
   return (
     <section className="w-full max-w-xl mx-auto min-h-full flex flex-col gap-3 sm:gap-4">
       <div className="flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2 text-violet-700 font-extrabold text-base sm:text-lg">
+        <div className="flex items-center gap-2 text-slate-800 font-extrabold text-base sm:text-lg">
           <CalculatorIcon className="w-5 h-5" />
           <span>เครื่องคิดเลข</span>
         </div>
         <span className="text-xs text-slate-500">คำนวณแบบเรียลไทม์</span>
       </div>
 
-      <div className="rounded-2xl border-2 border-violet-500 bg-white shadow-sm overflow-hidden shrink-0">
-        <div className="bg-violet-600 text-white px-4 py-2.5 font-bold text-sm">สมการและผลลัพธ์</div>
+      <div className="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden shrink-0">
+        <div className="bg-slate-800 text-white px-4 py-2.5 font-bold text-sm">สมการและผลลัพธ์</div>
         <div className="px-4 py-4 sm:px-5 sm:py-5 min-h-28 sm:min-h-36 flex flex-col items-end justify-center gap-2">
           <div className="w-full min-h-7 text-slate-500 text-lg sm:text-2xl font-semibold break-all text-right tabular-nums">
             {expression}{result != null ? ' =' : ''}
@@ -146,13 +146,13 @@ export const CalculatorView: React.FC<{onBack: () => void}> = ({onBack}) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-2 sm:gap-3">
+      <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
         {keys.map((key) => (
           <button
             key={key}
             type="button"
             onClick={() => key === '=' ? equals() : append(key)}
-            className={`min-w-0 h-[clamp(48px,8.2dvh,68px)] rounded-xl sm:rounded-2xl border font-extrabold text-xl sm:text-2xl shadow-sm active:scale-[.97] transition-transform touch-manipulation ${key === '=' ? 'bg-violet-600 border-violet-700 text-white' : /^[+−×÷]$/.test(key) ? 'bg-violet-50 border-violet-200 text-violet-700' : 'bg-white border-slate-200 text-slate-900'}`}
+            className={`min-w-0 h-[clamp(56px,9dvh,76px)] rounded-full border font-extrabold text-xl sm:text-2xl shadow-sm active:scale-[.96] transition-transform touch-manipulation ${key === '=' ? 'bg-[#00B14F] border-[#00883D] text-white' : /^[+−×÷]$/.test(key) ? 'bg-slate-100 border-slate-200 text-slate-800' : 'bg-white border-slate-200 text-slate-900'}`}
           >
             {key}
           </button>
@@ -160,10 +160,10 @@ export const CalculatorView: React.FC<{onBack: () => void}> = ({onBack}) => {
       </div>
 
       <div className="grid grid-cols-2 gap-2 shrink-0">
-        <button type="button" onClick={backspace} className="h-11 sm:h-12 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold flex items-center justify-center gap-2 active:scale-[.98]">
+        <button type="button" onClick={backspace} className="h-12 sm:h-14 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold flex items-center justify-center gap-2 active:scale-[.98]">
           <Delete className="w-4 h-4" />ลบตัวล่าสุด
         </button>
-        <button type="button" onClick={clear} className="h-11 sm:h-12 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-bold flex items-center justify-center gap-2 active:scale-[.98]">
+        <button type="button" onClick={clear} className="h-12 sm:h-14 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold flex items-center justify-center gap-2 active:scale-[.98]">
           <RotateCcw className="w-4 h-4" />ล้างค่า
         </button>
       </div>
@@ -180,7 +180,7 @@ export const CalculatorView: React.FC<{onBack: () => void}> = ({onBack}) => {
       )}
 
       <div className="mt-auto pt-1 pb-1 flex justify-end shrink-0">
-        <button type="button" onClick={onBack} className="h-11 px-4 rounded-xl bg-[#00B14F] hover:bg-[#009944] text-white border border-[#00883D] shadow-sm flex items-center justify-center gap-2 font-bold text-sm active:scale-[.98]">
+        <button type="button" onClick={onBack} className="h-12 px-5 rounded-full bg-[#00B14F] hover:bg-[#009944] text-white border border-[#00883D] shadow-sm flex items-center justify-center gap-2 font-bold text-sm active:scale-[.98]">
           <ArrowLeft className="w-4 h-4" />
           กลับหน้าคิดเงิน
         </button>
