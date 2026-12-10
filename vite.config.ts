@@ -20,7 +20,7 @@ export default defineConfig(() => ({
         theme_color: '#008D36',
         background_color: '#003D1D',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         start_url: '/',
         scope: '/',
         icons: [{src: '/icon.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable'}],
