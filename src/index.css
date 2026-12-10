@@ -700,7 +700,7 @@
 
 /* Balanced home proportions and touch-friendly number pad */
 @media (max-width: 1023px) {
-  .pos-media-banner { max-height: clamp(132px, 22dvh, 210px); overflow: hidden; }
+  .pos-media-banner { max-height: clamp(112px, 18dvh, 168px); overflow: hidden; }
   .pos-media-banner > * { max-height: inherit; }
 }
 .pos-keypad button { touch-action: manipulation; }
