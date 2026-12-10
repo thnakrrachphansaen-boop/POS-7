@@ -258,7 +258,6 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
 
             </div>
           </div>
-        </div>
 
         {/* Drawer Footer */}
         <div className="px-5 py-3 border-t border-slate-100 bg-slate-50 text-xs text-slate-500 flex items-center justify-between gap-2 shrink-0">
