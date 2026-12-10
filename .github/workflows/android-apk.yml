@@ -58,7 +58,7 @@ jobs:
 
           tag = activity.group(0)
           if re.search(r'android:screenOrientation="[^"]+"', tag):
-              tag = re.sub(r'android:screenOrientation="[^"]+"', 'android:screenOrientation="portrait"', tag)
+              tag = re.sub(r'android:screenOrientation="[^"]+"', 'android:screenOrientation="fullSensor"', tag)
           else:
               tag = tag[:-1] + ' android:screenOrientation="portrait">'
           source = source[:activity.start()] + tag + source[activity.end():]
@@ -87,6 +87,14 @@ jobs:
                   }
               }
 
+              @Override
+              public void onBackPressed() {
+                  // Route Android Back into the app's navigation handler instead of exiting.
+                  getBridge().getWebView().evaluateJavascript(
+                      "window.dispatchEvent(new PopStateEvent('popstate'));", null
+                  );
+              }
+
               private void hideSystemUI() {
                   getWindow().getDecorView().setSystemUiVisibility(
                       View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
@@ -100,11 +108,12 @@ jobs:
           }
           """, encoding="utf-8")
 
-          print("Immersive fullscreen enabled; portrait orientation locked.")
+          print("Immersive fullscreen enabled; portrait and landscape rotation supported.")
           PY
-          grep -q 'android:screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:screenOrientation="fullSensor"' android/app/src/main/AndroidManifest.xml
           grep -q 'SYSTEM_UI_FLAG_IMMERSIVE_STICKY' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
-          echo "Native fullscreen and rotation configuration verified."
+          grep -q 'onBackPressed' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
+echo "Native fullscreen, rotation, and in-app Back configuration verified."
 
       - name: Generate and verify Android launcher icons
         run: |
