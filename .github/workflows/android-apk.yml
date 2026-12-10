@@ -69,13 +69,22 @@ jobs:
           java_file.write_text("""package com.thanakorn.pos7;
 
           import android.os.Bundle;
+          import android.os.Environment;
+          import android.util.Base64;
           import android.view.View;
+          import android.webkit.JavascriptInterface;
+          import android.content.ContentValues;
+          import android.net.Uri;
+          import android.provider.MediaStore;
+          import android.widget.Toast;
+          import java.io.OutputStream;
           import com.getcapacitor.BridgeActivity;
 
           public class MainActivity extends BridgeActivity {
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  getBridge().getWebView().addJavascriptInterface(new FileBridge(), "POS7FileBridge");
                   hideSystemUI();
               }
 
@@ -93,6 +102,33 @@ jobs:
                   getBridge().getWebView().evaluateJavascript(
                       "window.dispatchEvent(new PopStateEvent('popstate'));", null
                   );
+              }
+
+              private class FileBridge {
+                  @JavascriptInterface
+                  public boolean savePng(String dataUrl, String requestedName) {
+                      try {
+                          String encoded = dataUrl.substring(dataUrl.indexOf(',') + 1);
+                          byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+                          String safeName = requestedName == null ? "smart-pos-export.png" : requestedName.replaceAll("[^a-zA-Z0-9._-]", "_");
+                          if (!safeName.toLowerCase().endsWith(".png")) safeName += ".png";
+                          ContentValues values = new ContentValues();
+                          values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
+                          values.put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
+                          values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/SMART POS");
+                          Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                          if (uri == null) return false;
+                          try (OutputStream output = getContentResolver().openOutputStream(uri)) {
+                              if (output == null) return false;
+                              output.write(bytes);
+                              output.flush();
+                          }
+                          runOnUiThread(() -> Toast.makeText(MainActivity.this, "บันทึกไฟล์ใน Downloads/SMART POS แล้ว", Toast.LENGTH_SHORT).show());
+                          return true;
+                      } catch (Exception error) {
+                          return false;
+                      }
+                  }
               }
 
               private void hideSystemUI() {
@@ -113,6 +149,7 @@ jobs:
           grep -q 'android:screenOrientation="fullSensor"' android/app/src/main/AndroidManifest.xml
           grep -q 'SYSTEM_UI_FLAG_IMMERSIVE_STICKY' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
           grep -q 'onBackPressed' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
+          grep -q 'POS7FileBridge' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
           echo "Native fullscreen, rotation, and in-app Back configuration verified."
 
       - name: Generate and verify Android launcher icons
