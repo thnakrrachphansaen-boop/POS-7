@@ -37,7 +37,10 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Generate Android launcher icons
+      - name: Sync web assets to Android
+        run: npx cap sync android
+
+      - name: Generate and verify Android launcher icons
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
@@ -47,17 +50,38 @@ jobs:
           convert public/icon.svg -background none -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
           convert public/icon.svg -background none -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
           convert public/icon.svg -background none -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do cp android/app/src/main/res/mipmap-$density/ic_launcher.png android/app/src/main/res/mipmap-$density/ic_launcher_round.png; done
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp android/app/src/main/res/mipmap-$density/ic_launcher.png android/app/src/main/res/mipmap-$density/ic_launcher_round.png
+          done
           cat > android/app/src/main/res/values/ic_launcher_background.xml <<'EOF'
           <resources><color name="ic_launcher_background">#008D36</color></resources>
           EOF
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher"/></adaptive-icon>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/ic_launcher_background"/>
+            <foreground android:drawable="@mipmap/ic_launcher"/>
+          </adaptive-icon>
           EOF
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-
-      - name: Sync web assets to Android
-        run: npx cap sync android
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          m = re.search(r'<application\\b[^>]*>', s, re.S)
+          if not m:
+              raise SystemExit("AndroidManifest.xml has no application element")
+          tag = m.group(0)
+          tag = re.sub(r'\\s+android:(?:roundIcon|icon)="[^"]*"', '', tag)
+          tag = tag[:-1] + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">'
+          p.write_text(s[:m.start()] + tag + s[m.end():])
+          print(tag)
+          PY
+          test -s android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
+          identify android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          echo "Android launcher icon resources verified."
 
       - name: Build APK
         working-directory: android
