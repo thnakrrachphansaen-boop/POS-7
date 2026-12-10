@@ -5,8 +5,6 @@ import {
   FileText,
   Home,
   Link2,
-  Maximize2,
-  Minimize2,
   PlaySquare,
   Settings,
   Volume2,
@@ -14,7 +12,6 @@ import {
   Film,
 } from 'lucide-react';
 import type {MediaSettings, StoreSettings, TabId} from '../types/pos';
-import {PWAInstallButton} from './PWAInstallButton';
 
 interface SideMenuDrawerProps {
   isOpen: boolean;
@@ -26,8 +23,6 @@ interface SideMenuDrawerProps {
   media: MediaSettings;
   onUpdateMedia: (next: MediaSettings) => void;
   transactionCount: number;
-  isFullscreen: boolean;
-  onToggleFullscreen: () => void;
 }
 
 export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
@@ -40,8 +35,6 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
   media,
   onUpdateMedia,
   transactionCount,
-  isFullscreen,
-  onToggleFullscreen,
 }) => {
   useEffect(() => {
     if (!isOpen) return;
@@ -263,20 +256,6 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={onToggleFullscreen}
-                className="flex-1 h-11 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-display font-semibold text-slate-700 flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
-              >
-                {isFullscreen ? (
-                  <Minimize2 className="w-4 h-4" />
-                ) : (
-                  <Maximize2 className="w-4 h-4" />
-                )}
-                <span>{isFullscreen ? 'ย่อหน้าจอ' : 'แสดงเต็มจอ'}</span>
-              </button>
-              <PWAInstallButton />
             </div>
           </div>
         </div>
