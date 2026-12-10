@@ -1,24 +1,19 @@
 import React, {useRef, useState} from 'react';
-import {Bluetooth, Check, ImagePlus, Maximize2, Minimize2, RotateCcw, Smartphone, Trash2, Volume2, VolumeX, X} from 'lucide-react';
+import {Bluetooth, Check, ImagePlus, RotateCcw, Smartphone, Trash2, Volume2, VolumeX, X} from 'lucide-react';
 import type {StoreSettings} from '../types/pos';
 import {formatPromptPayDisplay, validatePromptPayId} from '../utils/promptpay';
 import {PromptPayQr} from './PromptPayQr';
-import {PWAInstallButton} from './PWAInstallButton';
 
 interface SettingsViewProps {
   settings: StoreSettings;
   onUpdate: (next: StoreSettings) => void;
   onResetDefaults: () => void;
-  isFullscreen?: boolean;
-  onToggleFullscreen?: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   settings,
   onUpdate,
   onResetDefaults,
-  isFullscreen = false,
-  onToggleFullscreen,
 }) => {
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [printerDevice, setPrinterDevice] = useState<any>(null);
@@ -379,40 +374,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </button>
         </div>
 
-        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EAFBF1] flex items-center justify-center text-[#00883D] shrink-0">
-              <Smartphone className="w-5 h-5" />
-            </div>
+            <div className="w-10 h-10 rounded-xl bg-[#EAFBF1] flex items-center justify-center text-[#00883D]"><Smartphone className="w-5 h-5" /></div>
             <div>
-              <p className="font-display font-semibold text-sm text-slate-800">
-                โหมดเต็มจอและติดตั้งลงเครื่อง (PWA / APK)
-              </p>
-              <p className="text-xs text-slate-500">
-                ซ่อนแถบเบราว์เซอร์เพื่อแสดงผลเต็มหน้าจอบนมือถือและแท็บเล็ต
-              </p>
+              <p className="font-display font-semibold text-sm text-slate-800">หมุนหน้าจออัตโนมัติ</p>
+              <p className="text-xs text-slate-500">เปิดเพื่อให้แอปหมุนตามแนวตั้งและแนวนอน ปิดเพื่อล็อกแนวตั้ง</p>
             </div>
           </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <PWAInstallButton />
-            {onToggleFullscreen && (
-              <button
-                type="button"
-                onClick={onToggleFullscreen}
-                className="h-9 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-display font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer"
-              >
-                {isFullscreen ? (
-                  <Minimize2 className="w-3.5 h-3.5" />
-                ) : (
-                  <Maximize2 className="w-3.5 h-3.5" />
-                )}
-                <span>{isFullscreen ? 'ย่อหน้าจอ' : 'แสดงเต็มจอ'}</span>
-              </button>
-            )}
-          </div>
+          <button type="button" role="switch" aria-checked={settings.autoRotateScreen !== false}
+            onClick={() => handleFieldChange('autoRotateScreen', settings.autoRotateScreen === false)}
+            className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${settings.autoRotateScreen !== false ? 'bg-[#00B14F]' : 'bg-slate-300'}`}>
+            <div className={`w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${settings.autoRotateScreen !== false ? 'translate-x-5' : 'translate-x-0'}`} />
+          </button>
         </div>
-
         <div className="pt-3 border-t border-slate-100 flex justify-end">
           <button
             type="button"
