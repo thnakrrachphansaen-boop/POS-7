@@ -358,27 +358,27 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelectService('GF')}
-                  className={`h-13 px-3 rounded-xl border-2 font-display font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                  className={`min-h-[52px] h-auto py-2 px-2 sm:px-3 rounded-xl border-2 font-display font-extrabold text-[clamp(10px,2.7vw,14px)] leading-tight text-center flex items-center justify-center gap-1.5 cursor-pointer transition-all min-w-0 ${
                     service === 'GF'
                       ? 'bg-[#00B14F] border-[#00883D] text-white shadow-sm'
                       : 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
                   }`}
                 >
                   <UtensilsCrossed className="w-5 h-5 shrink-0" />
-                  <span>#GF · GRAB FOOD</span>
+                  <span className="min-w-0 whitespace-normal break-words text-center">#GF · GRAB FOOD</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleSelectService('GM')}
-                  className={`h-13 px-3 rounded-xl border-2 font-display font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer transition-all ${
+                  className={`min-h-[52px] h-auto py-2 px-2 sm:px-3 rounded-xl border-2 font-display font-extrabold text-[clamp(10px,2.7vw,14px)] leading-tight text-center flex items-center justify-center gap-1.5 cursor-pointer transition-all min-w-0 ${
                     service === 'GM'
                       ? 'bg-[#0052A5] border-[#003F80] text-white shadow-sm'
                       : 'bg-blue-50 border-blue-200 text-[#0052A5] hover:bg-blue-100'
                   }`}
                 >
                   <ShoppingBag className="w-5 h-5 shrink-0" />
-                  <span>#GM · GRAB MART</span>
+                  <span className="min-w-0 whitespace-normal break-words text-center">#GM · GRAB MART</span>
                 </button>
               </div>
 
