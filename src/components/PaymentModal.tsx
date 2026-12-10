@@ -712,7 +712,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           ) : (
             <>
               {/* Payment Method Switcher (Cash, QR, Split, Calculator) */}
-              <div className="grid grid-cols-4 gap-1 p-0.5 bg-slate-100 rounded-xl mb-2 shrink-0">
+              <div className={`grid ${isQrShowing ? "grid-cols-3" : "grid-cols-4"} gap-1 p-0.5 bg-slate-100 rounded-xl mb-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => handleSelectTab('cash')}
@@ -749,18 +749,20 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   <Split className={`w-3.5 h-3.5 shrink-0 ${method === 'split' ? 'text-white' : 'text-violet-600'}`} />
                   <span>เงินสด+QR</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectTab('calculator')}
-                  className={`py-1.5 px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-display font-bold flex items-center justify-center gap-1 transition-all whitespace-nowrap cursor-pointer ${
-                    method === 'calculator'
-                      ? 'bg-amber-600 text-white shadow-xs'
-                      : 'text-amber-800 hover:bg-amber-50'
-                  }`}
-                >
-                  <Calculator className={`w-3.5 h-3.5 shrink-0 ${method === 'calculator' ? 'text-white' : 'text-amber-600'}`} />
-                  <span>เครื่องคิดเลข</span>
-                </button>
+                {!isQrShowing && (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab('calculator')}
+                    className={`py-1.5 px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-display font-bold flex items-center justify-center gap-1 transition-all whitespace-nowrap cursor-pointer ${
+                      method === 'calculator'
+                        ? 'bg-amber-600 text-white shadow-xs'
+                        : 'text-amber-800 hover:bg-amber-50'
+                    }`}
+                  >
+                    <Calculator className={`w-3.5 h-3.5 shrink-0 ${method === 'calculator' ? 'text-white' : 'text-amber-600'}`} />
+                    <span>เครื่องคิดเลข</span>
+                  </button>
+                )}
               </div>
 
               {/* Method 1: Cash */}
