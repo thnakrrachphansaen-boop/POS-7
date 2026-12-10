@@ -186,15 +186,15 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
         </div>
 
         {/* Direct Payment Channels: Uniform 1, 2, 3, 4 Single Row (Compact Icons, Uncrowded Labels) */}
-        <div className="pos-payment-actions grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+        <div className="pos-payment-actions grid grid-cols-5 w-full items-stretch gap-1.5">
           <button
             type="button"
             disabled={totalDue <= 0}
             onClick={() => { playKeypadBeep(soundEnabled); onCheckout(totalDue, 'cash'); }}
-            className="h-12 sm:h-11 w-full min-w-0 rounded-xl bg-emerald-600 border border-emerald-700 hover:bg-emerald-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-full min-h-[clamp(58px,8dvh,76px)] w-full min-w-0 rounded-xl bg-emerald-600 border border-emerald-700 hover:bg-emerald-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
-            <Banknote className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-            <span className="font-display font-bold text-[clamp(9px,2.35vw,12px)] leading-tight text-center whitespace-normal break-words px-0.5">
+            <Banknote className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white shrink-0" />
+            <span className="font-display font-bold text-[clamp(8px,2.1vw,12px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
               เงินสด
             </span>
           </button>
@@ -202,10 +202,10 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             type="button"
             disabled={totalDue <= 0}
             onClick={() => { playKeypadBeep(soundEnabled); onCheckout(totalDue, 'promptpay'); }}
-            className="h-12 sm:h-11 w-full min-w-0 rounded-xl bg-[#0052A5] border border-[#003F80] hover:bg-[#00448A] text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-full min-h-[clamp(58px,8dvh,76px)] w-full min-w-0 rounded-xl bg-[#0052A5] border border-[#003F80] hover:bg-[#00448A] text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
-            <QrCode className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-            <span className="font-display font-bold text-[clamp(9px,2.35vw,12px)] leading-tight text-center whitespace-normal break-words px-0.5">
+            <QrCode className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white shrink-0" />
+            <span className="font-display font-bold text-[clamp(8px,2.1vw,12px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
               QR พร้อมเพย์
             </span>
           </button>
@@ -213,30 +213,30 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             type="button"
             disabled={totalDue <= 0}
             onClick={() => { playKeypadBeep(soundEnabled); onCheckout(totalDue, 'split'); }}
-            className="h-12 sm:h-11 w-full min-w-0 rounded-xl bg-violet-600 border border-violet-700 hover:bg-violet-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-full min-h-[clamp(58px,8dvh,76px)] w-full min-w-0 rounded-xl bg-violet-600 border border-violet-700 hover:bg-violet-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
-            <Split className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-            <span className="font-display font-bold text-[clamp(9px,2.35vw,12px)] leading-tight text-center whitespace-normal break-words px-0.5">
+            <Split className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white shrink-0" />
+            <span className="font-display font-bold text-[clamp(8px,2.1vw,12px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
               เงินสด+QR
             </span>
           </button>
           <button
             type="button"
             onClick={() => { playKeypadBeep(soundEnabled); onOpenCalculator(); }}
-            className="h-12 sm:h-11 w-full min-w-0 rounded-xl bg-[#7C3AED] border border-[#6D28D9] hover:bg-[#6D28D9] text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-full min-h-[clamp(58px,8dvh,76px)] w-full min-w-0 rounded-xl bg-[#7C3AED] border border-[#6D28D9] hover:bg-[#6D28D9] text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
-            <CalculatorIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-            <span className="font-display font-bold text-[clamp(9px,2.35vw,12px)] leading-tight text-center whitespace-normal break-words px-0.5">
+            <CalculatorIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white shrink-0" />
+            <span className="font-display font-bold text-[clamp(8px,2.1vw,12px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
               เครื่องคิดเลข
             </span>
           </button>
           <button
             type="button"
             onClick={() => { playKeypadBeep(soundEnabled); onOpenOrderLabel(); }}
-            className="h-12 sm:h-11 w-full min-w-0 rounded-xl bg-[#EA580C] border border-[#C2410C] hover:bg-[#C2410C] text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-full min-h-[clamp(58px,8dvh,76px)] w-full min-w-0 rounded-xl bg-[#EA580C] border border-[#C2410C] hover:bg-[#C2410C] text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
-            <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
-            <span className="font-display font-bold text-[clamp(9px,2.35vw,12px)] leading-tight text-center whitespace-normal break-words px-0.5">
+            <Printer className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white shrink-0" />
+            <span className="font-display font-bold text-[clamp(8px,2.1vw,12px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
               พิมพ์ออเดอร์
             </span>
           </button>
