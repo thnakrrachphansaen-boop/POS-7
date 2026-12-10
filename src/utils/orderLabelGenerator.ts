@@ -97,6 +97,10 @@ export interface OrderLabelData {
   orientation: LabelOrientation;
   widthMm: number;
   heightMm: number;
+  marginTopMm?: number;
+  marginRightMm?: number;
+  marginBottomMm?: number;
+  marginLeftMm?: number;
 }
 
 export function formatThaiShortArrivalTime(date: Date = new Date()): string {
@@ -195,6 +199,21 @@ export async function generateOrderLabelCanvas(
   // Pure white thermal background
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, width, height);
+
+  // Reserve a true printable area in millimetres and uniformly scale the full label into it.
+  const maxMarginPx = Math.min(width, height) * 0.25;
+  const marginTopPx = Math.min(maxMarginPx, Math.max(0, (data.marginTopMm ?? 0) * pxPerMm));
+  const marginRightPx = Math.min(maxMarginPx, Math.max(0, (data.marginRightMm ?? 0) * pxPerMm));
+  const marginBottomPx = Math.min(maxMarginPx, Math.max(0, (data.marginBottomMm ?? 0) * pxPerMm));
+  const marginLeftPx = Math.min(maxMarginPx, Math.max(0, (data.marginLeftMm ?? 0) * pxPerMm));
+  const printableWidth = Math.max(1, width - marginLeftPx - marginRightPx);
+  const printableHeight = Math.max(1, height - marginTopPx - marginBottomPx);
+  const contentScale = Math.min(printableWidth / width, printableHeight / height);
+  const contentOffsetX = marginLeftPx + (printableWidth - width * contentScale) / 2;
+  const contentOffsetY = marginTopPx + (printableHeight - height * contentScale) / 2;
+  ctx.save();
+  ctx.translate(contentOffsetX, contentOffsetY);
+  ctx.scale(contentScale, contentScale);
 
   const defaultServiceTitle = data.service === 'GM' ? 'GRAB MART' : 'GRAB FOOD';
   const serviceTitle =
@@ -612,6 +631,7 @@ export async function generateOrderLabelCanvas(
     }
   }
 
+  ctx.restore();
   return canvas;
 }
 
