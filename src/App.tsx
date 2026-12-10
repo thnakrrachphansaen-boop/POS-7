@@ -45,7 +45,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   promptPayAccountName: 'บัญชีรับเงินพร้อมเพย์',
   soundEnabled: true,
   keepScreenOn: false,
-  autoRotateScreen: true,
+  autoRotateScreen: false,
 };
 
 const DEFAULT_MEDIA: MediaSettings = {
@@ -188,24 +188,18 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // Respect the auto-rotate preference. When disabled, lock the app to portrait where supported.
+  // POS-7 is portrait-only: keep the Android activity locked to portrait.
   useEffect(() => {
     const nativeBridge = (window as any).POS7FileBridge;
     const orientation = (window.screen as any).orientation;
-    const autoRotate = settings.autoRotateScreen !== false;
     if (typeof nativeBridge?.setAutoRotateScreen === 'function') {
-      nativeBridge.setAutoRotateScreen(autoRotate);
-    } else if (!autoRotate && typeof orientation?.lock === 'function') {
+      nativeBridge.setAutoRotateScreen(false);
+    } else if (typeof orientation?.lock === 'function') {
       orientation.lock('portrait').catch(() => {
-        // Some browsers do not expose orientation locking.
+        // Native Android manifest also enforces portrait orientation.
       });
-    } else if (autoRotate && typeof orientation?.unlock === 'function') {
-      orientation.unlock();
     }
-    return () => {
-      if (!nativeBridge && typeof orientation?.unlock === 'function') orientation.unlock();
-    };
-  }, [settings.autoRotateScreen]);
+  }, []);
 
   // Android system Back: close the active overlay/page, then return to the POS home.
   useEffect(() => {
