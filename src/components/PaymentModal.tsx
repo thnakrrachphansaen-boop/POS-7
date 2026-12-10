@@ -1,7 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
   Banknote,
-  Calculator,
   Check,
   CheckCircle2,
   Delete,
@@ -47,8 +46,6 @@ interface PaymentModalProps {
   }) => Transaction;
 }
 
-export type PaymentModalTab = PaymentMethod | 'calculator';
-
 export const PaymentModal: React.FC<PaymentModalProps> = ({
   isOpen,
   totalAmount,
@@ -60,16 +57,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   onComplete,
 }) => {
 
-  const [method, setMethod] = useState<PaymentModalTab>(initialMethod);
-  const [lastPaymentMethod, setLastPaymentMethod] = useState<PaymentMethod>(initialMethod);
+  const [method, setMethod] = useState<PaymentMethod>(initialMethod);
   const [effectiveTotal, setEffectiveTotal] = useState<number>(totalAmount);
-
-  // Calculator State (Permanently preserved between payment & calculator screens)
-  const [calcDisplay, setCalcDisplay] = useState<string>('0');
-  const [calcExpression, setCalcExpression] = useState<string>('');
-  const [calcPrevValue, setCalcPrevValue] = useState<number | null>(null);
-  const [calcOp, setCalcOp] = useState<string | null>(null);
-  const [calcWaitingForOperand, setCalcWaitingForOperand] = useState<boolean>(false);
 
   const [cashInput, setCashInput] = useState<string>('');
   const [splitCashInput, setSplitCashInput] = useState<string>('');
@@ -86,7 +75,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setMethod(initialMethod);
-      setLastPaymentMethod(initialMethod);
       setEffectiveTotal(totalAmount);
       setCashInput('');
       const suggestedHalf = Math.floor(totalAmount / 2);
@@ -96,11 +84,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       setIsClosingEffect(false);
       setActionFeedback(null);
       setShowFullPromptPay(false);
-      setCalcDisplay(String(totalAmount));
-      setCalcExpression('');
-      setCalcPrevValue(null);
-      setCalcOp(null);
-      setCalcWaitingForOperand(false);
     }
   }, [isOpen, initialMethod, totalAmount]);
 
@@ -124,111 +107,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     setTimeout(() => setActionFeedback(null), 2500);
   };
 
-  const handleSelectTab = (tab: PaymentModalTab) => {
+  const handleSelectTab = (tab: PaymentMethod) => {
     playKeypadBeep(settings.soundEnabled);
     setMethod(tab);
-    if (tab !== 'calculator') {
-      setLastPaymentMethod(tab);
-    }
-  };
-
-  // Calculator logic
-  const handleCalcDigit = (digit: string) => {
-    if (calcWaitingForOperand) {
-      setCalcDisplay(digit === '.' ? '0.' : digit);
-      setCalcWaitingForOperand(false);
-    } else {
-      if (digit === '.') {
-        if (!calcDisplay.includes('.')) {
-          setCalcDisplay(calcDisplay + '.');
-        }
-      } else if (digit === '00') {
-        if (calcDisplay !== '0' && calcDisplay.length < 12) {
-          setCalcDisplay(calcDisplay + '00');
-        }
-      } else {
-        if (calcDisplay === '0') {
-          setCalcDisplay(digit);
-        } else if (calcDisplay.length < 12) {
-          setCalcDisplay(calcDisplay + digit);
-        }
-      }
-    }
-  };
-
-  const handleCalcOperator = (op: string) => {
-    const inputValue = parseFloat(calcDisplay) || 0;
-
-    if (calcPrevValue === null) {
-      setCalcPrevValue(inputValue);
-      setCalcExpression(`${inputValue} ${op}`);
-    } else if (calcOp) {
-      const current = calcPrevValue;
-      let result = current;
-      if (calcOp === '+') result = current + inputValue;
-      else if (calcOp === '-') result = current - inputValue;
-      else if (calcOp === '×' || calcOp === '*') result = current * inputValue;
-      else if (calcOp === '÷' || calcOp === '/') result = inputValue !== 0 ? current / inputValue : 0;
-
-      const rounded = Math.round(result * 100) / 100;
-      setCalcPrevValue(rounded);
-      setCalcDisplay(String(rounded));
-      setCalcExpression(`${rounded} ${op}`);
-    }
-
-    setCalcWaitingForOperand(true);
-    setCalcOp(op);
-  };
-
-  const handleCalcEquals = () => {
-    if (calcOp === null || calcPrevValue === null) return;
-    const inputValue = parseFloat(calcDisplay) || 0;
-    let result = calcPrevValue;
-    if (calcOp === '+') result = calcPrevValue + inputValue;
-    else if (calcOp === '-') result = calcPrevValue - inputValue;
-    else if (calcOp === '×' || calcOp === '*') result = calcPrevValue * inputValue;
-    else if (calcOp === '÷' || calcOp === '/') result = inputValue !== 0 ? calcPrevValue / inputValue : 0;
-
-    const rounded = Math.round(result * 100) / 100;
-    setCalcExpression(`${calcPrevValue} ${calcOp} ${inputValue} =`);
-    setCalcDisplay(String(rounded));
-    setCalcPrevValue(null);
-    setCalcOp(null);
-    setCalcWaitingForOperand(true);
-  };
-
-  const handleCalcClear = () => {
-    setCalcDisplay('0');
-    setCalcExpression('');
-    setCalcPrevValue(null);
-    setCalcOp(null);
-    setCalcWaitingForOperand(false);
-  };
-
-  const handleCalcBackspace = () => {
-    if (calcWaitingForOperand) return;
-    if (calcDisplay.length <= 1 || (calcDisplay.length === 2 && calcDisplay.startsWith('-'))) {
-      setCalcDisplay('0');
-    } else {
-      setCalcDisplay(calcDisplay.slice(0, -1));
-    }
-  };
-
-  const handleApplyCalcToTotal = () => {
-    const val = Math.max(0, parseFloat(calcDisplay) || 0);
-    if (val > 0) {
-      setEffectiveTotal(val);
-      showFeedback(`ปรับยอดชำระเป็น ${formatBaht(val)} เรียบร้อย`);
-    }
-    setMethod(lastPaymentMethod);
-  };
-
-  const handleApplyCalcToCash = () => {
-    const val = Math.max(0, parseFloat(calcDisplay) || 0);
-    setCashInput(val % 1 === 0 ? String(val) : val.toFixed(2));
-    showFeedback(`บันทึกเงินสดรับมา ${formatBaht(val)} เรียบร้อย`);
-    setMethod('cash');
-    setLastPaymentMethod('cash');
   };
 
   const handleConfirmCash = () => {
@@ -713,7 +594,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           ) : (
             <>
               {/* Payment Method Switcher (Cash, QR, Split, Calculator) */}
-              <div className={`grid ${isQrShowing ? "grid-cols-3" : "grid-cols-4"} gap-1 p-0.5 bg-slate-100 rounded-xl mb-2 shrink-0`}>
+              <div className={`grid grid-cols-3 gap-1 p-0.5 bg-slate-100 rounded-xl mb-2 shrink-0`}>
                 <button
                   type="button"
                   onClick={() => handleSelectTab('cash')}
@@ -750,20 +631,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   <Split className={`w-3.5 h-3.5 shrink-0 ${method === 'split' ? 'text-white' : 'text-violet-600'}`} />
                   <span>เงินสด+QR</span>
                 </button>
-                {!isQrShowing && (
-                  <button
-                    type="button"
-                    onClick={() => handleSelectTab('calculator')}
-                    className={`py-1.5 px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-display font-bold flex items-center justify-center gap-1 transition-all whitespace-nowrap cursor-pointer ${
-                      method === 'calculator'
-                        ? 'bg-amber-600 text-white shadow-xs'
-                        : 'text-amber-800 hover:bg-amber-50'
-                    }`}
-                  >
-                    <Calculator className={`w-3.5 h-3.5 shrink-0 ${method === 'calculator' ? 'text-white' : 'text-amber-600'}`} />
-                    <span>เครื่องคิดเลข</span>
-                  </button>
-                )}
               </div>
 
               {/* Method 1: Cash */}
