@@ -7,6 +7,7 @@ on:
       - fix/pos7-order-label-round5
       - fix/pos7-home-buttons-label-scale-round6
       - fix/pos7-round7-keypad-sound-label-fit-lock-portrait
+      - fix/pos7-round8-home-viewport-label-margins
   workflow_dispatch:
 
 permissions:
