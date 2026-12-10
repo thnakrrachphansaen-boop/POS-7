@@ -191,10 +191,10 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             type="button"
             disabled={totalDue <= 0}
             onClick={() => { playKeypadBeep(soundEnabled); onCheckout(totalDue, 'cash'); }}
-            className="h-full min-h-[clamp(58px,8dvh,76px)] w-full min-w-0 rounded-xl bg-emerald-600 border border-emerald-700 hover:bg-emerald-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-full min-h-[clamp(40px,5dvh,50px)] w-full min-w-0 rounded-xl bg-emerald-600 border border-emerald-700 hover:bg-emerald-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
-            <Banknote className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white shrink-0" />
-            <span className="font-display font-bold text-[clamp(8px,2.1vw,12px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
+            <Banknote className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+            <span className="font-display font-bold text-[clamp(7px,1.8vw,10px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
               เงินสด
             </span>
           </button>
@@ -202,10 +202,10 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             type="button"
             disabled={totalDue <= 0}
             onClick={() => { playKeypadBeep(soundEnabled); onCheckout(totalDue, 'promptpay'); }}
-            className="h-full min-h-[clamp(58px,8dvh,76px)] w-full min-w-0 rounded-xl bg-[#0052A5] border border-[#003F80] hover:bg-[#00448A] text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-full min-h-[clamp(40px,5dvh,50px)] w-full min-w-0 rounded-xl bg-[#0052A5] border border-[#003F80] hover:bg-[#00448A] text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
-            <QrCode className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white shrink-0" />
-            <span className="font-display font-bold text-[clamp(8px,2.1vw,12px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
+            <QrCode className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+            <span className="font-display font-bold text-[clamp(7px,1.8vw,10px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
               QR พร้อมเพย์
             </span>
           </button>
@@ -213,43 +213,43 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             type="button"
             disabled={totalDue <= 0}
             onClick={() => { playKeypadBeep(soundEnabled); onCheckout(totalDue, 'split'); }}
-            className="h-full min-h-[clamp(58px,8dvh,76px)] w-full min-w-0 rounded-xl bg-violet-600 border border-violet-700 hover:bg-violet-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-full min-h-[clamp(40px,5dvh,50px)] w-full min-w-0 rounded-xl bg-violet-600 border border-violet-700 hover:bg-violet-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
-            <Split className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white shrink-0" />
-            <span className="font-display font-bold text-[clamp(8px,2.1vw,12px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
+            <Split className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+            <span className="font-display font-bold text-[clamp(7px,1.8vw,10px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
               เงินสด+QR
             </span>
           </button>
           <button
             type="button"
             onClick={() => { playKeypadBeep(soundEnabled); onOpenCalculator(); }}
-            className="h-full min-h-[clamp(58px,8dvh,76px)] w-full min-w-0 rounded-xl bg-[#7C3AED] border border-[#6D28D9] hover:bg-[#6D28D9] text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-full min-h-[clamp(40px,5dvh,50px)] w-full min-w-0 rounded-xl bg-[#7C3AED] border border-[#6D28D9] hover:bg-[#6D28D9] text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
-            <CalculatorIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white shrink-0" />
-            <span className="font-display font-bold text-[clamp(8px,2.1vw,12px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
+            <CalculatorIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+            <span className="font-display font-bold text-[clamp(7px,1.8vw,10px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
               เครื่องคิดเลข
             </span>
           </button>
           <button
             type="button"
             onClick={() => { playKeypadBeep(soundEnabled); onOpenOrderLabel(); }}
-            className="h-full min-h-[clamp(58px,8dvh,76px)] w-full min-w-0 rounded-xl bg-[#EA580C] border border-[#C2410C] hover:bg-[#C2410C] text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-full min-h-[clamp(40px,5dvh,50px)] w-full min-w-0 rounded-xl bg-[#EA580C] border border-[#C2410C] hover:bg-[#C2410C] text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
-            <Printer className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white shrink-0" />
-            <span className="font-display font-bold text-[clamp(8px,2.1vw,12px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
+            <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
+            <span className="font-display font-bold text-[clamp(7px,1.8vw,10px)] leading-[1.05] text-center whitespace-normal break-words px-0.5">
               พิมพ์ออเดอร์
             </span>
           </button>
         </div>
 
         {/* Main 4x4 Ergonomic Keypad (Clear moved to top-right away from Pay; Backspace in middle; . next to 0/00) */}
-        <div className="pos-keypad grid grid-cols-4 gap-1.5 sm:gap-2">
+        <div className="pos-keypad grid grid-cols-4 grid-rows-4 gap-1.5 sm:gap-2 flex-1 min-h-0">
           {['7', '8', '9'].map((d) => (
             <button
               key={d}
               type="button"
               onClick={() => handleDigit(d)}
-              className="h-[clamp(72px,9dvh,92px)] rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-display font-extrabold text-2xl sm:text-3xl text-[#1A1D1F] tabular-nums pos-key cursor-pointer"
+              className="h-[clamp(84px,11dvh,108px)] rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-display font-extrabold text-2xl sm:text-3xl text-[#1A1D1F] tabular-nums pos-key cursor-pointer"
             >
               {d}
             </button>
@@ -257,7 +257,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
           <button
             type="button"
             onClick={handleClear}
-            className="h-[clamp(72px,9dvh,92px)] rounded-2xl bg-[#EAFBF1] border border-[#BBF7D0] hover:bg-[#D7F5E3] font-display font-extrabold text-base sm:text-lg text-[#00883D] pos-key cursor-pointer whitespace-nowrap"
+            className="h-[clamp(84px,11dvh,108px)] rounded-2xl bg-[#EAFBF1] border border-[#BBF7D0] hover:bg-[#D7F5E3] font-display font-extrabold text-base sm:text-lg text-[#00883D] pos-key cursor-pointer whitespace-nowrap"
           >
             ล้างค่า
           </button>
@@ -267,7 +267,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
               key={d}
               type="button"
               onClick={() => handleDigit(d)}
-              className="h-[clamp(72px,9dvh,92px)] rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-display font-bold text-2xl sm:text-3xl text-[#1A1D1F] tabular-nums pos-key cursor-pointer"
+              className="h-[clamp(84px,11dvh,108px)] rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-display font-bold text-2xl sm:text-3xl text-[#1A1D1F] tabular-nums pos-key cursor-pointer"
             >
               {d}
             </button>
@@ -276,7 +276,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             type="button"
             onClick={handleBackspace}
             aria-label="ลบตัวเลขล่าสุด"
-            className="h-[clamp(72px,9dvh,92px)] rounded-2xl bg-[#FEE2E2] border border-[#FECACA] hover:bg-[#FECACA] flex items-center justify-center text-[#DC2626] pos-key cursor-pointer"
+            className="h-[clamp(84px,11dvh,108px)] rounded-2xl bg-[#FEE2E2] border border-[#FECACA] hover:bg-[#FECACA] flex items-center justify-center text-[#DC2626] pos-key cursor-pointer"
           >
             <Delete className="w-6 h-6 stroke-[2.2]" />
           </button>
@@ -287,7 +287,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
                 key={d}
                 type="button"
                 onClick={() => handleDigit(d)}
-                className="h-[clamp(72px,9dvh,92px)] rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-display font-bold text-2xl sm:text-3xl text-[#1A1D1F] tabular-nums pos-key cursor-pointer"
+                className="h-[clamp(84px,11dvh,108px)] rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-display font-bold text-2xl sm:text-3xl text-[#1A1D1F] tabular-nums pos-key cursor-pointer"
               >
                 {d}
               </button>
@@ -296,14 +296,14 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             <button
               type="button"
               onClick={() => handleDigit('0')}
-              className="h-[clamp(72px,9dvh,92px)] rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-display font-bold text-2xl sm:text-3xl text-[#1A1D1F] tabular-nums pos-key cursor-pointer"
+              className="h-[clamp(84px,11dvh,108px)] rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-display font-bold text-2xl sm:text-3xl text-[#1A1D1F] tabular-nums pos-key cursor-pointer"
             >
               0
             </button>
             <button
               type="button"
               onClick={() => handleDigit('00')}
-              className="h-[clamp(72px,9dvh,92px)] rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-display font-bold text-2xl sm:text-3xl text-[#1A1D1F] tabular-nums pos-key cursor-pointer"
+              className="h-[clamp(84px,11dvh,108px)] rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-display font-bold text-2xl sm:text-3xl text-[#1A1D1F] tabular-nums pos-key cursor-pointer"
             >
               00
             </button>
@@ -311,7 +311,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
               type="button"
               onClick={() => handleDigit('.')}
               aria-label="จุดทศนิยม"
-              className="h-[clamp(72px,9dvh,92px)] rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-display font-bold text-2xl sm:text-3xl text-[#1A1D1F] pos-key cursor-pointer"
+              className="h-[clamp(84px,11dvh,108px)] rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 font-display font-bold text-2xl sm:text-3xl text-[#1A1D1F] pos-key cursor-pointer"
             >
               .
             </button>
@@ -321,7 +321,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             type="button"
             disabled={totalDue <= 0}
             onClick={() => onCheckout(totalDue, 'promptpay')}
-            className="row-span-2 h-full min-h-[144px] sm:min-h-[184px] rounded-2xl bg-gradient-to-b from-[#00C853] to-[#00B14F] hover:from-[#00D259] hover:to-[#009F47] disabled:opacity-45 text-white flex flex-col items-center justify-center gap-1.5 p-2 pos-key-grab cursor-pointer overflow-hidden transition-all select-none"
+            className="row-span-2 h-full min-h-[168px] sm:min-h-[216px] rounded-2xl bg-gradient-to-b from-[#00C853] to-[#00B14F] hover:from-[#00D259] hover:to-[#009F47] disabled:opacity-45 text-white flex flex-col items-center justify-center gap-1.5 p-2 pos-key-grab cursor-pointer overflow-hidden transition-all select-none"
           >
             <QrCode className="w-7 h-7 sm:w-8 sm:h-8 stroke-[2.2] shrink-0" />
             <div className="flex flex-col items-center justify-center text-center leading-tight min-w-0 w-full px-0.5">
