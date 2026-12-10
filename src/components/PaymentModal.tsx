@@ -712,7 +712,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           ) : (
             <>
               {/* Payment Method Switcher (Cash, QR, Split, Calculator) */}
-              <div className={`grid ${isQrShowing ? "grid-cols-3" : "grid-cols-4"} gap-1 p-0.5 bg-slate-100 rounded-xl mb-2 shrink-0`}
+              <div className={`grid ${isQrShowing ? "grid-cols-3" : "grid-cols-4"} gap-1 p-0.5 bg-slate-100 rounded-xl mb-2 shrink-0`}>
                 <button
                   type="button"
                   onClick={() => handleSelectTab('cash')}
