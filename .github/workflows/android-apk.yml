@@ -5,6 +5,7 @@ on:
     branches:
       - fix/pos7-home-fullscreen-edge-to-edge
       - fix/pos7-order-label-round5
+      - fix/pos7-home-buttons-label-scale-round6
   workflow_dispatch:
 
 permissions:
