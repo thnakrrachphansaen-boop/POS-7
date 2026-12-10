@@ -560,6 +560,7 @@ export default function App() {
 
       <OrderLabelModal
         isOpen={isOrderLabelOpen}
+        soundEnabled={settings.soundEnabled}
         onClose={() => setIsOrderLabelOpen(false)}
         onOpenBlankLabel={() => {
           setIsOrderLabelOpen(false);
