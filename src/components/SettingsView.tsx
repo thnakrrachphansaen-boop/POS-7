@@ -374,20 +374,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </button>
         </div>
 
-        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EAFBF1] flex items-center justify-center text-[#00883D]"><Smartphone className="w-5 h-5" /></div>
-            <div>
-              <p className="font-display font-semibold text-sm text-slate-800">หมุนหน้าจออัตโนมัติ</p>
-              <p className="text-xs text-slate-500">เปิดเพื่อให้แอปหมุนตามแนวตั้งและแนวนอน ปิดเพื่อล็อกแนวตั้ง</p>
-            </div>
-          </div>
-          <button type="button" role="switch" aria-checked={settings.autoRotateScreen !== false}
-            onClick={() => handleFieldChange('autoRotateScreen', settings.autoRotateScreen === false)}
-            className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${settings.autoRotateScreen !== false ? 'bg-[#00B14F]' : 'bg-slate-300'}`}>
-            <div className={`w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${settings.autoRotateScreen !== false ? 'translate-x-5' : 'translate-x-0'}`} />
-          </button>
-        </div>
         <div className="pt-3 border-t border-slate-100 flex justify-end">
           <button
             type="button"
