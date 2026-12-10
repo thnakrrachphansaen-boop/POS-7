@@ -45,6 +45,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   promptPayAccountName: 'บัญชีรับเงินพร้อมเพย์',
   soundEnabled: true,
   keepScreenOn: false,
+  autoRotateScreen: true,
 };
 
 const DEFAULT_MEDIA: MediaSettings = {
@@ -179,7 +180,6 @@ export default function App() {
     method: 'promptpay',
   });
   const [resetSignal, setResetSignal] = useState<number>(0);
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isOrderLabelOpen, setIsOrderLabelOpen] = useState<boolean>(false);
   const [isCalculatorOpen, setIsCalculatorOpen] = useState<boolean>(false);
 
@@ -187,6 +187,23 @@ export default function App() {
     const timer = setInterval(() => setNow(new Date()), 15000);
     return () => clearInterval(timer);
   }, []);
+
+  // Respect the auto-rotate preference. When disabled, lock the app to portrait where supported.
+  useEffect(() => {
+    const orientation = (window.screen as any).orientation;
+    if (settings.autoRotateScreen === false) {
+      if (typeof orientation?.lock === 'function') {
+        orientation.lock('portrait').catch(() => {
+          // Some browsers and embedded WebViews do not expose orientation locking.
+        });
+      }
+    } else if (typeof orientation?.unlock === 'function') {
+      orientation.unlock();
+    }
+    return () => {
+      if (typeof orientation?.unlock === 'function') orientation.unlock();
+    };
+  }, [settings.autoRotateScreen]);
 
   // Android system Back: close the active overlay/page, then return to the POS home.
   useEffect(() => {
@@ -203,14 +220,6 @@ export default function App() {
     window.addEventListener('popstate', handleSystemBack);
     return () => window.removeEventListener('popstate', handleSystemBack);
   }, [activeTab, checkoutState.isOpen, isCalculatorOpen, isOrderLabelOpen, isDrawerOpen]);
-
-  useEffect(() => {
-    const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
-  }, []);
 
   // Keep the display awake while the user has enabled this setting.
   useEffect(() => {
@@ -347,18 +356,6 @@ export default function App() {
     return newTx;
   };
 
-  const toggleFullscreen = async () => {
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-      } else {
-        await document.exitFullscreen();
-      }
-    } catch {
-      // Ignore fullscreen API restrictions in embedded iframes
-    }
-  };
-
   return (
     <div className={`app-shell h-dvh flex flex-col bg-[#F3F5F7] text-[#1A1D1F] ${activeTab === 'home' ? 'app-shell-home' : ''}`}>
       {activeTab === 'label-studio' ? (
@@ -490,8 +487,6 @@ export default function App() {
             settings={settings}
             onUpdate={setSettings}
             onResetDefaults={() => setSettings(DEFAULT_SETTINGS)}
-            isFullscreen={isFullscreen}
-            onToggleFullscreen={toggleFullscreen}
           />
         )}
 
@@ -548,8 +543,6 @@ export default function App() {
         media={media}
         onUpdateMedia={setMedia}
         transactionCount={transactions.length}
-        isFullscreen={isFullscreen}
-        onToggleFullscreen={toggleFullscreen}
       />
 
       <PaymentModal
