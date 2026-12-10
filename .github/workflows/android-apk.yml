@@ -60,7 +60,7 @@ jobs:
           if re.search(r'android:screenOrientation="[^"]+"', tag):
               tag = re.sub(r'android:screenOrientation="[^"]+"', 'android:screenOrientation="fullSensor"', tag)
           else:
-              tag = tag[:-1] + ' android:screenOrientation="portrait">'
+              tag = tag[:-1] + ' android:screenOrientation="fullSensor">'
           source = source[:activity.start()] + tag + source[activity.end():]
           manifest.write_text(source, encoding="utf-8")
 
@@ -113,7 +113,7 @@ jobs:
           grep -q 'android:screenOrientation="fullSensor"' android/app/src/main/AndroidManifest.xml
           grep -q 'SYSTEM_UI_FLAG_IMMERSIVE_STICKY' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
           grep -q 'onBackPressed' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
-echo "Native fullscreen, rotation, and in-app Back configuration verified."
+          echo "Native fullscreen, rotation, and in-app Back configuration verified."
 
       - name: Generate and verify Android launcher icons
         run: |
@@ -159,7 +159,8 @@ echo "Native fullscreen, rotation, and in-app Back configuration verified."
           p.write_text(s[:m.start()] + tag + s[m.end():])
           print(tag)
           PY
-          test -s android/app/src/main/res/mipmap-mdpi/ic_launcher.png\ntest -s android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
+          test -s android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
           test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
           identify android/app/src/main/res/mipmap-mdpi/ic_launcher.png
