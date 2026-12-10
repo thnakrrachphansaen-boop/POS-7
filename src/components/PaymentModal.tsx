@@ -26,7 +26,7 @@ import {
   generateReceiptCanvas,
   shareCanvasImage,
 } from '../utils/slipGenerator';
-import {playClearBeep, playSuccessChime} from '../utils/sound';
+import {playClearBeep, playKeypadBeep, playSuccessChime} from '../utils/sound';
 import {PromptPayQr} from './PromptPayQr';
 
 interface PaymentModalProps {
@@ -125,6 +125,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   };
 
   const handleSelectTab = (tab: PaymentModalTab) => {
+    playKeypadBeep(settings.soundEnabled);
     setMethod(tab);
     if (tab !== 'calculator') {
       setLastPaymentMethod(tab);
