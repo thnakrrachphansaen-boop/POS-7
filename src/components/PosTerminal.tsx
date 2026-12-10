@@ -192,7 +192,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             type="button"
             disabled={totalDue <= 0}
             onClick={() => onCheckout(totalDue, 'cash')}
-            className="h-11 sm:h-12 w-full min-w-0 rounded-xl bg-emerald-600 border border-emerald-700 hover:bg-emerald-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-14 sm:h-14 w-full min-w-0 rounded-xl bg-emerald-600 border border-emerald-700 hover:bg-emerald-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
             <Banknote className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
             <span className="font-display font-bold text-[clamp(9px,2.35vw,12px)] leading-tight text-center whitespace-normal break-words px-0.5">
@@ -203,7 +203,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             type="button"
             disabled={totalDue <= 0}
             onClick={() => onCheckout(totalDue, 'promptpay')}
-            className="h-11 sm:h-12 w-full min-w-0 rounded-xl bg-[#0052A5] border border-[#003F80] hover:bg-[#00448A] text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-14 sm:h-14 w-full min-w-0 rounded-xl bg-[#0052A5] border border-[#003F80] hover:bg-[#00448A] text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
             <QrCode className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
             <span className="font-display font-bold text-[clamp(9px,2.35vw,12px)] leading-tight text-center whitespace-normal break-words px-0.5">
@@ -214,7 +214,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             type="button"
             disabled={totalDue <= 0}
             onClick={() => onCheckout(totalDue, 'split')}
-            className="h-11 sm:h-12 w-full min-w-0 rounded-xl bg-violet-600 border border-violet-700 hover:bg-violet-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-14 sm:h-14 w-full min-w-0 rounded-xl bg-violet-600 border border-violet-700 hover:bg-violet-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
             <Split className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
             <span className="font-display font-bold text-[clamp(9px,2.35vw,12px)] leading-tight text-center whitespace-normal break-words px-0.5">
@@ -224,7 +224,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
           <button
             type="button"
             onClick={onOpenCalculator}
-            className="h-11 sm:h-12 w-full min-w-0 rounded-xl bg-[#7C3AED] border border-[#6D28D9] hover:bg-[#6D28D9] text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-14 sm:h-14 w-full min-w-0 rounded-xl bg-[#7C3AED] border border-[#6D28D9] hover:bg-[#6D28D9] text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
             <CalculatorIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
             <span className="font-display font-bold text-[clamp(9px,2.35vw,12px)] leading-tight text-center whitespace-normal break-words px-0.5">
@@ -234,7 +234,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
           <button
             type="button"
             onClick={onOpenOrderLabel}
-            className="h-11 sm:h-12 w-full min-w-0 rounded-xl bg-[#EA580C] border border-[#C2410C] hover:bg-[#C2410C] text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-14 sm:h-14 w-full min-w-0 rounded-xl bg-[#EA580C] border border-[#C2410C] hover:bg-[#C2410C] text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
             <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
             <span className="font-display font-bold text-[clamp(9px,2.35vw,12px)] leading-tight text-center whitespace-normal break-words px-0.5">
