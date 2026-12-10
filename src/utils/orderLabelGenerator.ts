@@ -189,7 +189,7 @@ export async function generateOrderLabelCanvas(
 
   const pad = Math.round(Math.min(width, height) * 0.045);
   // Scale minimum font, header, and stroke sizes with the selected physical paper size.
-  const paperScale = Math.min(width, height) / 480;
+  const paperScale = Math.sqrt((width * height) / (480 * 800));
   const minTextPx = Math.max(4, Math.round(10 * paperScale));
   const minHeaderPx = Math.max(6, Math.round(16 * paperScale));
   const minOrderPx = Math.max(7, Math.round(18 * paperScale));
