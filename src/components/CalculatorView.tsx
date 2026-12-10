@@ -1,5 +1,5 @@
 import React, {useMemo, useState} from 'react';
-import {ArrowLeft, Delete, Calculator as CalculatorIcon} from 'lucide-react';
+import {ArrowLeft, Calculator as CalculatorIcon} from 'lucide-react';
 function calculate(expression: string): number | null {
  const s=expression.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\s/g,'');
  if(!s||!/^[0-9.+*/-]+$/.test(s)) return null;
