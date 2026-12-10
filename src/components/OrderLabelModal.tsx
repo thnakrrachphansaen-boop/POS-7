@@ -620,7 +620,8 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
                   <img
                     src={previewDataUrl}
                     alt={`ตัวอย่างใบปะหน้า ${fullOrderCode}`}
-                    className="max-h-64 object-contain bg-white border border-slate-300 shadow-md rounded-xs"\n                    style={{width: `${printWidthPercent}%`, filter: printImageFilter}}
+                    className="max-h-64 object-contain bg-white border border-slate-300 shadow-md rounded-xs"
+                    style={{width: `${printWidthPercent}%`, filter: printImageFilter}}
                   />
                 ) : (
                   <div className="text-xs text-slate-400">กำลังสร้างตัวอย่างใบปะหน้า...</div>
@@ -798,7 +799,8 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
               <img
                 src={previewDataUrl}
                 alt={`ใบปะหน้า ${fullOrderCode}`}
-                className="w-full h-full object-contain"
+                className="h-full object-contain"
+                style={{width: `${printWidthPercent}%`, filter: printImageFilter}}
               />
             </div>
           </div>,
