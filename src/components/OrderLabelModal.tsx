@@ -15,7 +15,6 @@ import {
   RectangleVertical,
   RefreshCw,
   RotateCcw,
-  Share2,
   ShoppingBag,
   Star,
   UtensilsCrossed,
@@ -32,7 +31,7 @@ import {
   getOrientedPaperDimensions,
   THERMAL_PAPER_PRESETS,
 } from '../utils/orderLabelGenerator';
-import {downloadCanvasImage, shareCanvasImage} from '../utils/slipGenerator';
+import {downloadCanvasImage} from '../utils/slipGenerator';
 
 interface OrderLabelModalProps {
   isOpen: boolean;
@@ -81,6 +80,8 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
   const [previewDataUrl, setPreviewDataUrl] = useState<string>('');
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [printFit, setPrintFit] = useState<'narrow' | 'fit' | 'full'>('fit');
+  const [printDarkness, setPrintDarkness] = useState<number>(55);
 
   useEffect(() => {
     if (isOpen) {
@@ -247,24 +248,9 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
     }
   };
 
-  const handleSharePng = async () => {
-    if (isExporting) return;
-    setIsExporting(true);
-    try {
-      const canvas = await buildCurrentCanvas();
-      const safeOrder = orderNumber.trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'order';
-      const fileName = `label-${service}-${safeOrder}-${widthMm}x${heightMm}mm.png`;
-      const labelDesc = `ใบปะหน้า ${headerTitle || service} ${orderPrefix}${orderNumber} (${widthMm}×${heightMm} มม.)`;
-      const res = await shareCanvasImage(canvas, fileName, 'ใบปะหน้าออเดอร์', labelDesc);
-      showToast(res.message);
-    } catch {
-      showToast('เกิดข้อผิดพลาดในการแชร์');
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
   const fullOrderCode = `${orderPrefix}${orderNumber.trim()}`;
+  const printWidthPercent = printFit === 'narrow' ? 78 : printFit === 'full' ? 100 : 94;
+  const printImageFilter = `contrast(${100 + printDarkness * 0.65}%) brightness(${110 - printDarkness * 0.1}%)`;
   const accentBarClass = service === 'GM' ? 'bg-[#0052A5]' : 'bg-[#00B14F]';
 
   return (
@@ -634,11 +620,34 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
                   <img
                     src={previewDataUrl}
                     alt={`ตัวอย่างใบปะหน้า ${fullOrderCode}`}
-                    className="max-w-full max-h-64 object-contain bg-white border border-slate-300 shadow-md rounded-xs"
+                    className="max-h-64 object-contain bg-white border border-slate-300 shadow-md rounded-xs"\n                    style={{width: `${printWidthPercent}%`, filter: printImageFilter}}
                   />
                 ) : (
                   <div className="text-xs text-slate-400">กำลังสร้างตัวอย่างใบปะหน้า...</div>
                 )}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-3">
+              <div>
+                <p className="text-xs font-display font-bold text-slate-800 mb-2">ขอบเขตการพิมพ์</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {([{id:'narrow',label:'แคบ'},{id:'fit',label:'พอดี'},{id:'full',label:'เต็มหน้า'}] as const).map((option) => (
+                    <button key={option.id} type="button" onClick={() => setPrintFit(option.id)}
+                      className={`h-9 rounded-lg border text-xs font-bold ${printFit === option.id ? 'bg-[#EAFBF1] border-[#00B14F] text-[#00883D]' : 'bg-slate-50 border-slate-200 text-slate-600'}`}>
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1">
+                  <label htmlFor="order-print-darkness" className="font-bold text-slate-800">ความเข้มภาพก่อนพิมพ์</label>
+                  <span className="font-mono-tabular text-[#00883D]">{printDarkness}%</span>
+                </div>
+                <input id="order-print-darkness" type="range" min="0" max="100" step="5" value={printDarkness}
+                  onChange={(e) => setPrintDarkness(Number(e.target.value))} className="w-full accent-[#00B14F]" />
+                <p className="text-[10px] text-slate-500">ปรับความเข้มของภาพที่ส่งพิมพ์ ไม่ใช่การตั้งค่าความร้อนของหัวพิมพ์โดยตรง</p>
               </div>
             </div>
 
@@ -770,12 +779,11 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
             </button>
             <button
               type="button"
-              disabled={isExporting || !previewDataUrl}
-              onClick={handleSharePng}
-              className="col-span-3 sm:col-span-1 h-12 rounded-xl bg-[#00B14F] hover:bg-[#009944] disabled:opacity-45 text-white font-display font-bold text-sm flex items-center justify-center gap-1.5 shadow-xs cursor-pointer transition-colors"
+              onClick={onClose}
+              className="col-span-3 sm:col-span-1 h-12 rounded-xl bg-[#00B14F] hover:bg-[#009944] text-white font-display font-bold text-sm flex items-center justify-center gap-1.5 shadow-xs cursor-pointer transition-colors"
             >
-              <Share2 className="w-4 h-4" />
-              <span>แชร์ไปเครื่องพิมพ์</span>
+              <ChevronRight className="w-4 h-4 rotate-180" />
+              <span>กลับหน้าคิดเงิน</span>
             </button>
           </div>
         </div>
