@@ -50,9 +50,9 @@ jobs:
           manifest = android / "AndroidManifest.xml"
           source = manifest.read_text(encoding="utf-8")
 
-          activity = re.search(r'<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>', source, re.S)
+          activity = re.search(r'<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>', source, re.S)
           if not activity:
-              activity = re.search(r'<activity\\b[^>]*>', source, re.S)
+              activity = re.search(r'<activity\b[^>]*>', source, re.S)
           if not activity:
               raise SystemExit("AndroidManifest.xml has no activity element")
 
