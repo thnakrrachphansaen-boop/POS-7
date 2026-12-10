@@ -58,7 +58,7 @@ jobs:
 
           tag = activity.group(0)
           if re.search(r'android:screenOrientation="[^"]+"', tag):
-              tag = re.sub(r'android:screenOrientation="[^"]+"', 'android:screenOrientation="sensor"', tag)
+              tag = re.sub(r'android:screenOrientation="[^"]+"', 'android:screenOrientation="portrait"', tag)
           else:
               tag = tag[:-1] + ' android:screenOrientation="sensor">'
           source = source[:activity.start()] + tag + source[activity.end():]
@@ -100,9 +100,9 @@ jobs:
           }
           """, encoding="utf-8")
 
-          print("Immersive fullscreen enabled; sensor orientation configured.")
+          print("Immersive fullscreen enabled; portrait orientation locked.")
           PY
-          grep -q 'android:screenOrientation="sensor"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
           grep -q 'SYSTEM_UI_FLAG_IMMERSIVE_STICKY' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
           echo "Native fullscreen and rotation configuration verified."
 
