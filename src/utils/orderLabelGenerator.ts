@@ -353,23 +353,26 @@ export async function generateOrderLabelCanvas(
       }
     }
 
+    const hasNote = noteText.length > 0;
     const noteTop = hasPayBox ? bodyTop + boxH + bodyH * 0.035 : bodyTop;
-    const noteH = Math.round(bodyH * 0.18);
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = Math.max(minStrokePx, Math.round(width * 0.004));
-    ctx.strokeRect(rightX, noteTop, rightW, noteH);
-    ctx.fillStyle = '#000000';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    const noteTitleSize = fitTextSize(ctx, 'หมายเหตุ', rightW * 0.9, Math.round(noteH * 0.34), 10, '700');
-    ctx.font = `700 ${noteTitleSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
-    ctx.fillText('หมายเหตุ', rightCenterX, noteText ? noteTop + noteH * 0.3 : noteTop + noteH * 0.5);
-    if (noteText) {
-      const noteValueSize = fitTextSize(ctx, noteText, rightW * 0.9, Math.round(noteH * 0.38), 10, '600');
+    const noteH = hasNote ? Math.round(bodyH * 0.18) : 0;
+    if (hasNote) {
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = Math.max(minStrokePx, Math.round(width * 0.004));
+      ctx.strokeRect(rightX, noteTop, rightW, noteH);
+      ctx.fillStyle = '#000000';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const noteTitleSize = fitTextSize(ctx, 'หมายเหตุ', rightW * 0.9, Math.round(noteH * 0.34), minTextPx, '700');
+      ctx.font = `700 ${noteTitleSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
+      ctx.fillText('หมายเหตุ', rightCenterX, noteTop + noteH * 0.3);
+      const noteValueSize = fitTextSize(ctx, noteText, rightW * 0.9, Math.round(noteH * 0.38), minTextPx, '600');
       ctx.font = `600 ${noteValueSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
       ctx.fillText(noteText, rightCenterX, noteTop + noteH * 0.7);
     }
-    const msgTop = noteTop + noteH + bodyH * 0.035;
+    const msgTop = hasNote
+      ? noteTop + noteH + bodyH * 0.035
+      : hasPayBox ? bodyTop + boxH + bodyH * 0.035 : bodyTop;
     const msgH = bodyBottom - msgTop;
     ctx.fillStyle = '#000000';
     ctx.textAlign = 'center';
@@ -467,7 +470,7 @@ export async function generateOrderLabelCanvas(
     ctx.textBaseline = 'middle';
 
     if (orderText.trim()) {
-      const orderSize = fitTextSize(ctx, orderText, barW * 0.94, Math.round(bodyH * 0.2), 18, '900');
+      const orderSize = fitTextSize(ctx, orderText, barW * 0.94, Math.round(bodyH * 0.2), minOrderPx, '900');
       ctx.font = `900 ${orderSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
       ctx.fillText(orderText, width / 2, bodyTop + bodyH * 0.14);
     }
@@ -532,20 +535,23 @@ export async function generateOrderLabelCanvas(
       }
     }
 
+    const hasNote = noteText.length > 0;
     const noteY = boxY + boxH + bodyH * 0.035;
-    const noteH = Math.round(bodyH * 0.14);
-    ctx.strokeStyle = '#000000';
-    ctx.lineWidth = Math.max(minStrokePx, Math.round(width * 0.005));
-    ctx.strokeRect(pad, noteY, barW, noteH);
-    const noteTitleSize = fitTextSize(ctx, 'หมายเหตุ', barW * 0.9, Math.round(noteH * 0.3), 10, '700');
-    ctx.font = `700 ${noteTitleSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
-    ctx.fillText('หมายเหตุ', width / 2, noteText ? noteY + noteH * 0.3 : noteY + noteH * 0.5);
-    if (noteText) {
-      const noteValueSize = fitTextSize(ctx, noteText, barW * 0.92, Math.round(noteH * 0.34), 10, '600');
+    const noteH = hasNote ? Math.round(bodyH * 0.14) : 0;
+    if (hasNote) {
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = Math.max(minStrokePx, Math.round(width * 0.005));
+      ctx.strokeRect(pad, noteY, barW, noteH);
+      const noteTitleSize = fitTextSize(ctx, 'หมายเหตุ', barW * 0.9, Math.round(noteH * 0.3), minTextPx, '700');
+      ctx.font = `700 ${noteTitleSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
+      ctx.fillText('หมายเหตุ', width / 2, noteY + noteH * 0.3);
+      const noteValueSize = fitTextSize(ctx, noteText, barW * 0.92, Math.round(noteH * 0.34), minTextPx, '600');
       ctx.font = `600 ${noteValueSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
       ctx.fillText(noteText, width / 2, noteY + noteH * 0.7);
     }
-    const msgTop = noteY + noteH + bodyH * 0.035;
+    const msgTop = hasNote
+      ? noteY + noteH + bodyH * 0.035
+      : hasPayBox ? boxY + boxH + bodyH * 0.035 : boxY;
     const msgH = bodyBottom - msgTop;
 
     if (thankLine1.trim()) {
