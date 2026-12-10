@@ -6,6 +6,7 @@ on:
       - fix/pos7-home-fullscreen-edge-to-edge
       - fix/pos7-order-label-round5
       - fix/pos7-home-buttons-label-scale-round6
+      - fix/pos7-round7-keypad-sound-label-fit-lock-portrait
   workflow_dispatch:
 
 permissions:
@@ -58,7 +59,7 @@ jobs:
               raise SystemExit("AndroidManifest.xml has no activity element")
           tag = activity.group(0)
           tag = re.sub(r'\s+android:screenOrientation="[^"]+"', '', tag)
-          tag = tag[:-1] + ' android:screenOrientation="fullSensor">'
+          tag = tag[:-1] + ' android:screenOrientation="portrait">'
           source = source[:activity.start()] + tag + source[activity.end():]
           manifest.write_text(source, encoding="utf-8")
 
@@ -97,8 +98,7 @@ jobs:
                   @JavascriptInterface
                   public void setAutoRotateScreen(boolean enabled) {
                       runOnUiThread(() -> setRequestedOrientation(
-                          enabled ? ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
-                                  : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                          ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                       ));
                   }
 
@@ -148,14 +148,14 @@ jobs:
           }
           """, encoding="utf-8")
 
-          print("Native orientation preference and file sharing configured; system bars remain visible.")
+          print("Portrait-only orientation and native file sharing configured; system bars remain visible.")
           PY
-          grep -q 'android:screenOrientation="fullSensor"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
           grep -q 'setAutoRotateScreen' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
           grep -q 'onBackPressed' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
           grep -q 'POS7FileBridge' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
           grep -q 'sharePng' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
-          echo "Orientation preference, visible system bars, and file sharing verified."
+          echo "Portrait orientation, visible system bars, and file sharing verified."
 
       - name: Generate and verify Android launcher icons
         run: |
