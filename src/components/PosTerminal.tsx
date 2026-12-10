@@ -116,7 +116,6 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
       <div className="pos-banner-column lg:col-span-6 flex flex-col gap-3 lg:gap-4 min-h-0">
         <div className="pos-media-banner min-h-0">
         <MediaBanner
-          compact
           media={media}
           uploadedVideoUrl={uploadedVideoUrl}
           onOpenStudio={onOpenVideoStudio}
@@ -165,13 +164,13 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
       {/* Right / Main Register Column: Amount Display + Swapped Ergonomic Keypad + Direct Pay Actions */}
       <div className="pos-main-column lg:col-span-6 flex flex-col gap-2.5 min-h-0">
         <div className="w-full rounded-2xl overflow-hidden border-2 border-[#00B14F] bg-white shadow-xs">
-          <div className="bg-[#00B14F] px-4 py-2.5 flex items-center justify-center">
+          <div className="bg-[#00B14F] px-4 py-1.5 flex items-center justify-center">
             <h2 className="font-display font-extrabold text-base sm:text-lg text-white tracking-wide text-center">
               ยอดที่ต้องชำระ
             </h2>
           </div>
 
-          <div className="px-4 py-4 sm:py-5 flex flex-col items-center justify-center bg-white">
+          <div className="px-4 py-2 sm:py-3 flex flex-col items-center justify-center bg-white">
             <div className="flex items-baseline justify-center gap-2.5 w-full overflow-hidden">
               <span className="font-display font-black text-5xl sm:text-6xl text-[#00B14F] select-none">
                 ฿
@@ -187,12 +186,12 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
         </div>
 
         {/* Direct Payment Channels: Uniform 1, 2, 3, 4 Single Row (Compact Icons, Uncrowded Labels) */}
-        <div className="pos-payment-actions grid grid-cols-5 gap-1 sm:gap-1.5">
+        <div className="pos-payment-actions grid grid-cols-3 sm:grid-cols-5 gap-1.5">
           <button
             type="button"
             disabled={totalDue <= 0}
             onClick={() => { playKeypadBeep(soundEnabled); onCheckout(totalDue, 'cash'); }}
-            className="h-11 sm:h-11 w-full min-w-0 rounded-xl bg-emerald-600 border border-emerald-700 hover:bg-emerald-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
+            className="h-12 sm:h-11 w-full min-w-0 rounded-xl bg-emerald-600 border border-emerald-700 hover:bg-emerald-700 text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-colors"
           >
             <Banknote className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
             <span className="font-display font-bold text-[clamp(9px,2.35vw,12px)] leading-tight text-center whitespace-normal break-words px-0.5">
