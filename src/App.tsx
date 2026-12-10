@@ -180,6 +180,7 @@ export default function App() {
   const [resetSignal, setResetSignal] = useState<number>(0);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isOrderLabelOpen, setIsOrderLabelOpen] = useState<boolean>(false);
+  const [isCalculatorOpen, setIsCalculatorOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 15000);
@@ -344,7 +345,7 @@ export default function App() {
 
                 <div className="flex flex-col items-start justify-center min-w-0">
                   {settings.driverName.trim() && (
-                    <p className="font-display font-extrabold text-[clamp(13px,3.4vw,18px)] sm:text-lg md:text-xl text-[#1A1D1F] leading-snug truncate max-w-full">
+                    <p className="font-display font-extrabold text-[clamp(11px,3.1vw,18px)] sm:text-lg md:text-xl text-[#1A1D1F] leading-snug max-w-full whitespace-normal break-words">
                       {settings.driverName.trim()}
                     </p>
                   )}
@@ -355,7 +356,7 @@ export default function App() {
                   )}
                   <time
                     dateTime={now.toISOString()}
-                    className="text-[10px] sm:text-xs font-mono-tabular font-medium text-slate-500 leading-none mt-1 truncate max-w-full whitespace-nowrap tabular-nums"
+                    className="text-[clamp(9px,2.4vw,12px)] font-mono-tabular font-semibold text-slate-600 leading-tight mt-1 max-w-full whitespace-normal break-words tabular-nums"
                   >
                     {formatThaiDateTime(now)}
                   </time>
@@ -413,8 +414,8 @@ export default function App() {
           </div>
         )}
 
-        {(activeTab === 'home' || activeTab === 'calculator') && (
-          <div className={activeTab === 'home' ? '' : 'hidden'}>
+        {activeTab === 'home' && (
+          <div>
           <PosTerminal
             media={media}
             uploadedVideoUrl={uploadedVideoUrl}
@@ -423,14 +424,12 @@ export default function App() {
             resetSignal={resetSignal}
             onCheckout={handleOpenCheckout}
             onOpenOrderLabel={() => setIsOrderLabelOpen(true)}
-            onOpenCalculator={() => setActiveTab('calculator')}
+            onOpenCalculator={() => setIsCalculatorOpen(true)}
             onOpenVideoStudio={() => setActiveTab('video')}
             onOpenHistory={() => setActiveTab('history')}
           />
           </div>
         )}
-
-        {activeTab === 'calculator' && <CalculatorView onBack={() => setActiveTab('home')} />}
 
         {activeTab === 'history' && (
           <HistoryView
@@ -485,6 +484,14 @@ export default function App() {
             </div>
           </footer>
         </>
+      )}
+
+      {isCalculatorOpen && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-5" role="dialog" aria-modal="true" aria-label="เครื่องคิดเลข" onClick={(event) => { if (event.target === event.currentTarget) setIsCalculatorOpen(false); }}>
+          <div className="w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-3xl bg-white p-3 sm:p-5 shadow-2xl">
+            <CalculatorView onBack={() => setIsCalculatorOpen(false)} />
+          </div>
+        </div>
       )}
 
       <SideMenuDrawer
