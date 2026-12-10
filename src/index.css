@@ -716,3 +716,80 @@
 /* Balanced home proportions and touch-friendly number pad */
 /* Preserve the original video aspect ratio on phones and tablets. */
 .pos-keypad button { touch-action: manipulation; }
+
+
+/* Round 8: fit the POS home screen into the usable viewport without stretching content. */
+.app-shell-home .app-main-home {
+  display: flex;
+  min-height: 0;
+  overflow: hidden !important;
+  padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 6px) !important;
+}
+.app-shell-home .home-workspace {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.app-shell-home .pos-home-grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 0.78fr) minmax(0, 1.82fr);
+  gap: 8px;
+}
+.app-shell-home .pos-banner-column,
+.app-shell-home .pos-main-column {
+  min-height: 0;
+  overflow: hidden;
+}
+.app-shell-home .pos-media-banner {
+  display: flex;
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.app-shell-home .pos-media-banner > div {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.app-shell-home .pos-media-banner > div > div.relative {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0 !important;
+  aspect-ratio: auto !important;
+}
+.app-shell-home .pos-main-column {
+  gap: 6px !important;
+}
+.app-shell-home .pos-keypad {
+  display: grid;
+  flex: 1 1 0%;
+  min-height: 0;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 5px !important;
+}
+.app-shell-home .pos-keypad button {
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100%;
+}
+@media (min-width: 1024px) {
+  .app-shell-home .pos-home-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .app-shell-home .pos-banner-column,
+  .app-shell-home .pos-main-column {
+    grid-row: 1;
+  }
+  .app-shell-home .pos-banner-column { grid-column: span 6; }
+  .app-shell-home .pos-main-column { grid-column: span 6; }
+}
