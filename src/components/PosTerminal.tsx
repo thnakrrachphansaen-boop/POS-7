@@ -281,7 +281,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             <Delete className="w-6 h-6 stroke-[2.2]" />
           </button>
 
-          <div className="col-span-3 grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="col-span-3 row-span-2 min-h-0 grid grid-cols-3 grid-rows-2 gap-2.5 sm:gap-3">
             {['1', '2', '3'].map((d) => (
               <button
                 key={d}
