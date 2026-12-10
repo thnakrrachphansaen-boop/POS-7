@@ -26,6 +26,7 @@ export interface StoreSettings {
   promptPayId: string;
   promptPayAccountName: string;
   soundEnabled: boolean;
+  keepScreenOn?: boolean;
 }
 
 export type VideoSourceType = 'preset' | 'uploaded' | 'url';
