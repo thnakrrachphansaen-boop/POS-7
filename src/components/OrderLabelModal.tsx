@@ -88,7 +88,8 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
   const [previewDataUrl, setPreviewDataUrl] = useState<string>('');
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [printFit, setPrintFit] = useState<'narrow' | 'fit' | 'full'>('full');
+  const [printFit, setPrintFit] = useState<'narrow' | 'fit' | 'full' | 'custom'>('full');
+  const [printMargins, setPrintMargins] = useState({top: 0, right: 0, bottom: 0, left: 0});
   const [printDarkness, setPrintDarkness] = useState<number>(55);
   const [printCopies, setPrintCopies] = useState<number>(1);
 
@@ -134,6 +135,10 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
       orientation,
       widthMm,
       heightMm,
+      marginTopMm: printMargins.top,
+      marginRightMm: printMargins.right,
+      marginBottomMm: printMargins.bottom,
+      marginLeftMm: printMargins.left,
     })
       .then((canvas) => {
         if (!cancelled) {
@@ -165,6 +170,10 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
     orientation,
     widthMm,
     heightMm,
+    printMargins.top,
+    printMargins.right,
+    printMargins.bottom,
+    printMargins.left,
   ]);
 
   if (!isOpen) return null;
@@ -219,6 +228,10 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
       orientation,
       widthMm,
       heightMm,
+      marginTopMm: printMargins.top,
+      marginRightMm: printMargins.right,
+      marginBottomMm: printMargins.bottom,
+      marginLeftMm: printMargins.left,
     });
 
   const handlePrint = () => {
@@ -262,7 +275,6 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
   };
 
   const fullOrderCode = `${orderPrefix}${orderNumber.trim()}`;
-  const printWidthPercent = printFit === 'narrow' ? 78 : printFit === 'full' ? 100 : 94;
   const printImageFilter = `contrast(${100 + printDarkness * 0.65}%) brightness(${110 - printDarkness * 0.1}%)`;
   const accentBarClass = service === 'GM' ? 'bg-[#0052A5]' : 'bg-[#00B14F]';
 
@@ -642,7 +654,7 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
                     src={previewDataUrl}
                     alt={`ตัวอย่างใบปะหน้า ${fullOrderCode}`}
                     className="max-h-64 object-contain bg-white border border-slate-300 shadow-md rounded-xs"
-                    style={{width: `${printWidthPercent}%`, filter: printImageFilter}}
+                    style={{width: '100%', filter: printImageFilter}}
                   />
                 ) : (
                   <div className="text-xs text-slate-400">กำลังสร้างตัวอย่างใบปะหน้า...</div>
@@ -653,14 +665,44 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
             <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-3">
               <div>
                 <p className="text-xs font-display font-bold text-slate-800 mb-2">ขอบเขตการพิมพ์</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {([{id:'narrow',label:'แคบ'},{id:'fit',label:'พอดี'},{id:'full',label:'เต็มหน้า'}] as const).map((option) => (
-                    <button key={option.id} type="button" onClick={() => setPrintFit(option.id)}
+                <div className="grid grid-cols-4 gap-2">
+                  {([{id:'narrow',label:'แคบ',margin:5},{id:'fit',label:'พอดี',margin:2},{id:'full',label:'เต็มหน้า',margin:0},{id:'custom',label:'กำหนดเอง'}] as const).map((option) => (
+                    <button key={option.id} type="button" onClick={() => {
+                      setPrintFit(option.id);
+                      if (option.id !== 'custom') setPrintMargins({top:option.margin,right:option.margin,bottom:option.margin,left:option.margin});
+                    }}
                       className={`h-9 rounded-lg border text-xs font-bold ${printFit === option.id ? 'bg-[#EAFBF1] border-[#00B14F] text-[#00883D]' : 'bg-slate-50 border-slate-200 text-slate-600'}`}>
                       {option.label}
                     </button>
                   ))}
                 </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+                  {([
+                    {key:'top',label:'ขอบบน'},
+                    {key:'right',label:'ขอบขวา'},
+                    {key:'bottom',label:'ขอบล่าง'},
+                    {key:'left',label:'ขอบซ้าย'},
+                  ] as const).map((edge) => (
+                    <label key={edge.key} className="block text-[11px] font-semibold text-slate-600">
+                      {edge.label} (มม.)
+                      <input
+                        type="number"
+                        min={0}
+                        max={12}
+                        step={0.5}
+                        value={printMargins[edge.key]}
+                        onChange={(event) => {
+                          const next = Number(event.target.value);
+                          if (!Number.isFinite(next)) return;
+                          setPrintFit('custom');
+                          setPrintMargins((current) => ({...current,[edge.key]:Math.min(12,Math.max(0,next))}));
+                        }}
+                        className="mt-1 w-full h-9 rounded-lg border border-slate-300 px-2 text-center font-mono-tabular text-sm font-bold text-slate-800 focus:border-[#00B14F] focus:outline-none"
+                      />
+                    </label>
+                  ))}
+                </div>
+                <p className="text-[10px] text-slate-500">ขอบทั้ง 4 ด้านจะเว้นพื้นที่จริงในภาพตัวอย่างและไฟล์ที่ส่งพิมพ์ โดยรักษาสัดส่วนของข้อมูล</p>
               </div>
               <div className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
                 <span className="text-xs font-bold text-slate-800">จำนวนสำเนา</span>
@@ -830,7 +872,7 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
                   src={previewDataUrl}
                   alt={`ใบปะหน้า ${fullOrderCode} สำเนาที่ ${index + 1}`}
                   className="order-label-print-image"
-                  style={{width: `${printWidthPercent}%`, filter: printImageFilter}}
+                  style={{width: '100%', filter: printImageFilter}}
                 />
               </div>
             ))}
