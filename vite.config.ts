@@ -19,7 +19,7 @@ export default defineConfig(() => ({
         description: 'ระบบรับชำระเงินที่เรียบง่ายและทันสมัย',
         theme_color: '#008D36',
         background_color: '#003D1D',
-        display: 'standalone',
+        display: 'browser',
         orientation: 'any',
         start_url: '/',
         scope: '/',
