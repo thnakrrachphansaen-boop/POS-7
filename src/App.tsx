@@ -190,18 +190,20 @@ export default function App() {
 
   // Respect the auto-rotate preference. When disabled, lock the app to portrait where supported.
   useEffect(() => {
+    const nativeBridge = (window as any).POS7FileBridge;
     const orientation = (window.screen as any).orientation;
-    if (settings.autoRotateScreen === false) {
-      if (typeof orientation?.lock === 'function') {
-        orientation.lock('portrait').catch(() => {
-          // Some browsers and embedded WebViews do not expose orientation locking.
-        });
-      }
-    } else if (typeof orientation?.unlock === 'function') {
+    const autoRotate = settings.autoRotateScreen !== false;
+    if (typeof nativeBridge?.setAutoRotateScreen === 'function') {
+      nativeBridge.setAutoRotateScreen(autoRotate);
+    } else if (!autoRotate && typeof orientation?.lock === 'function') {
+      orientation.lock('portrait').catch(() => {
+        // Some browsers do not expose orientation locking.
+      });
+    } else if (autoRotate && typeof orientation?.unlock === 'function') {
       orientation.unlock();
     }
     return () => {
-      if (typeof orientation?.unlock === 'function') orientation.unlock();
+      if (!nativeBridge && typeof orientation?.unlock === 'function') orientation.unlock();
     };
   }, [settings.autoRotateScreen]);
 
