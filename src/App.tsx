@@ -44,6 +44,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   promptPayId: '0812345678',
   promptPayAccountName: 'บัญชีรับเงินพร้อมเพย์',
   soundEnabled: true,
+  keepScreenOn: false,
 };
 
 const DEFAULT_MEDIA: MediaSettings = {
@@ -210,6 +211,33 @@ export default function App() {
     document.addEventListener('fullscreenchange', onFsChange);
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
+
+  // Keep the display awake while the user has enabled this setting.
+  useEffect(() => {
+    let disposed = false;
+    let sentinel: WakeLockSentinel | null = null;
+    const requestWakeLock = async () => {
+      if (!settings.keepScreenOn || document.visibilityState !== 'visible') return;
+      try {
+        const wakeLock = (navigator as Navigator & {wakeLock?: {request: (type: 'screen') => Promise<WakeLockSentinel>}}).wakeLock;
+        if (wakeLock && !sentinel) sentinel = await wakeLock.request('screen');
+        if (disposed && sentinel) { await sentinel.release(); sentinel = null; }
+      } catch {
+        // Screen Wake Lock is optional and may be unavailable on older Android WebViews.
+      }
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') requestWakeLock();
+      else if (sentinel) { sentinel.release().catch(() => {}); sentinel = null; }
+    };
+    requestWakeLock();
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      disposed = true;
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (sentinel) sentinel.release().catch(() => {});
+    };
+  }, [settings.keepScreenOn]);
 
   useEffect(() => {
     try {
