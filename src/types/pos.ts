@@ -27,6 +27,7 @@ export interface StoreSettings {
   promptPayAccountName: string;
   soundEnabled: boolean;
   keepScreenOn?: boolean;
+  autoRotateScreen?: boolean;
 }
 
 export type VideoSourceType = 'preset' | 'uploaded' | 'url';
