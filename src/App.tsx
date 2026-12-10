@@ -533,7 +533,7 @@ export default function App() {
       {isCalculatorOpen && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-5" role="dialog" aria-modal="true" aria-label="เครื่องคิดเลข" onClick={(event) => { if (event.target === event.currentTarget) setIsCalculatorOpen(false); }}>
           <div className="w-full max-w-xl max-h-[92dvh] overflow-y-auto rounded-3xl bg-white p-3 sm:p-5 shadow-2xl">
-            <CalculatorView onBack={() => setIsCalculatorOpen(false)} />
+            <CalculatorView soundEnabled={settings.soundEnabled} onBack={() => setIsCalculatorOpen(false)} />
           </div>
         </div>
       )}
