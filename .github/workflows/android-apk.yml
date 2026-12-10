@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fix/pos7-home-fullscreen-edge-to-edge
+      - fix/pos7-order-label-round5
   workflow_dispatch:
 
 permissions:
