@@ -348,6 +348,18 @@ export async function downloadCanvasImage(
     });
     if (!blob) return false;
 
+    // Native Android bridge writes directly into Downloads/SMART POS when running in the APK.
+    const nativeBridge = (window as Window & {POS7FileBridge?: {savePng: (dataUrl: string, name: string) => boolean}}).POS7FileBridge;
+    if (nativeBridge?.savePng) {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('ไฟล์ไม่สมบูรณ์'));
+        reader.onerror = () => reject(new Error('อ่านไฟล์ไม่สำเร็จ'));
+        reader.readAsDataURL(blob);
+      });
+      if (nativeBridge.savePng(dataUrl, fileName)) return true;
+    }
+
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
