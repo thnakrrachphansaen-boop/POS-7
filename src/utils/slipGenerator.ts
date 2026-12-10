@@ -395,6 +395,20 @@ export async function shareCanvasImage(
 
     const file = new File([blob], fileName, {type: 'image/png'});
 
+    // Prefer the native Android share sheet in the installed APK.
+    const nativeBridge = (window as Window & {POS7FileBridge?: {sharePng?: (dataUrl: string, name: string) => boolean}}).POS7FileBridge;
+    if (nativeBridge?.sharePng) {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('ไฟล์ไม่สมบูรณ์'));
+        reader.onerror = () => reject(new Error('อ่านไฟล์ไม่สำเร็จ'));
+        reader.readAsDataURL(blob);
+      });
+      if (nativeBridge.sharePng(dataUrl, fileName)) {
+        return {shared: true, message: 'เปิดเมนูแชร์ไฟล์แล้ว'};
+      }
+    }
+
     // 1. Try Web Share API with File
     if (
       typeof navigator !== 'undefined' &&
