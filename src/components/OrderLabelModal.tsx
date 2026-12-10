@@ -9,7 +9,9 @@ import {
   Download,
   FilePlus2,
   FileText,
+  Minus,
   Pencil,
+  Plus,
   Printer,
   RectangleHorizontal,
   RectangleVertical,
@@ -32,24 +34,29 @@ import {
   THERMAL_PAPER_PRESETS,
 } from '../utils/orderLabelGenerator';
 import {downloadCanvasImage} from '../utils/slipGenerator';
+import {playKeypadBeep} from '../utils/sound';
 
 interface OrderLabelModalProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenBlankLabel: () => void;
+  soundEnabled: boolean;
 }
 
 const PAYMENT_LABEL_PRESETS = [
   {label: 'เงินสด', activeClass: 'bg-emerald-600 text-white border-emerald-700'},
-  {label: 'จ่ายแล้ว', activeClass: 'bg-[#0052A5] text-white border-[#003F80]'},
-  {label: 'QR พร้อมเพย์', activeClass: 'bg-sky-600 text-white border-sky-700'},
-  {label: 'เงินสด+QR', activeClass: 'bg-violet-600 text-white border-violet-700'},
+  {label: 'GrabPay', activeClass: 'bg-[#0052A5] text-white border-[#003F80]'},
+  {label: 'ชำระเงินผ่าน QR', activeClass: 'bg-sky-600 text-white border-sky-700'},
+  {label: 'โอนจ่าย', activeClass: 'bg-violet-600 text-white border-violet-700'},
+  {label: 'อื่นๆ', activeClass: 'bg-amber-600 text-white border-amber-700'},
+  {label: 'ไม่ระบุ', activeClass: 'bg-slate-600 text-white border-slate-700'},
 ];
 
 export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
   isOpen,
   onClose,
   onOpenBlankLabel,
+  soundEnabled,
 }) => {
   const orderInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -63,8 +70,9 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
   const [arrivalTimeText, setArrivalTimeText] = useState<string>(() =>
     formatThaiShortArrivalTime(new Date()),
   );
-  const [paymentTitle, setPaymentTitle] = useState<string>('ชำระเงิน:');
+  const [paymentTitle, setPaymentTitle] = useState<string>('วิธีชำระเงิน:');
   const [paymentLabel, setPaymentLabel] = useState<string>('เงินสด');
+  const [noteText, setNoteText] = useState<string>('');
   const [thankLine1, setThankLine1] = useState<string>('ขอบคุณที่ใช้บริการ');
   const [thankLine2, setThankLine2] = useState<string>('หากประทับใจ กด');
   const [showStars, setShowStars] = useState<boolean>(true);
@@ -80,8 +88,9 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
   const [previewDataUrl, setPreviewDataUrl] = useState<string>('');
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string | null>(null);
-  const [printFit, setPrintFit] = useState<'narrow' | 'fit' | 'full'>('fit');
+  const [printFit, setPrintFit] = useState<'narrow' | 'fit' | 'full'>('full');
   const [printDarkness, setPrintDarkness] = useState<number>(55);
+  const [printCopies, setPrintCopies] = useState<number>(1);
 
   useEffect(() => {
     if (isOpen) {
@@ -117,6 +126,7 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
       arrivalTimeText,
       paymentTitle,
       paymentLabel,
+      noteText,
       thankLine1,
       thankLine2,
       showStars,
@@ -147,6 +157,7 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
     arrivalTimeText,
     paymentTitle,
     paymentLabel,
+    noteText,
     thankLine1,
     thankLine2,
     showStars,
@@ -180,8 +191,9 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
     setOrderPrefix(service === 'GM' ? '#GM-' : '#GF-');
     setArrivalPrefix('คนขับมาถึงในเวลา:');
     setArrivalTimeText(formatThaiShortArrivalTime(new Date()));
-    setPaymentTitle('ชำระเงิน:');
+    setPaymentTitle('วิธีชำระเงิน:');
     setPaymentLabel('เงินสด');
+    setNoteText('');
     setThankLine1('ขอบคุณที่ใช้บริการ');
     setThankLine2('หากประทับใจ กด');
     setShowStars(true);
@@ -199,6 +211,7 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
       arrivalTimeText,
       paymentTitle,
       paymentLabel,
+      noteText,
       thankLine1,
       thankLine2,
       showStars,
@@ -410,9 +423,9 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    ข้อความในช่อง &quot;{paymentTitle || 'ชำระเงิน:'}&quot;
+                    วิธีชำระเงิน
                   </label>
-                  <div className="grid grid-cols-2 gap-1.5 mb-1.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 mb-1.5">
                     {PAYMENT_LABEL_PRESETS.map((item) => {
                       const active = paymentLabel === item.label;
                       return (
@@ -435,8 +448,16 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
                     type="text"
                     value={paymentLabel}
                     onChange={(e) => setPaymentLabel(e.target.value)}
-                    placeholder="หรือพิมพ์เอง เช่น เก็บเงินสด"
+                    placeholder="เลือกหรือพิมพ์วิธีชำระเงิน"
                     className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold focus:border-[#00B14F] focus:outline-none"
+                  />
+                  <label className="block text-xs font-bold text-slate-700 mt-3 mb-1.5">หมายเหตุ</label>
+                  <input
+                    type="text"
+                    value={noteText}
+                    onChange={(e) => setNoteText(e.target.value)}
+                    placeholder="เช่น ฝากไว้หน้าประตู / โทรก่อนถึง"
+                    className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold placeholder:text-slate-400 focus:border-[#00B14F] focus:outline-none"
                   />
                 </div>
 
@@ -535,7 +556,7 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
                           type="text"
                           value={paymentTitle}
                           onChange={(e) => setPaymentTitle(e.target.value)}
-                          placeholder="ชำระเงิน:"
+                          placeholder="วิธีชำระเงิน:"
                           className="w-full h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold focus:border-[#00B14F] focus:outline-none"
                         />
                       </div>
@@ -639,6 +660,14 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
                       {option.label}
                     </button>
                   ))}
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-3 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2">
+                <span className="text-xs font-bold text-slate-800">จำนวนสำเนา</span>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => setPrintCopies((v) => Math.max(1, v - 1))} disabled={printCopies <= 1} aria-label="ลดจำนวนสำเนา" className="w-8 h-8 rounded-lg border border-slate-300 bg-white text-slate-700 flex items-center justify-center disabled:opacity-40"><Minus className="w-4 h-4" /></button>
+                  <span className="min-w-8 text-center font-mono-tabular font-extrabold text-sm">{printCopies}</span>
+                  <button type="button" onClick={() => setPrintCopies((v) => Math.min(20, v + 1))} disabled={printCopies >= 20} aria-label="เพิ่มจำนวนสำเนา" className="w-8 h-8 rounded-lg border border-slate-300 bg-white text-slate-700 flex items-center justify-center disabled:opacity-40"><Plus className="w-4 h-4" /></button>
                 </div>
               </div>
               <div>
@@ -780,7 +809,7 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
             </button>
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => { playKeypadBeep(soundEnabled); onClose(); }}
               className="col-span-3 sm:col-span-1 h-12 rounded-xl bg-[#00B14F] hover:bg-[#009944] text-white font-display font-bold text-sm flex items-center justify-center gap-1.5 shadow-xs cursor-pointer transition-colors"
             >
               <ChevronRight className="w-4 h-4 rotate-180" />
@@ -795,14 +824,16 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
         typeof document !== 'undefined' &&
         createPortal(
           <div id="order-label-print-portal" className="hidden">
-            <div id="order-label-print-target">
-              <img
-                src={previewDataUrl}
-                alt={`ใบปะหน้า ${fullOrderCode}`}
-                className="h-full object-contain"
-                style={{width: `${printWidthPercent}%`, filter: printImageFilter}}
-              />
-            </div>
+            {Array.from({length: printCopies}, (_, index) => (
+              <div key={index} className="order-label-print-copy" style={{width: `${widthMm}mm`, height: `${heightMm}mm`}}>
+                <img
+                  src={previewDataUrl}
+                  alt={`ใบปะหน้า ${fullOrderCode} สำเนาที่ ${index + 1}`}
+                  className="order-label-print-image"
+                  style={{width: `${printWidthPercent}%`, filter: printImageFilter}}
+                />
+              </div>
+            ))}
           </div>,
           document.body,
         )}
