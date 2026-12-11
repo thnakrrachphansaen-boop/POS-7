@@ -852,7 +852,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                       title="บันทึกรูปภาพ QR Code พร้อมเพย์ลงเครื่อง"
                     >
                       <Download className="w-3.5 h-3.5 text-[#00B14F]" />
-                      <span>บันทึกไฟล์ QR</span>
+                      <span>บันทึกไฟล์</span>
                     </button>
                     <button
                       type="button"
@@ -862,7 +862,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                       title="แชร์ QR Code ไปยังแอปอื่น"
                     >
                       <Share2 className="w-3.5 h-3.5 text-[#00883D]" />
-                      <span>แชร์ QR</span>
+                      <span>แชร์</span>
                     </button>
                   </div>
 
@@ -980,7 +980,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                           className="h-10 px-4 rounded-xl bg-white border border-emerald-200 text-xs font-display font-bold text-[#00883D] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer disabled:opacity-50"
                         >
                           <Share2 className="w-3.5 h-3.5" />
-                          <span>แชร์ QR</span>
+                          <span>แชร์</span>
                         </button>
                       </div>
                     </div>
