@@ -234,100 +234,42 @@ export async function generatePromptPayCardCanvas(
 
   const canvas = document.createElement('canvas');
   const width = 560;
-  const height = 920;
+  const height = 900;
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  // Full POS-7 payment card includes configured brand and driver information.
-  ctx.fillStyle = '#FFFFFF';
+  // Match the saved QR card to the in-app PromptPay preview and requested reading order.
+  ctx.fillStyle = '#F8FAFC';
   ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = '#0F172A';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 26px "Prompt", sans-serif';
+  ctx.fillText('สแกนเพื่อชำระเงิน', width / 2, 58);
+
   ctx.fillStyle = '#00883D';
-  ctx.fillRect(0, 0, width, 112);
+  ctx.fillRect(0, 88, width, 76);
   ctx.fillStyle = '#FFFFFF';
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 29px "Prompt", sans-serif';
-  ctx.fillText('POS-7 QR PAYMENT', width / 2, 48);
-  ctx.font = '500 16px "Prompt", sans-serif';
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-  ctx.fillText('สแกนจ่ายผ่านแอปธนาคารได้ทุกธนาคาร', width / 2, 82);
-
-  let infoTop = 145;
-  let hasLogo = false;
-  if (settings.headerLogoDataUrl) {
-    try {
-      const logo = await loadImage(settings.headerLogoDataUrl);
-      const logoSize = 76;
-      const scale = Math.min(logoSize / logo.width, logoSize / logo.height);
-      const logoW = logo.width * scale;
-      const logoH = logo.height * scale;
-      ctx.drawImage(logo, 38 + (logoSize - logoW) / 2, 132 + (logoSize - logoH) / 2, logoW, logoH);
-      hasLogo = true;
-      infoTop = 151;
-    } catch {
-      // Continue if the saved logo cannot be loaded.
-    }
-  }
-
-  const textX = hasLogo ? 136 : width / 2;
-  ctx.textAlign = hasLogo ? 'left' : 'center';
-  ctx.fillStyle = '#0F172A';
-  ctx.font = 'bold 22px "Prompt", sans-serif';
-  const welcome = (settings.welcomeTitle || settings.storeName || 'POS-7').trim();
-  ctx.fillText(welcome.slice(0, 32), textX, infoTop + 8, hasLogo ? 390 : 500);
-  if (settings.welcomeSubtitle?.trim()) {
-    ctx.fillStyle = '#64748B';
-    ctx.font = '500 15px "Prompt", sans-serif';
-    ctx.fillText(settings.welcomeSubtitle.trim().slice(0, 48), textX, infoTop + 34, hasLogo ? 390 : 500);
-  }
-
-  let y = hasLogo ? 230 : 208;
-  if (settings.storeName?.trim() && settings.storeName.trim() !== welcome) {
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#475569';
-    ctx.font = '600 16px "Prompt", sans-serif';
-    ctx.fillText(settings.storeName.trim().slice(0, 48), width / 2, y);
-    y += 27;
-  }
-  if (settings.driverName?.trim()) {
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#1E293B';
-    ctx.font = 'bold 17px "Prompt", sans-serif';
-    ctx.fillText(settings.driverName.trim().slice(0, 48), width / 2, y);
-    y += 23;
-  }
-  if (settings.driverSubInfo?.trim()) {
-    ctx.fillStyle = '#64748B';
-    ctx.font = '500 14px "Prompt", sans-serif';
-    ctx.fillText(settings.driverSubInfo.trim().slice(0, 60), width / 2, y);
-    y += 25;
-  }
-
-  const accountName = settings.promptPayAccountName || settings.storeName || 'บัญชีรับเงินพร้อมเพย์';
-  ctx.fillStyle = '#0F172A';
-  ctx.font = 'bold 20px "Prompt", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText(accountName.slice(0, 48), width / 2, y + 8);
-  ctx.fillStyle = '#64748B';
-  ctx.font = '500 15px "JetBrains Mono", monospace';
-  ctx.fillText('พร้อมเพย์: ' + formatPromptPayMasked(promptPayId), width / 2, y + 36);
+  ctx.font = 'bold 25px "Prompt", sans-serif';
+  ctx.fillText('POS-7 QR PAYMENT : พร้อมเพย์', width / 2, 135);
 
   try {
     const qrCanvas = document.createElement('canvas');
     await QRCode.toCanvas(qrCanvas, payload, {
-      width: 300,
-      margin: 1,
+      width: 360,
+      margin: 2,
       color: {dark: '#1A1D1F', light: '#FFFFFF'},
       errorCorrectionLevel: 'M',
     });
-    const qrX = (width - 300) / 2;
-    const qrY = y + 58;
+    const qrX = (width - 360) / 2;
+    const qrY = 190;
     ctx.fillStyle = '#FFFFFF';
     ctx.strokeStyle = '#E2E8F0';
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(qrX - 14, qrY - 14, 328, 328, 18);
+    ctx.roundRect(qrX - 16, qrY - 16, 392, 392, 20);
     ctx.fill();
     ctx.stroke();
     ctx.drawImage(qrCanvas, qrX, qrY);
@@ -335,32 +277,32 @@ export async function generatePromptPayCardCanvas(
     return null;
   }
 
-  const amountY = y + 400;
-  ctx.fillStyle = '#EAFBF1';
-  ctx.beginPath();
-  ctx.roundRect(32, amountY, width - 64, 82, 16);
-  ctx.fill();
-  ctx.strokeStyle = '#BBF7D0';
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  const accountName = (settings.promptPayAccountName || 'บัญชีรับเงินพร้อมเพย์').trim();
+  ctx.fillStyle = '#64748B';
+  ctx.font = '500 17px "Prompt", sans-serif';
   ctx.textAlign = 'center';
-  if (amount > 0) {
-    ctx.fillStyle = '#64748B';
-    ctx.font = '500 15px "Prompt", sans-serif';
-    ctx.fillText('ยอดชำระเงิน', width / 2, amountY + 28);
-    ctx.fillStyle = '#00883D';
-    ctx.font = 'bold 32px "JetBrains Mono", monospace';
-    ctx.fillText(formatBaht(amount), width / 2, amountY + 64);
-  } else {
-    ctx.fillStyle = '#00883D';
-    ctx.font = 'bold 22px "Prompt", sans-serif';
-    ctx.fillText('สแกน QR เพื่อชำระเงิน', width / 2, amountY + 49);
-  }
+  ctx.fillText('ชื่อบัญชีผู้รับเงิน', width / 2, 625);
+  ctx.fillStyle = '#0F172A';
+  ctx.font = 'bold 24px "Prompt", sans-serif';
+  ctx.fillText(accountName.slice(0, 48), width / 2, 665, 500);
 
   ctx.fillStyle = '#64748B';
-  ctx.font = '500 14px "Prompt", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText((settings.footerText || 'ขอบคุณที่ใช้บริการ').trim().slice(0, 64), width / 2, 880);
+  ctx.font = '500 17px "Prompt", sans-serif';
+  ctx.fillText('หมายเลขพร้อมเพย์', width / 2, 720);
+  ctx.fillStyle = '#00883D';
+  ctx.font = 'bold 27px "JetBrains Mono", monospace';
+  ctx.fillText(formatPromptPayMasked(promptPayId), width / 2, 765);
+
+  if (amount > 0) {
+    ctx.fillStyle = '#EAFBF1';
+    ctx.beginPath();
+    ctx.roundRect(70, 795, width - 140, 58, 14);
+    ctx.fill();
+    ctx.fillStyle = '#00883D';
+    ctx.font = 'bold 23px "JetBrains Mono", monospace';
+    ctx.fillText(formatBaht(amount), width / 2, 832);
+  }
+
   return canvas;
 }
 
