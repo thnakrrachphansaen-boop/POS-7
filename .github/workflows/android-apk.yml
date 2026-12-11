@@ -164,7 +164,7 @@ jobs:
           grep -q 'onBackPressed' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
           grep -q 'POS7FileBridge' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
           grep -q 'sharePng' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
-          echo "Portrait orientation, visible system bars, and file sharing verified."
+          echo "Resizable split-screen, hardware Back exit, visible system bars, and file sharing verified."
 
       - name: Generate and verify Android launcher icons
         run: |
