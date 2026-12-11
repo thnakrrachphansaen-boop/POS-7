@@ -39,7 +39,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   welcomeSubtitle: 'ขอบคุณที่ใช้บริการ',
   headerLogoDataUrl: '',
   driverName: 'ธนากร ราชพันแสน',
-  driverSubInfo: 'Scoopy-i',
+  driverSubInfo: 'Scoopy-i ● 1 กธ 591',
   footerText: 'ขอบคุณที่ใช้บริการ',
   promptPayId: '0812345678',
   promptPayAccountName: 'บัญชีรับเงินพร้อมเพย์',
@@ -135,6 +135,10 @@ function loadInitialMedia(): MediaSettings {
 
 function loadInitialSettings(): StoreSettings {
   const loaded = loadFromStorage(SETTINGS_STORAGE_KEY, DEFAULT_SETTINGS);
+  // Complete the existing default vehicle label with the rider-provided plate number.
+  if (loaded.driverSubInfo?.trim() === 'Scoopy-i') {
+    loaded.driverSubInfo = 'Scoopy-i ● 1 กธ 591';
+  }
   try {
     const prefilled = localStorage.getItem(SCOOPY_PREFILL_FLAG_KEY);
     if (!prefilled) {
@@ -385,7 +389,7 @@ export default function App() {
           <header className="app-header sticky top-0 z-45 bg-white border-b border-slate-200/90 shadow-2xs pt-safe w-full overflow-hidden shrink-0">
             <div className="max-w-7xl mx-auto pl-2.5 sm:pl-5 pr-0 py-1.5 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3.5">
               {/* Left Side: Logo in Defined Frame + Driver & Vehicle Info */}
-              <div className="flex items-center gap-2 sm:gap-3 min-w-0 max-w-[50%] sm:max-w-md shrink">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-[1.25] basis-0">
                 <div className="w-14 h-14 sm:w-14 sm:h-14 md:w-14 md:h-14 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-slate-50 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
                   {settings.headerLogoDataUrl ? (
                     <img
@@ -407,21 +411,21 @@ export default function App() {
                     </p>
                   )}
                   {settings.driverSubInfo?.trim() && (
-                    <p className="font-display font-bold text-[clamp(11px,2.8vw,14px)] sm:text-sm md:text-base text-[#00883D] leading-none mt-0.5 truncate max-w-full">
+                    <p className="font-display font-bold text-[clamp(11px,2.8vw,14px)] sm:text-sm md:text-base text-[#00883D] leading-tight mt-0.5 max-w-full whitespace-normal break-words">
                       {settings.driverSubInfo.trim()}
                     </p>
                   )}
                   <time
                     dateTime={now.toISOString()}
-                    className="text-[clamp(9px,2.4vw,12px)] font-mono-tabular font-semibold text-slate-600 leading-tight mt-1 max-w-full whitespace-normal break-words tabular-nums"
+                    className="text-[clamp(9px,2.4vw,12px)] font-mono-tabular font-semibold text-slate-600 leading-tight mt-1 max-w-full whitespace-nowrap tabular-nums"
                   >
-                    {formatThaiDateTime(now)}
+                    {formatThaiDateTime(now)} น.
                   </time>
                 </div>
               </div>
 
               {/* Right Side: Welcome Message + Slide Settings Button (Strictly Bounded) */}
-              <div className="flex items-center justify-end gap-1.5 sm:gap-3 min-w-0 flex-1">
+              <div className="flex items-center justify-end gap-1.5 sm:gap-3 min-w-0 flex-[0.75] basis-0">
                 {(settings.welcomeTitle.trim() || settings.welcomeSubtitle.trim()) && (
                   <div className="flex flex-col items-end justify-center text-right min-w-0 flex-1">
                     {settings.welcomeTitle.trim() && (
