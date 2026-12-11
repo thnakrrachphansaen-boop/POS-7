@@ -270,3 +270,5 @@ jobs:
 # Round 24: trigger build for full-frame home video player fix
 
 # Round 24 white-edge removal build refresh
+
+# Round 28: trigger Android APK build for full-height video frame fix.
