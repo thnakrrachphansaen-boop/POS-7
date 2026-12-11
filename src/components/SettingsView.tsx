@@ -86,7 +86,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   return (
     <div className="w-full space-y-5">
-              <div className="w-full mt-6 pt-5 border-t border-slate-100 text-left space-y-3">
+              <div className="w-full rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 text-left space-y-3">
           <div className="flex items-center gap-2">
             <QrCode className="w-5 h-5 text-[#00883D]" />
             <div>
@@ -103,7 +103,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button type="button" onClick={() => setPersonalQrMode('fixed')}
               className={`rounded-xl border p-3 text-left ${personalQrMode === 'fixed' ? 'border-[#00B14F] bg-emerald-50 text-[#00883D]' : 'border-slate-200 text-slate-600'}`}>
               <span className="block text-sm font-bold">กำหนดยอด</span>
-              <span className="block text-[11px] mt-1">ล็อกยอดใน QR แต่ไม่พิมพ์ยอดบนภาพ</span>
+              <span className="block text-[11px] mt-1">ล็อกยอดและแสดงจำนวนเงินใน QR</span>
             </button>
           </div>
           {personalQrMode === 'fixed' && (
