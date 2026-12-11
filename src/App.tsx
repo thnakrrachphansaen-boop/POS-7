@@ -5,6 +5,7 @@ import {CalculatorView} from './components/CalculatorView';
 import {HistoryView} from './components/HistoryView';
 import {OrderLabelModal} from './components/OrderLabelModal';
 import {PaymentModal} from './components/PaymentModal';
+import {PromptPayQr} from './components/PromptPayQr';
 import {PosTerminal} from './components/PosTerminal';
 import {SettingsView} from './components/SettingsView';
 import {SideMenuDrawer} from './components/SideMenuDrawer';
@@ -47,6 +48,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   keepScreenOn: false,
   autoRotateScreen: false,
   fontScale: 100,
+  themeId: 'green',
 };
 
 const DEFAULT_MEDIA: MediaSettings = {
@@ -189,6 +191,14 @@ export default function App() {
   const [resetSignal, setResetSignal] = useState<number>(0);
   const [isOrderLabelOpen, setIsOrderLabelOpen] = useState<boolean>(false);
   const [isCalculatorOpen, setIsCalculatorOpen] = useState<boolean>(false);
+  const [isQuickQrOpen, setIsQuickQrOpen] = useState(false);
+  const [topNotice, setTopNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!topNotice) return;
+    const timer = window.setTimeout(() => setTopNotice(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [topNotice]);
 
   useEffect(() => {
     const splashTimer = window.setTimeout(() => setShowLaunchSplash(false), 1500);
@@ -236,6 +246,46 @@ export default function App() {
     return () => window.removeEventListener('popstate', handleSystemBack);
   }, [activeTab, checkoutState.isOpen, isCalculatorOpen, isOrderLabelOpen, isDrawerOpen]);
 
+  // Android Widget / Shortcut deep links reuse the existing React navigation state.
+  useEffect(() => {
+    const openDestination = (destination: string) => {
+      setCheckoutState((prev) => ({...prev, isOpen: false}));
+      setIsCalculatorOpen(false);
+      setIsOrderLabelOpen(false);
+      setIsDrawerOpen(false);
+      if (destination === 'qr') { setActiveTab('home'); setIsQuickQrOpen(true); }
+      else if (destination === 'video') { setIsQuickQrOpen(false); setActiveTab('video'); }
+      else if (destination === 'driver') { setIsQuickQrOpen(false); setActiveTab('settings'); }
+      else { setIsQuickQrOpen(false); setActiveTab('home'); }
+    };
+    const bridge = (window as any).POS7FileBridge;
+    const pending = typeof bridge?.getPendingDestination === 'function' ? bridge.getPendingDestination() : '';
+    if (pending) openDestination(pending);
+    const handleNativeOpen = (event: Event) => {
+      const destination = (event as CustomEvent<string>).detail;
+      if (typeof destination === 'string') openDestination(destination);
+    };
+    window.addEventListener('pos7nativeopen', handleNativeOpen);
+    return () => window.removeEventListener('pos7nativeopen', handleNativeOpen);
+  }, []);
+
+  useEffect(() => {
+    const bridge = (window as any).POS7FileBridge;
+    if (typeof bridge?.updateWidgetData === 'function') {
+      bridge.updateWidgetData(settings.driverName || '', settings.driverSubInfo || '');
+    }
+  }, [settings.driverName, settings.driverSubInfo]);
+
+  useEffect(() => {
+    const palettes = {green: ['#006B35', '#45D483'], blue: ['#064A91', '#49B9E8'], orange: ['#A94312', '#FFB45C'], purple: ['#5830A0', '#B98AF5']};
+    const palette = palettes[settings.themeId || 'green'];
+    let style = document.getElementById('pos7-theme-runtime') as HTMLStyleElement | null;
+    if (!style) { style = document.createElement('style'); style.id = 'pos7-theme-runtime'; document.head.appendChild(style); }
+    style.textContent = ':root{--pos-theme-start:' + palette[0] + ';--pos-theme-end:' + palette[1] + ';}' +
+      '[class*="bg-[#00B14F]"],[class*="bg-[#00883D]"]{background:linear-gradient(135deg,var(--pos-theme-start),var(--pos-theme-end))!important;}' +
+      '[class*="text-[#00B14F]"],[class*="text-[#00883D]"]{color:var(--pos-theme-end)!important;}' +
+      '[class*="border-[#00B14F]"],[class*="border-[#00883D]"]{border-color:var(--pos-theme-end)!important;}';
+  }, [settings.themeId]);
   // Keep the display awake while the user has enabled this setting.
   useEffect(() => {
     let disposed = false;
@@ -372,12 +422,16 @@ export default function App() {
       ...payload,
     };
     setTransactions((prev) => [newTx, ...prev]);
+    setTopNotice('ชำระเงินสำเร็จ · ' + newTx.receiptNo);
     setResetSignal((s) => s + 1);
     return newTx;
   };
 
   return (
     <div className={`app-shell h-dvh flex flex-col bg-[#F3F5F7] text-[#1A1D1F] ${activeTab === 'home' ? 'app-shell-home' : ''}`}>
+      {topNotice && (
+        <div role="status" aria-live="polite" className="fixed top-[max(4.5rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[100] max-w-[92vw] rounded-xl bg-slate-900 text-white px-4 py-3 shadow-2xl text-sm font-semibold text-center">{topNotice}</div>
+      )}
       {activeTab === 'label-studio' ? (
         <BlankLabelStudio
           settings={settings}
@@ -429,12 +483,12 @@ export default function App() {
                 {(settings.welcomeTitle.trim() || settings.welcomeSubtitle.trim()) && (
                   <div className="flex flex-col items-end justify-center text-right min-w-0 flex-1">
                     {settings.welcomeTitle.trim() && (
-                      <h1 className="font-display font-black text-[clamp(14px,3.8vw,26px)] sm:text-2xl md:text-3xl text-[#00883D] leading-tight tracking-tight truncate max-w-full">
+                      <h1 className="font-display font-black text-[clamp(14px,3.8vw,26px)] sm:text-2xl md:text-3xl text-[#00883D] leading-tight tracking-tight whitespace-normal break-words max-w-full">
                         {settings.welcomeTitle.trim()}
                       </h1>
                     )}
                     {settings.welcomeSubtitle.trim() && (
-                      <p className="font-display font-medium text-[10px] sm:text-xs md:text-sm text-slate-500 leading-none mt-0.5 truncate max-w-full">
+                      <p className="font-display font-medium text-[10px] sm:text-xs md:text-sm text-slate-500 leading-tight mt-0.5 whitespace-normal break-words max-w-full">
                         {settings.welcomeSubtitle.trim()}
                       </p>
                     )}
@@ -495,6 +549,8 @@ export default function App() {
         {activeTab === 'history' && (
           <HistoryView
             transactions={transactions}
+            settings={settings}
+            onNotify={setTopNotice}
             onClearAll={() => setTransactions([])}
             onDeleteOne={(id) =>
               setTransactions((prev) => prev.filter((item) => item.id !== id))
@@ -573,9 +629,22 @@ export default function App() {
         media={media}
         now={now}
         onClose={() => setCheckoutState((prev) => ({...prev, isOpen: false}))}
+        onNotify={setTopNotice}
         onComplete={handleCompletePayment}
       />
 
+      {isQuickQrOpen && (
+        <div className="fixed inset-0 z-[85] bg-white flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="QR พร้อมเพย์">
+          <div className="w-full max-w-md flex items-center justify-between mb-5">
+            <div><h2 className="text-xl font-extrabold text-slate-900">QR พร้อมเพย์</h2><p className="text-sm text-slate-500">สแกนเพื่อชำระเงิน · ไม่ระบุยอดเงิน</p></div>
+            <button type="button" onClick={() => setIsQuickQrOpen(false)} className="w-10 h-10 rounded-full bg-slate-100 text-slate-700 text-xl" aria-label="ปิด QR">×</button>
+          </div>
+          <div className="rounded-3xl border border-slate-200 p-4 shadow-sm"><PromptPayQr promptPayId={settings.promptPayId} amount={0} size={260} /></div>
+          <p className="mt-4 text-lg font-bold text-slate-900 text-center">{settings.promptPayAccountName || settings.storeName}</p>
+          <p className="mt-1 text-sm text-slate-500 text-center">{settings.driverName} · {settings.driverSubInfo}</p>
+          <p className="mt-5 text-sm font-semibold text-emerald-700">ขอบคุณที่ใช้บริการ</p>
+        </div>
+      )}
       <OrderLabelModal
         isOpen={isOrderLabelOpen}
         soundEnabled={settings.soundEnabled}
