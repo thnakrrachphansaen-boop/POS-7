@@ -14,6 +14,7 @@ on:
       - fix/pos7-split-screen-flex-scroll-round11
       - fix/pos7-fullscreen-html-layout-round12
       - fix/pos7-fullscreen-button-height-round13
+      - fix/pos7-font-scale-statusbar-round14
   workflow_dispatch:
 
 permissions:
@@ -50,7 +51,7 @@ jobs:
       - name: Sync web assets to Android
         run: npx cap sync android
       
-      - name: Configure screen orientation and native file sharing
+      - name: Configure status bar, split-screen and native file sharing
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -77,6 +78,10 @@ jobs:
 
           import android.content.ContentValues;
           import android.content.Intent;
+          import android.graphics.Color;
+          import android.view.View;
+          import android.view.WindowManager;
+          import androidx.core.view.WindowCompat;
           import android.content.pm.ActivityInfo;
           import android.net.Uri;
           import android.os.Bundle;
@@ -92,6 +97,11 @@ jobs:
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
+                  // Keep Android's real status bar visible so time, signal and notifications remain accessible.
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+                  getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                  getWindow().setStatusBarColor(Color.WHITE);
+                  getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
                   getBridge().getWebView().addJavascriptInterface(new FileBridge(), "POS7FileBridge");
               }
 

@@ -962,3 +962,27 @@ body,
     min-height: 92px !important;
   }
 }
+
+
+/* Round 14: increase numeric keypad touch height only (not payment shortcuts). */
+.app-shell-home .pos-keypad {
+  grid-template-rows: repeat(4, minmax(58px, auto)) !important;
+  grid-auto-rows: minmax(58px, auto);
+}
+.app-shell-home .pos-keypad button { min-height: 58px !important; }
+.app-shell-home .pos-keypad > div {
+  grid-template-rows: repeat(2, minmax(58px, auto));
+}
+@media (max-height: 460px) {
+  .app-shell-home .pos-keypad {
+    grid-template-rows: repeat(4, minmax(48px, auto)) !important;
+    grid-auto-rows: minmax(48px, auto);
+  }
+  .app-shell-home .pos-keypad button { min-height: 48px !important; }
+  .app-shell-home .pos-keypad > div {
+    grid-template-rows: repeat(2, minmax(48px, auto));
+  }
+}
+
+/* User-selected app text scale. Tailwind rem-based text follows this scale. */
+html { font-size: calc(16px * var(--app-font-scale, 1)); }

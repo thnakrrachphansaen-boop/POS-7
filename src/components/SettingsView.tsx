@@ -268,6 +268,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
+        <div className="pt-3 border-t border-slate-100 space-y-3">
+          <div>
+            <h3 className="font-display font-bold text-sm text-[#1A1D1F]">ขนาดข้อความภายในแอป</h3>
+            <p className="text-xs text-slate-500 mt-1">ปรับขนาดตัวอักษรและชื่อเมนูให้เหมาะกับหน้าจอมือถือ</p>
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            {[90, 100, 110, 120].map((scale) => (
+              <button key={scale} type="button" aria-pressed={(settings.fontScale ?? 100) === scale}
+                onClick={() => handleFieldChange('fontScale', scale)}
+                className={`h-11 rounded-xl border text-sm font-bold transition-colors ${(settings.fontScale ?? 100) === scale ? 'bg-[#EAFBF1] border-[#00B14F] text-[#00883D]' : 'bg-white border-slate-200 text-slate-600'}`}>
+                {scale === 90 ? 'เล็ก' : scale === 100 ? 'ปกติ' : scale === 110 ? 'ใหญ่' : 'ใหญ่มาก'}
+              </button>
+            ))}
+          </div>
+          <p className="text-[11px] text-slate-500">ค่าเริ่มต้น 100% · ปรับได้ทันทีและบันทึกในอุปกรณ์</p>
+        </div>
+
         <div className="pt-3 border-t border-slate-100 space-y-4">
           <h3 className="font-display font-bold text-sm text-[#1A1D1F]">
             บัญชีรับเงิน QR พร้อมเพย์ (PromptPay)

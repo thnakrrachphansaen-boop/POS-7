@@ -28,6 +28,7 @@ export interface StoreSettings {
   soundEnabled: boolean;
   keepScreenOn?: boolean;
   autoRotateScreen?: boolean;
+  fontScale?: number;
 }
 
 export type VideoSourceType = 'preset' | 'uploaded' | 'url';

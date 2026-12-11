@@ -46,6 +46,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   soundEnabled: true,
   keepScreenOn: false,
   autoRotateScreen: false,
+  fontScale: 100,
 };
 
 const DEFAULT_MEDIA: MediaSettings = {
@@ -251,6 +252,11 @@ export default function App() {
       if (sentinel) sentinel.release().catch(() => {});
     };
   }, [settings.keepScreenOn]);
+
+  useEffect(() => {
+    const scale = Math.min(1.2, Math.max(0.9, (settings.fontScale ?? 100) / 100));
+    document.documentElement.style.setProperty('--app-font-scale', String(scale));
+  }, [settings.fontScale]);
 
   useEffect(() => {
     try {
