@@ -1032,3 +1032,19 @@ html { font-size: calc(16px * var(--app-font-scale, 1)); }
     grid-template-rows: repeat(2, minmax(56px, auto)) !important;
   }
 }
+
+
+/* Round 18: compact the five home payment shortcuts without changing their row/order. */
+.app-shell-home .pos-payment-actions > button {
+  min-height: 44px !important;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+}
+
+@media (max-height: 460px) {
+  .app-shell-home .pos-payment-actions > button {
+    min-height: 40px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+}
