@@ -16,6 +16,7 @@ on:
       - fix/pos7-fullscreen-button-height-round13
       - fix/pos7-font-scale-statusbar-round14
       - fix/pos7-split-cash-qr-cash-verification-round15
+      - fix/pos7-split-cash-qr-simplified-round16
   workflow_dispatch:
 
 permissions:
