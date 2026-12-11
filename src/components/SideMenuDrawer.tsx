@@ -4,7 +4,6 @@ import {
   FilePlus2,
   FileText,
   Home,
-  Link2,
   PlaySquare,
   Settings,
   Volume2,
@@ -70,12 +69,6 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
       label: 'วิดีโอและภาพเคลื่อนไหว',
       desc: 'เลือกแบนเนอร์ VDO และข้อความวิ่ง',
       icon: PlaySquare,
-    },
-    {
-      id: 'player',
-      label: 'เครื่องเล่นวิดีโอ URL',
-      desc: 'วางลิงก์ YouTube, MP4, WEBM แล้วกด PLAY',
-      icon: Link2,
     },
     {
       id: 'label-studio',
