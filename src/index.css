@@ -1127,3 +1127,47 @@ html { font-size: calc(16px * var(--app-font-scale, 1)); }
     grid-template-rows: repeat(2, minmax(62px, auto)) !important;
   }
 }
+
+
+/* Round 21: preserve the amount frame dimensions; compact menu and keypad to keep it visible. */
+.app-shell-home .pos-payment-actions > button {
+  min-height: 34px !important;
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+}
+.app-shell-home .pos-payment-actions > button span {
+  font-size: clamp(7px, 1.55vw, 9px) !important;
+  line-height: 1 !important;
+}
+.app-shell-home .pos-keypad {
+  grid-template-rows: repeat(4, minmax(58px, auto)) !important;
+  grid-auto-rows: minmax(58px, auto) !important;
+  gap: 5px !important;
+}
+.app-shell-home .pos-keypad button {
+  min-height: 58px !important;
+  font-size: clamp(1.05rem, 3vw, 1.5rem) !important;
+}
+.app-shell-home .pos-keypad > div {
+  grid-template-rows: repeat(2, minmax(58px, auto)) !important;
+  gap: 5px !important;
+}
+.app-shell-home .pos-key-grab {
+  min-height: 116px !important;
+}
+@media (max-height: 460px) {
+  .app-shell-home .pos-payment-actions > button {
+    min-height: 32px !important;
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+  }
+  .app-shell-home .pos-keypad {
+    grid-template-rows: repeat(4, minmax(48px, auto)) !important;
+    grid-auto-rows: minmax(48px, auto) !important;
+  }
+  .app-shell-home .pos-keypad button { min-height: 48px !important; }
+  .app-shell-home .pos-keypad > div {
+    grid-template-rows: repeat(2, minmax(48px, auto)) !important;
+  }
+  .app-shell-home .pos-key-grab { min-height: 96px !important; }
+}
