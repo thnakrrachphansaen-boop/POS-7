@@ -836,6 +836,7 @@
   .app-shell-home .app-header .rounded-xl { width: 36px !important; height: 36px !important; }
   .app-shell-home .app-header button { height: 34px !important; }
   .app-shell-home .app-main-home { overflow-y: auto !important; overflow-x: hidden !important; }
+  .app-shell-home .home-workspace { flex: 0 0 auto; height: auto; overflow: visible !important; }
   .app-shell-home .pos-home-grid { height: auto; min-height: 0; grid-template-rows: minmax(44px, 0.22fr) auto; }
   .app-shell-home .pos-media-banner { min-height: 44px; max-height: 22dvh; }
   .app-shell-home .pos-main-column { overflow: visible; }
