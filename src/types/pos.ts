@@ -29,6 +29,7 @@ export interface StoreSettings {
   keepScreenOn?: boolean;
   autoRotateScreen?: boolean;
   fontScale?: number;
+  themeId?: 'green' | 'blue' | 'orange' | 'purple';
 }
 
 export type VideoSourceType = 'preset' | 'uploaded' | 'url';
