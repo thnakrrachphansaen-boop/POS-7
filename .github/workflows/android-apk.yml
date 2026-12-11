@@ -210,11 +210,11 @@ jobs:
 
           manifest = root / 'AndroidManifest.xml'
           xml = manifest.read_text(encoding='utf-8')
-          activity = re.search(r'<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>', xml, re.S)
+          activity = re.search(r'<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>', xml, re.S)
           if not activity:
               raise SystemExit('MainActivity declaration not found')
           tag = activity.group(0)
-          tag = re.sub(r'\\s+android:launchMode="[^"]*"', '', tag)
+          tag = re.sub(r'\s+android:launchMode="[^"]*"', '', tag)
           tag = tag[:-1] + ' android:launchMode="singleTask">'
           xml = xml[:activity.start()] + tag + xml[activity.end():]
           if 'pos7://open/' not in xml:
@@ -235,7 +235,7 @@ jobs:
                 <meta-data android:name="android.appwidget.provider" android:resource="@xml/pos7_widget_info" />
               </receiver>
           '''
-              xml = xml.replace('</application>', receiver + '\\n</application>')
+              xml = xml.replace('</application>', receiver + '\n</application>')
           manifest.write_text(xml, encoding='utf-8')
 
           main = java_dir / 'MainActivity.java'
@@ -250,9 +250,9 @@ jobs:
           ]
           for imp in extra_imports:
               if imp not in source:
-                  source = source.replace('import android.content.Intent;', 'import android.content.Intent;\\n' + imp, 1)
+                  source = source.replace('import android.content.Intent;', 'import android.content.Intent;\n' + imp, 1)
           source = source.replace('                  getBridge().getWebView().addJavascriptInterface(new FileBridge(), "POS7FileBridge");',
-              '                  getBridge().getWebView().addJavascriptInterface(new FileBridge(), "POS7FileBridge");\\n                  queueDestination(getIntent());\\n                  configureDynamicShortcuts();\\n                  POS7WidgetProvider.updateAll(MainActivity.this);')
+              '                  getBridge().getWebView().addJavascriptInterface(new FileBridge(), "POS7FileBridge");\n                  queueDestination(getIntent());\n                  configureDynamicShortcuts();\n                  POS7WidgetProvider.updateAll(MainActivity.this);')
           methods = '''
 
               private String normalizeDestination(String value) {
@@ -302,14 +302,11 @@ jobs:
                   manager.setDynamicShortcuts(shortcuts);
               }
 
-              public static void refreshPOS7Widget(Context context) {
-                  POS7WidgetProvider.updateAll(context);
-              }
           '''
           if 'configureDynamicShortcuts()' not in source:
-              source = source.replace('              private class FileBridge {', methods + '\\n              private class FileBridge {')
-          source = source.replace('              @JavascriptInterface\\n                  public void exitApp()', '              @JavascriptInterface\\n                  public void exitApp()')
-          bridge_marker = '              private class FileBridge {\\n'
+              source = source.replace('              private class FileBridge {', methods + '\n              private class FileBridge {')
+          source = source.replace('              @JavascriptInterface\n                  public void exitApp()', '              @JavascriptInterface\n                  public void exitApp()')
+          bridge_marker = '              private class FileBridge {\n'
           bridge_methods = '''
                   @JavascriptInterface
                   public String getPendingDestination() {
@@ -329,7 +326,7 @@ jobs:
                   }
           '''
           if 'getPendingDestination()' not in source:
-              source = source.replace(bridge_marker, bridge_marker + bridge_methods + '\\n')
+              source = source.replace(bridge_marker, bridge_marker + bridge_methods + '\n')
           main.write_text(source, encoding='utf-8')
 
           provider = '''package com.thanakorn.pos7;
@@ -404,7 +401,7 @@ jobs:
           </LinearLayout>'''
           (res / 'layout/pos7_widget.xml').write_text(layout, encoding='utf-8')
           (res / 'drawable/pos7_widget_bg.xml').write_text('''<shape xmlns:android="http://schemas.android.com/apk/res/android"><corners android:radius="16dp"/><gradient android:angle="0" android:startColor="#006B35" android:endColor="#45D483"/><padding android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp"/></shape>''', encoding='utf-8')
-          (res / 'drawable/pos7_widget_button.xml').write_text('''<shape xmlns:android="http://schemas.android.com/apk/res/android"><corners android:radius="10dp"/><solid android:color="#FFFFFF"/><stroke android:width="1dp" android:color="#80FFFFFF"/></shape>''', encoding='utf-8')
+          (res / 'drawable/pos7_widget_button.xml').write_text('''<shape xmlns:android="http://schemas.android.com/apk/res/android"><corners android:radius="10dp"/><solid android:color="#00883D"/><stroke android:width="1dp" android:color="#80FFFFFF"/></shape>''', encoding='utf-8')
           print('POS-7 widget provider, resizeable widget layout, deep links and dynamic shortcuts configured.')
           PY
           grep -q 'POS7WidgetProvider' android/app/src/main/AndroidManifest.xml
