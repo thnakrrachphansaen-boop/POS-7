@@ -471,11 +471,11 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
   const isMissingVideoUrl = effectiveSourceType === 'url' && !media.videoUrl.trim();
 
   return (
-    <div className="w-full rounded-2xl overflow-hidden border-0 bg-slate-900 shadow-none">
+    <div className="w-full h-full min-h-0 flex flex-col rounded-2xl overflow-hidden border-0 bg-transparent shadow-none">
       {media.marqueePosition === 'top' && renderMarqueeBar()}
 
       <div
-        className="relative w-full overflow-hidden bg-slate-900 aspect-[16/8.2] min-h-[168px]"
+        className="media-frame relative flex-1 min-h-0 h-full w-full overflow-hidden bg-transparent"
       >
         {activeIframeSrc ? (
           <div className={`absolute inset-0 overflow-hidden ${activeTransitionClass}`}>
