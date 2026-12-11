@@ -234,94 +234,133 @@ export async function generatePromptPayCardCanvas(
 
   const canvas = document.createElement('canvas');
   const width = 560;
-  const height = 740;
+  const height = 920;
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  // 1. Background
+  // Full POS-7 payment card includes configured brand and driver information.
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, width, height);
-
-  // 2. Thai QR Payment Banner
   ctx.fillStyle = '#00883D';
-  ctx.fillRect(0, 0, width, 100);
-
+  ctx.fillRect(0, 0, width, 112);
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 24px "Prompt", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('THAI QR PAYMENT', width / 2, 46);
+  ctx.font = 'bold 29px "Prompt", sans-serif';
+  ctx.fillText('POS-7 QR PAYMENT', width / 2, 48);
+  ctx.font = '500 16px "Prompt", sans-serif';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+  ctx.fillText('สแกนจ่ายผ่านแอปธนาคารได้ทุกธนาคาร', width / 2, 82);
 
-  ctx.font = '500 15px "Prompt", sans-serif';
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-  ctx.fillText('สแกนจ่ายผ่านแอปธนาคารได้ทุกธนาคาร', width / 2, 76);
+  let infoTop = 145;
+  let hasLogo = false;
+  if (settings.headerLogoDataUrl) {
+    try {
+      const logo = await loadImage(settings.headerLogoDataUrl);
+      const logoSize = 76;
+      const scale = Math.min(logoSize / logo.width, logoSize / logo.height);
+      const logoW = logo.width * scale;
+      const logoH = logo.height * scale;
+      ctx.drawImage(logo, 38 + (logoSize - logoW) / 2, 132 + (logoSize - logoH) / 2, logoW, logoH);
+      hasLogo = true;
+      infoTop = 151;
+    } catch {
+      // Continue if the saved logo cannot be loaded.
+    }
+  }
 
-  // 3. Store / Account Info
-  ctx.fillStyle = '#1A1D1F';
+  const textX = hasLogo ? 136 : width / 2;
+  ctx.textAlign = hasLogo ? 'left' : 'center';
+  ctx.fillStyle = '#0F172A';
+  ctx.font = 'bold 22px "Prompt", sans-serif';
+  const welcome = (settings.welcomeTitle || settings.storeName || 'POS-7').trim();
+  ctx.fillText(welcome.slice(0, 32), textX, infoTop + 8, hasLogo ? 390 : 500);
+  if (settings.welcomeSubtitle?.trim()) {
+    ctx.fillStyle = '#64748B';
+    ctx.font = '500 15px "Prompt", sans-serif';
+    ctx.fillText(settings.welcomeSubtitle.trim().slice(0, 48), textX, infoTop + 34, hasLogo ? 390 : 500);
+  }
+
+  let y = hasLogo ? 230 : 208;
+  if (settings.storeName?.trim() && settings.storeName.trim() !== welcome) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#475569';
+    ctx.font = '600 16px "Prompt", sans-serif';
+    ctx.fillText(settings.storeName.trim().slice(0, 48), width / 2, y);
+    y += 27;
+  }
+  if (settings.driverName?.trim()) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#1E293B';
+    ctx.font = 'bold 17px "Prompt", sans-serif';
+    ctx.fillText(settings.driverName.trim().slice(0, 48), width / 2, y);
+    y += 23;
+  }
+  if (settings.driverSubInfo?.trim()) {
+    ctx.fillStyle = '#64748B';
+    ctx.font = '500 14px "Prompt", sans-serif';
+    ctx.fillText(settings.driverSubInfo.trim().slice(0, 60), width / 2, y);
+    y += 25;
+  }
+
+  const accountName = settings.promptPayAccountName || settings.storeName || 'บัญชีรับเงินพร้อมเพย์';
+  ctx.fillStyle = '#0F172A';
   ctx.font = 'bold 20px "Prompt", sans-serif';
   ctx.textAlign = 'center';
-  const accountName = settings.promptPayAccountName || settings.storeName || 'บัญชีรับเงินพร้อมเพย์';
-  ctx.fillText(accountName, width / 2, 142);
-
+  ctx.fillText(accountName.slice(0, 48), width / 2, y + 8);
   ctx.fillStyle = '#64748B';
   ctx.font = '500 15px "JetBrains Mono", monospace';
-  ctx.fillText(`PromptPay: ${formatPromptPayMasked(promptPayId)}`, width / 2, 170);
+  ctx.fillText('พร้อมเพย์: ' + formatPromptPayMasked(promptPayId), width / 2, y + 36);
 
-  // 4. Render QR Code
   try {
     const qrCanvas = document.createElement('canvas');
     await QRCode.toCanvas(qrCanvas, payload, {
-      width: 320,
+      width: 300,
       margin: 1,
-      color: {
-        dark: '#1A1D1F',
-        light: '#FFFFFF',
-      },
+      color: {dark: '#1A1D1F', light: '#FFFFFF'},
       errorCorrectionLevel: 'M',
     });
-
-    const qrX = (width - 320) / 2;
-    const qrY = 196;
-
-    // QR Border Card
+    const qrX = (width - 300) / 2;
+    const qrY = y + 58;
     ctx.fillStyle = '#FFFFFF';
     ctx.strokeStyle = '#E2E8F0';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(qrX - 12, qrY - 12, 344, 344, 16);
+    ctx.roundRect(qrX - 14, qrY - 14, 328, 328, 18);
     ctx.fill();
     ctx.stroke();
-
     ctx.drawImage(qrCanvas, qrX, qrY);
   } catch {
     return null;
   }
 
-  // 5. Amount Card
+  const amountY = y + 400;
   ctx.fillStyle = '#EAFBF1';
   ctx.beginPath();
-  ctx.roundRect(32, 560, width - 64, 88, 16);
+  ctx.roundRect(32, amountY, width - 64, 82, 16);
   ctx.fill();
   ctx.strokeStyle = '#BBF7D0';
   ctx.lineWidth = 1;
   ctx.stroke();
-
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#64748B';
-  ctx.font = '500 15px "Prompt", sans-serif';
-  ctx.fillText('ยอดชำระเงิน', width / 2, 592);
+  if (amount > 0) {
+    ctx.fillStyle = '#64748B';
+    ctx.font = '500 15px "Prompt", sans-serif';
+    ctx.fillText('ยอดชำระเงิน', width / 2, amountY + 28);
+    ctx.fillStyle = '#00883D';
+    ctx.font = 'bold 32px "JetBrains Mono", monospace';
+    ctx.fillText(formatBaht(amount), width / 2, amountY + 64);
+  } else {
+    ctx.fillStyle = '#00883D';
+    ctx.font = 'bold 22px "Prompt", sans-serif';
+    ctx.fillText('สแกน QR เพื่อชำระเงิน', width / 2, amountY + 49);
+  }
 
-  ctx.fillStyle = '#00B14F';
-  ctx.font = 'bold 32px "JetBrains Mono", monospace';
-  ctx.fillText(formatBaht(amount), width / 2, 630);
-
-  // 6. Footer
   ctx.fillStyle = '#64748B';
-  ctx.font = '500 13px "Prompt", sans-serif';
+  ctx.font = '500 14px "Prompt", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(settings.footerText || 'ขอบคุณที่ใช้บริการครับ', width / 2, 706);
-
+  ctx.fillText((settings.footerText || 'ขอบคุณที่ใช้บริการ').trim().slice(0, 64), width / 2, 880);
   return canvas;
 }
 
