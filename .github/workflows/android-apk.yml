@@ -9,6 +9,7 @@ on:
       - fix/pos7-round7-keypad-sound-label-fit-lock-portrait
       - fix/pos7-round8-home-viewport-label-margins
       - fix/pos7-final-fit-portrait-label-scale
+      - fix/pos7-back-exit-split-ui-round9
   workflow_dispatch:
 
 permissions:
@@ -61,7 +62,8 @@ jobs:
               raise SystemExit("AndroidManifest.xml has no activity element")
           tag = activity.group(0)
           tag = re.sub(r'\s+android:screenOrientation="[^"]+"', '', tag)
-          tag = tag[:-1] + ' android:screenOrientation="portrait">'
+          tag = re.sub(r'\s+android:resizeableActivity="[^"]+"', '', tag)
+          tag = tag[:-1] + ' android:resizeableActivity="true">'
           source = source[:activity.start()] + tag + source[activity.end():]
           manifest.write_text(source, encoding="utf-8")
 
@@ -92,16 +94,19 @@ jobs:
               @Override
               public void onBackPressed() {
                   getBridge().getWebView().evaluateJavascript(
-                      "window.dispatchEvent(new PopStateEvent('popstate'));", null
+                      "window.dispatchEvent(new Event('pos7hardwareback'));", null
                   );
               }
 
               private class FileBridge {
                   @JavascriptInterface
-                  public void setAutoRotateScreen(boolean enabled) {
-                      runOnUiThread(() -> setRequestedOrientation(
-                          ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                      ));
+                  public void exitApp() {
+                      runOnUiThread(() -> finish());
+                  }
+
+                  @JavascriptInterface
+                  public void showExitHint() {
+                      runOnUiThread(() -> Toast.makeText(MainActivity.this, "กดกลับอีกครั้งเพื่อออกจากแอป", Toast.LENGTH_SHORT).show());
                   }
 
                   @JavascriptInterface
@@ -150,10 +155,12 @@ jobs:
           }
           """, encoding="utf-8")
 
-          print("Portrait-only orientation and native file sharing configured; system bars remain visible.")
+          print("Resizable Android multi-window and native file sharing configured; system bars remain visible.")
           PY
-          grep -q 'android:screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
-          grep -q 'setAutoRotateScreen' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
+          grep -q 'android:resizeableActivity="true"' android/app/src/main/AndroidManifest.xml
+          ! grep -q 'android:screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
+          grep -q 'exitApp' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
+          grep -q 'showExitHint' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
           grep -q 'onBackPressed' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
           grep -q 'POS7FileBridge' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
           grep -q 'sharePng' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
