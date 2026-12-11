@@ -265,7 +265,7 @@ export default function App() {
     if (pending) openDestination(pending);
     const handleNativeOpen = (event: Event) => {
       const destination = (event as CustomEvent<string>).detail;
-      if (typeof destination === 'string') openDestination(destination);
+      if (typeof destination === 'string') { if (typeof bridge?.getPendingDestination === 'function') bridge.getPendingDestination(); openDestination(destination); }
     };
     window.addEventListener('pos7nativeopen', handleNativeOpen);
     return () => window.removeEventListener('pos7nativeopen', handleNativeOpen);
