@@ -99,7 +99,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         }
         onNotify('บันทึกไฟล์ PDF ลงใน Downloads/POS-7 เรียบร้อยแล้ว');
       } else {
-        const saved = exportTransactionsXlsx(selected, settings, reportFrom, reportTo, reportScope);
+        const saved = await exportTransactionsXlsx(selected, settings, reportFrom, reportTo, reportScope);
         if (!saved) {
           onNotify('ไม่สามารถบันทึกไฟล์ Excel ได้ กรุณาตรวจสอบสิทธิ์การบันทึกไฟล์');
           return;
