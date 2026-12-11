@@ -455,9 +455,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={settings.promptPayAccountName}
                 onChange={(e) => handleFieldChange('promptPayAccountName', e.target.value)}
-                pla        <details className="rounded-xl border border-slate-200 overflow-hidden">
-          <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer">อุปกรณ์และการทำงาน · เครื่องพิมพ์ เสียง และการจัดการแอป</summary>
-          <div className="px-4 pb-4 space-y-4">ceholder="เช่น พาร์ทเนอร์คนขับ"
+                placeholder="เช่น พาร์ทเนอร์คนขับ"
                 className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
               />
             </div>
@@ -466,7 +464,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
 </div>
         </details>
-        <div className="pt-4 border-t border-slate-100 space-y-3">
+        <details className="rounded-xl border border-slate-200 overflow-hidden">
+          <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer">อุปกรณ์และการทำงาน · เครื่องพิมพ์ เสียง และการจัดการแอป</summary>
+          <div className="px-4 pb-4 space-y-4">        <div className="pt-4 border-t border-slate-100 space-y-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#EAFBF1] flex items-center justify-center text-[#00883D]"><Bluetooth className="w-5 h-5" /></div>
             <div><p className="font-display font-semibold text-sm text-slate-800">เครื่องพิมพ์ Bluetooth (BLE)</p><p className="text-xs text-slate-500">ค้นหาและเชื่อมต่ออุปกรณ์ Bluetooth Low Energy</p></div>
