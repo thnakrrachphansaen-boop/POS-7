@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {ArrowLeft, ChevronLeft, Settings, User} from 'lucide-react';
 import {BlankLabelStudio} from './components/BlankLabelStudio';
 import {CalculatorView} from './components/CalculatorView';
@@ -162,6 +162,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [now, setNow] = useState<Date>(() => new Date());
+  const lastHomeBackAt = useRef<number>(0);
 
   const [settings, setSettings] = useState<StoreSettings>(() => loadInitialSettings());
   const [media, setMedia] = useState<MediaSettings>(() => loadInitialMedia());
@@ -188,18 +189,25 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // POS-7 is portrait-only: keep the Android activity locked to portrait.
+  // Let Android manage orientation so the app can participate in split-screen.
+
+  // Hardware Back: close overlays/pages first; press twice at home within 2 seconds to exit.
   useEffect(() => {
-    const nativeBridge = (window as any).POS7FileBridge;
-    const orientation = (window.screen as any).orientation;
-    if (typeof nativeBridge?.setAutoRotateScreen === 'function') {
-      nativeBridge.setAutoRotateScreen(false);
-    } else if (typeof orientation?.lock === 'function') {
-      orientation.lock('portrait').catch(() => {
-        // Native Android manifest also enforces portrait orientation.
-      });
-    }
-  }, []);
+    const handleHardwareBack = () => {
+      if (checkoutState.isOpen) { setCheckoutState((prev) => ({...prev, isOpen: false})); lastHomeBackAt.current = 0; }
+      else if (isCalculatorOpen) { setIsCalculatorOpen(false); lastHomeBackAt.current = 0; }
+      else if (isOrderLabelOpen) { setIsOrderLabelOpen(false); lastHomeBackAt.current = 0; }
+      else if (isDrawerOpen) { setIsDrawerOpen(false); lastHomeBackAt.current = 0; }
+      else if (activeTab !== 'home') { setActiveTab('home'); lastHomeBackAt.current = 0; }
+      else {
+        const nowMs = Date.now(); const bridge = (window as any).POS7FileBridge;
+        if (nowMs - lastHomeBackAt.current <= 2000) { lastHomeBackAt.current = 0; if (typeof bridge?.exitApp === 'function') bridge.exitApp(); }
+        else { lastHomeBackAt.current = nowMs; if (typeof bridge?.showExitHint === 'function') bridge.showExitHint(); }
+      }
+    };
+    window.addEventListener('pos7hardwareback', handleHardwareBack);
+    return () => window.removeEventListener('pos7hardwareback', handleHardwareBack);
+  }, [activeTab, checkoutState.isOpen, isCalculatorOpen, isOrderLabelOpen, isDrawerOpen]);
 
   // Android system Back: close the active overlay/page, then return to the POS home.
   useEffect(() => {
