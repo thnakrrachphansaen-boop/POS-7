@@ -880,177 +880,89 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               {/* Method 3: Split (Cash + PromptPay QR) */}
               {method === 'split' && (
                 <div className="space-y-4">
-                  {/* Split Cash Verification: mirrors the Cash method summary frame */}
-                  <div
-                    className={`rounded-2xl border-2 p-3.5 sm:p-4 space-y-3 ${
-                      isSplitCashEmpty
-                        ? 'bg-slate-50 border-slate-200'
-                        : splitQrRemaining > 0
-                          ? 'bg-violet-50/70 border-violet-300'
-                          : 'bg-[#EAFBF1]/80 border-[#00B14F]/45'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-display font-bold text-slate-600 border-b border-slate-200/80 pb-2">
-                      <span>ตรวจสอบยอดรับเงินสดและยอดชำระ</span>
-                      <span className="font-mono-tabular text-slate-900 whitespace-nowrap">
-                        ยอดชำระ {formatBaht(totalAmount)}
+                  <div className="rounded-2xl border-2 border-slate-200 bg-slate-50 p-3.5 sm:p-4">
+                    <label className="block text-sm sm:text-base font-display font-extrabold text-slate-800 mb-2">
+                      จ่ายด้วยเงินสด (บาท) — จำนวนเงินที่รับมา
+                    </label>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      step="0.01"
+                      min="0"
+                      autoFocus
+                      value={splitCashInput}
+                      onChange={(e) => setSplitCashInput(e.target.value)}
+                      placeholder="กรอกจำนวนเงินสดที่รับมา..."
+                      className="w-full h-16 px-4 rounded-xl bg-white border-2 border-slate-300 focus:border-[#00B14F] focus:ring-4 focus:ring-[#00B14F]/15 focus:outline-none font-mono-tabular font-black text-3xl sm:text-4xl text-right text-[#1A1D1F] placeholder:font-sans placeholder:text-base placeholder:font-medium placeholder:text-slate-400"
+                    />
+                    <div className="flex justify-between items-center gap-2 mt-2 text-xs sm:text-sm font-display font-bold text-slate-600">
+                      <span>ยอดชำระทั้งหมด</span>
+                      <span className="font-mono-tabular text-slate-900">{formatBaht(totalAmount)}</span>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border-2 border-[#00B14F]/40 bg-[#EAFBF1] p-3.5 sm:p-4 flex flex-col items-center gap-3">
+                    <div className="w-full flex items-center justify-between gap-2">
+                      <span className="text-sm sm:text-base font-display font-extrabold text-[#00883D]">
+                        ยอดคงเหลือสแกน QR พร้อมเพย์
+                      </span>
+                      <span className="font-mono-tabular font-black text-2xl sm:text-3xl text-[#00883D] whitespace-nowrap">
+                        {formatBaht(isSplitCashEmpty ? totalAmount : splitQrRemaining)}
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
-                      <div className="rounded-xl bg-white border border-slate-200 p-3 flex flex-col justify-between shadow-2xs">
-                        <span className="text-xs sm:text-sm font-display font-bold text-slate-600">
-                          จำนวนเงินสดที่รับมา
-                        </span>
-                        <span className="font-mono-tabular font-black text-2xl sm:text-3xl text-[#1A1D1F] tabular-nums mt-1 text-right truncate">
-                          {isSplitCashEmpty ? '—' : formatBaht(splitCashVal)}
-                        </span>
+                    {!splitCashValid ? (
+                      <div className="w-full rounded-xl bg-white/80 border border-emerald-200 p-3 text-sm text-emerald-800 text-center font-semibold">
+                        กรอกยอดเงินสดเพื่อคำนวณยอด QR
                       </div>
-                      <div
-                        className={`rounded-xl border p-3 flex flex-col justify-between shadow-2xs ${
-                          isSplitCashEmpty
-                            ? 'bg-white border-slate-200 text-slate-500'
-                            : splitQrRemaining > 0
-                              ? 'bg-violet-100 border-violet-300 text-violet-800'
-                              : 'bg-emerald-600 border-emerald-700 text-white'
-                        }`}
-                      >
-                        <span className={`text-xs sm:text-sm font-display font-bold ${
-                          isSplitCashEmpty
-                            ? 'text-slate-600'
-                            : splitQrRemaining > 0
-                              ? 'text-violet-800'
-                              : 'text-emerald-50'
-                        }`}>
-                          {isSplitCashEmpty ? 'ยอดคงเหลือ QR / เงินทอน' : splitQrRemaining > 0 ? 'ยอดคงเหลือสแกน QR' : 'เงินทอนลูกค้า'}
-                        </span>
-                        <span className="font-mono-tabular font-black text-2xl sm:text-3xl tabular-nums mt-1 text-right truncate">
-                          {isSplitCashEmpty ? '—' : splitQrRemaining > 0 ? formatBaht(splitQrRemaining) : formatBaht(splitChangeAmount)}
-                        </span>
+                    ) : splitQrRemaining > 0 ? (
+                      <>
+                        <div className="rounded-xl bg-white p-2.5 shadow-sm">
+                          <PromptPayQr
+                            promptPayId={settings.promptPayId}
+                            amount={splitQrRemaining}
+                            size={220}
+                          />
+                        </div>
+                        <p className="text-sm sm:text-base font-display font-extrabold text-[#00883D] text-center">
+                          สแกน QR เพื่อชำระ {formatBaht(splitQrRemaining)}
+                        </p>
+                        <div className="flex flex-wrap justify-center gap-2 w-full">
+                          <button
+                            type="button"
+                            disabled={isExporting}
+                            onClick={() => handleSaveQrCard(splitQrRemaining)}
+                            className="h-10 px-4 rounded-xl bg-white border border-emerald-200 text-xs font-display font-bold text-slate-800 flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer disabled:opacity-50"
+                          >
+                            <Download className="w-3.5 h-3.5 text-[#00B14F]" />
+                            <span>บันทึก QR</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isExporting}
+                            onClick={() => handleShareQrCard(splitQrRemaining)}
+                            className="h-10 px-4 rounded-xl bg-white border border-emerald-200 text-xs font-display font-bold text-[#00883D] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer disabled:opacity-50"
+                          >
+                            <Share2 className="w-3.5 h-3.5" />
+                            <span>แชร์ QR</span>
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="w-full rounded-xl bg-white border border-emerald-200 p-3 text-sm text-emerald-800 text-center font-bold">
+                        เงินสดครบยอดแล้ว ไม่ต้องสแกน QR
+                        {splitChangeAmount > 0 && <div className="mt-1">เงินทอน {formatBaht(splitChangeAmount)}</div>}
                       </div>
-                    </div>
-                    {!isSplitCashEmpty && (
-                      <p className={`text-xs sm:text-sm font-display font-bold text-center ${
-                        splitQrRemaining > 0 ? 'text-violet-800' : 'text-[#00883D]'
-                      }`}>
-                        {splitQrRemaining > 0
-                          ? `เงินสด ${formatBaht(splitCashApplied)} + QR ${formatBaht(splitQrRemaining)} = ยอดชำระ ${formatBaht(totalAmount)}`
-                          : `รับเงินสด ${formatBaht(splitCashVal)} − ยอดชำระ ${formatBaht(totalAmount)} = ทอน ${formatBaht(splitChangeAmount)}`}
-                      </p>
                     )}
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                      <label className="block text-sm font-display font-bold text-slate-800 mb-1.5">
-                        1. จ่ายด้วยเงินสด (บาท) — จำนวนเงินที่รับมา
-                      </label>
-                      <input
-                        type="number"
-                        inputMode="decimal"
-                        step="0.01"
-                        min="0"
-                        value={splitCashInput}
-                        onChange={(e) => setSplitCashInput(e.target.value)}
-                        className="w-full h-13 px-3 rounded-xl bg-white border border-slate-300 font-mono-tabular font-black text-2xl text-right text-[#1A1D1F] focus:outline-none focus:border-[#00B14F]"
-                      />
-                    </div>
-
-                    <div className="p-3.5 rounded-2xl bg-[#EAFBF1] border border-[#BBF7D0] flex flex-col justify-between">
-                      <span className="text-sm font-display font-bold text-[#00883D]">
-                        2. ยอดคงเหลือสแกน QR พร้อมเพย์
-                      </span>
-                      <div className="font-mono-tabular font-black text-3xl text-right text-[#00B14F] mt-1">
-                        {formatBaht(splitQrRemaining)}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSplitCashInput(String(Math.round((totalAmount / 2) * 100) / 100))
-                      }
-                      className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer"
-                    >
-                      แบ่งครึ่ง 50%
-                    </button>
-                    {[20, 50, 100, 500]
-                      .filter((v) => v < totalAmount)
-                      .map((v) => (
-                        <button
-                          key={v}
-                          type="button"
-                          onClick={() => setSplitCashInput(String(v))}
-                          className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-mono-tabular font-medium text-slate-700 cursor-pointer"
-                        >
-                          สด ฿{v}
-                        </button>
-                      ))}
-                  </div>
-
-                  {!splitCashValid ? (
-                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 text-center">
-                      กรุณากรอกจำนวนเงินสดที่รับมา เพื่อคำนวณยอดคงเหลือ QR พร้อมเพย์
-                    </div>
-                  ) : splitQrRemaining > 0 ? (
-                    <div className="flex flex-col items-center pt-1 space-y-2">
-                      <PromptPayQr
-                        promptPayId={settings.promptPayId}
-                        amount={splitQrRemaining}
-                        size={176}
-                      />
-                      <p className="text-sm font-display font-bold text-slate-700">
-                        สแกนจ่ายส่วนที่เหลือ{' '}
-                        <span className="font-mono-tabular font-black text-xl sm:text-2xl text-[#00883D] ml-1">
-                          {formatBaht(splitQrRemaining)}
-                        </span>
-                      </p>
-                      <div className="flex items-center gap-1.5 text-xs text-slate-500 font-mono-tabular">
-                        <span>พร้อมเพย์:</span>
-                        <span className="font-semibold text-slate-700">
-                          {formatPromptPayMasked(settings.promptPayId)}
-                        </span>
-                      </div>
-                      <div className="w-full grid grid-cols-2 gap-2 pt-1">
-                        <button
-                          type="button"
-                          disabled={isExporting}
-                          onClick={() => handleSaveQrCard(splitQrRemaining)}
-                          className="h-10 rounded-xl bg-white border border-slate-200 hover:border-[#00B14F]/60 hover:bg-[#EAFBF1] text-xs font-display font-bold text-slate-800 flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer transition-colors disabled:opacity-50"
-                          title="บันทึกรูปภาพ QR Code พร้อมเพย์ลงเครื่อง"
-                        >
-                          <Download className="w-3.5 h-3.5 text-[#00B14F]" />
-                          <span>บันทึกไฟล์ QR</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isExporting}
-                          onClick={() => handleShareQrCard(splitQrRemaining)}
-                          className="h-10 rounded-xl bg-white border border-slate-200 hover:border-[#00B14F]/60 hover:bg-[#EAFBF1] text-xs font-display font-bold text-[#00883D] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer transition-colors disabled:opacity-50"
-                          title="แชร์ QR Code ไปยังแอปอื่น"
-                        >
-                          <Share2 className="w-3.5 h-3.5 text-[#00883D]" />
-                          <span>แชร์ QR</span>
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-800 text-center font-bold">
-                      รับเงินสดครบยอดแล้ว ไม่ต้องสแกน QR พร้อมเพย์
-                      {splitChangeAmount > 0 && <div className="mt-1">กรุณาทอนเงิน {formatBaht(splitChangeAmount)}</div>}
-                    </div>
-                  )}
-
                   <input
                     type="text"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="หมายเหตุรายการ (ไม่บังคับ)"
-                    className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
+                    className="w-full h-10 px-3.5 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
                   />
-
                 </div>
-              )}
+              )}}
             </>
           )}
         </div>
@@ -1091,7 +1003,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 <CheckCircle2 className="w-5 h-5 stroke-[2.4] shrink-0" />
                 <span className="whitespace-nowrap text-center">
                   {splitQrRemaining > 0
-                    ? `ยืนยันรับเงินสด ${formatBaht(splitCashApplied)} + QR ${formatBaht(splitQrRemaining)}`
+                    ? `ยืนยันรับเงินสด ${formatBaht(splitCashApplied)} และ QR ${formatBaht(splitQrRemaining)}`
                     : `ยืนยันรับเงินสด ${formatBaht(splitCashVal)} · ทอน ${formatBaht(splitChangeAmount)}`}
                 </span>
               </button>
