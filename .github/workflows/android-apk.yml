@@ -412,6 +412,158 @@ jobs:
           test -s android/app/src/main/res/layout/pos7_widget.xml
           test -s android/app/src/main/java/com/thanakorn/pos7/release2/POS7WidgetProvider.java
           echo "POS-7 native widget and shortcut source files verified."
+      - name: Configure K PLUS incoming payment notification listener
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path('android/app/src/main')
+          java_dir = root / 'java/com/thanakorn/pos7/release2'
+          java_dir.mkdir(parents=True, exist_ok=True)
+
+          # Enable Kotlin compilation for the native NotificationListenerService.
+          root_gradle = Path('android/build.gradle')
+          root_text = root_gradle.read_text(encoding='utf-8')
+          if 'kotlin-gradle-plugin' not in root_text:
+              match = re.search(r'dependencies\s*\{', root_text)
+              if not match:
+                  raise SystemExit('Root Gradle dependencies block not found')
+              pos = match.end()
+              root_text = root_text[:pos] + "\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'" + root_text[pos:]
+              root_gradle.write_text(root_text, encoding='utf-8')
+
+          app_gradle = Path('android/app/build.gradle')
+          app_text = app_gradle.read_text(encoding='utf-8')
+          if "apply plugin: 'kotlin-android'" not in app_text:
+              if 'apply plugin:' in app_text:
+                  app_text = app_text.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'", 1)
+              elif re.search(r'plugins\s*\{', app_text):
+                  m = re.search(r'plugins\s*\{', app_text)
+                  app_text = app_text[:m.end()] + "\n    id 'org.jetbrains.kotlin.android'" + app_text[m.end():]
+              else:
+                  app_text = "apply plugin: 'kotlin-android'\n" + app_text
+          if 'kotlinOptions' not in app_text:
+              app_text += "\n\nandroid {\n    kotlinOptions { jvmTarget = '21' }\n}\n"
+          app_gradle.write_text(app_text, encoding='utf-8')
+
+          listener = r'''package com.thanakorn.pos7.release2
+
+          import android.app.Notification
+          import android.service.notification.NotificationListenerService
+          import android.service.notification.StatusBarNotification
+          import org.json.JSONObject
+
+          class KPlusNotificationListener : NotificationListenerService() {
+              override fun onNotificationPosted(sbn: StatusBarNotification) {
+                  if (sbn.packageName != "com.kasikorn.retail.mbanking") return
+
+                  val extras = sbn.notification.extras
+                  val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+                  val text = (
+                      extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
+                          ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+                          ?: ""
+                      ).trim()
+                  val combined = "$title $text"
+
+                  val incomingPattern = Regex("เงินเข้า|รับโอน|ได้รับเงิน|โอนเข้า|เข้าบัญชี|รายการเงินเข้า")
+                  val outgoingPattern = Regex("โอนออก|เงินออก|ถอนเงิน|รายการถอน|จ่ายเงิน|ชำระเงิน")
+                  if (!title.contains("รายการโอน") && !incomingPattern.containsMatchIn(combined)) return
+                  if (outgoingPattern.containsMatchIn(combined)) return
+                  if (!incomingPattern.containsMatchIn(combined)) return
+
+                  val amountRegex = Regex("""จำนวนเงิน\s*([\d,]+(?:\.\d{1,2})?)\s*บาท""")
+                  val amountStr = amountRegex.find(combined)?.groupValues?.get(1)?.replace(",", "")
+                  val amount = amountStr?.toDoubleOrNull() ?: return
+                  if (amount <= 0.0) return
+
+                  val accountRegex = Regex("""บัญชี\s*([xX0-9-]+)""")
+                  val account = accountRegex.find(combined)?.groupValues?.get(1).orEmpty()
+                  val eventId = "\${sbn.key}:\${sbn.postTime}:$amount"
+                  val prefs = getSharedPreferences("pos7_kplus_listener", MODE_PRIVATE)
+                  if (prefs.getString("last_event_id", "") == eventId) return
+
+                  val event = JSONObject().apply {
+                      put("id", eventId)
+                      put("amount", amount)
+                      put("account", account)
+                      put("title", title)
+                      put("rawText", text)
+                      put("postedAt", sbn.postTime)
+                  }
+                  prefs.edit()
+                      .putString("last_event_id", eventId)
+                      .putString("pending_event", event.toString())
+                      .apply()
+              }
+          }
+          '''
+          (java_dir / 'KPlusNotificationListener.kt').write_text(listener, encoding='utf-8')
+
+          manifest = root / 'AndroidManifest.xml'
+          xml = manifest.read_text(encoding='utf-8')
+          if 'KPlusNotificationListener' not in xml:
+              service = '''
+              <service
+                  android:name=".KPlusNotificationListener"
+                  android:label="POS-7 K PLUS Notification Listener"
+                  android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+                  android:exported="true">
+                <intent-filter>
+                  <action android:name="android.service.notification.NotificationListenerService" />
+                </intent-filter>
+              </service>
+          '''
+              xml = xml.replace('</application>', service + '\n</application>')
+              manifest.write_text(xml, encoding='utf-8')
+
+          main = java_dir / 'MainActivity.java'
+          source = main.read_text(encoding='utf-8')
+          bridge_marker = '    private class FileBridge {\n'
+          methods = '''    private class FileBridge {
+                  @JavascriptInterface
+                  public String consumeKPlusPaymentEvent() {
+                      android.content.SharedPreferences prefs = getSharedPreferences("pos7_kplus_listener", MODE_PRIVATE);
+                      String event = prefs.getString("pending_event", "");
+                      if (event != null && !event.isEmpty()) {
+                          prefs.edit().remove("pending_event").apply();
+                          return event;
+                      }
+                      return "";
+                  }
+
+                  @JavascriptInterface
+                  public boolean hasKPlusNotificationAccess() {
+                      String enabled = android.provider.Settings.Secure.getString(
+                          getContentResolver(), "enabled_notification_listeners");
+                      return enabled != null && enabled.contains(getPackageName() + "/" + KPlusNotificationListener.class.getName());
+                  }
+
+                  @JavascriptInterface
+                  public void openKPlusNotificationSettings() {
+                      try {
+                          startActivity(new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                      } catch (Exception error) {
+                          runOnUiThread(() -> android.widget.Toast.makeText(MainActivity.this,
+                              "ไม่สามารถเปิดการตั้งค่าสิทธิ์แจ้งเตือนได้", android.widget.Toast.LENGTH_SHORT).show());
+                      }
+                  }
+          '''
+          if 'consumeKPlusPaymentEvent()' not in source:
+              if bridge_marker not in source:
+                  raise SystemExit('FileBridge insertion point not found in MainActivity.java')
+              source = source.replace(bridge_marker, methods + '\n')
+              main.write_text(source, encoding='utf-8')
+
+          print('K PLUS notification listener, manifest service, Kotlin build plugin, and WebView bridge generated.')
+          PY
+          test -s android/app/src/main/java/com/thanakorn/pos7/release2/KPlusNotificationListener.kt
+          grep -q 'KPlusNotificationListener' android/app/src/main/AndroidManifest.xml
+          grep -q 'consumeKPlusPaymentEvent' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
+          grep -q 'openKPlusNotificationSettings' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
+          grep -q 'kotlin-android' android/app/build.gradle
+          echo "K PLUS notification listener integration verified."
       - name: Generate and verify Android launcher icons
         run: |
           sudo apt-get update
