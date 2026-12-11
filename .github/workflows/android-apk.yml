@@ -26,6 +26,7 @@ on:
       - feat/pos7-launch-icon-animation-round23
       - fix/pos7-home-video-fill-frame-round24
       - fix/video-frame-fill-round25
+      - fix/video-frame-fill-round26
   workflow_dispatch:
 
 permissions:
