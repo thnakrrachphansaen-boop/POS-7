@@ -122,6 +122,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               {id: 'red', label: 'แดงพลังงาน', start: '#9B1C31', end: '#F26A78'},
               {id: 'gold', label: 'ทองหรูหรา', start: '#8C5A00', end: '#F5C451'},
               {id: 'graphite', label: 'เทาโมเดิร์น', start: '#263238', end: '#78909C'},
+              {id: 'navy', label: 'กรมท่า', start: '#0F172A', end: '#64748B'},
+              {id: 'pink', label: 'ชมพู', start: '#9D174D', end: '#F9A8D4'},
+              {id: 'cyan', label: 'ฟ้าไซแอน', start: '#155E75', end: '#67E8F9'},
+              {id: 'lime', label: 'เขียวไลม์', start: '#365314', end: '#A3E635'},
+              {id: 'indigo', label: 'คราม', start: '#3730A3', end: '#818CF8'},
+              {id: 'rose', label: 'โรส', start: '#9F1239', end: '#FDA4AF'},
+              {id: 'amber', label: 'อำพัน', start: '#92400E', end: '#FCD34D'},
+              {id: 'midnight', label: 'มิดไนท์', start: '#111827', end: '#4B5563'},
             ] as const).map((theme) => (
               <button key={theme.id} type="button" onClick={() => handleFieldChange('themeId', theme.id)} aria-pressed={(settings.themeId || 'green') === theme.id} className={`rounded-xl border p-2 text-left transition-all ${(settings.themeId || 'green') === theme.id ? 'border-slate-900 ring-2 ring-slate-200' : 'border-slate-200'}`}>
                 <span className="block h-8 rounded-lg" style={{background: `linear-gradient(135deg, ${theme.start}, ${theme.end})`}} />
