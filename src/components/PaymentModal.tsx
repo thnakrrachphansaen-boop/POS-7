@@ -36,6 +36,7 @@ interface PaymentModalProps {
   media?: MediaSettings;
   now?: Date;
   onClose: () => void;
+  onNotify?: (message: string) => void;
   onComplete: (payload: {
     method: PaymentMethod;
     cashReceived: number;
@@ -54,6 +55,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   media,
   now = new Date(),
   onClose,
+  onNotify,
   onComplete,
 }) => {
 
@@ -171,6 +173,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       const ok = await downloadCanvasImage(canvas, fileName);
       if (ok) {
         showFeedback('บันทึกรูปภาพสลิปลงเครื่องเรียบร้อย');
+        onNotify?.('บันทึกใบเสร็จสำเร็จ');
       } else {
         showFeedback('ไม่สามารถบันทึกไฟล์ได้ กรุณาลองใหม่อีกครั้ง');
       }
@@ -194,6 +197,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         `ใบเสร็จรับเงิน Grab Driver POS ยอด ${formatBaht(completedTx.totalAmount)} เลขที่ ${completedTx.receiptNo}`,
       );
       showFeedback(res.message);
+      if (res.shared) onNotify?.('แชร์ใบเสร็จสำเร็จ');
     } catch {
       showFeedback('เกิดข้อผิดพลาดในการแชร์');
     } finally {
@@ -214,6 +218,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       const ok = await downloadCanvasImage(canvas, fileName);
       if (ok) {
         showFeedback('บันทึกรูปภาพ QR ลงเครื่องเรียบร้อย');
+        onNotify?.('บันทึก QR พร้อมเพย์สำเร็จ');
       } else {
         showFeedback('ไม่สามารถบันทึกไฟล์ได้ กรุณาลองใหม่อีกครั้ง');
       }
