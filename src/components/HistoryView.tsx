@@ -12,12 +12,12 @@ import {
 } from 'lucide-react';
 import type {PaymentMethod, StoreSettings, Transaction} from '../types/pos';
 import {
-  exportTransactionsCsv,
   formatBaht,
   formatThaiDateTime,
   getPaymentMethodLabel,
 } from '../utils/format';
 import {downloadCanvasImage, generateReceiptCanvas, shareCanvasImage} from '../utils/slipGenerator';
+import {exportTransactionsXlsx, openTransactionsPdf, type ReportScope} from '../utils/reportExport';
 
 interface HistoryViewProps {
   transactions: Transaction[];
@@ -28,6 +28,13 @@ interface HistoryViewProps {
 }
 
 type FilterMode = 'all' | PaymentMethod;
+
+const toDateInputValue = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
 
 export const HistoryView: React.FC<HistoryViewProps> = ({
   transactions,
@@ -41,6 +48,11 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
   const [confirmClear, setConfirmClear] = useState<boolean>(false);
   const [receiptBusy, setReceiptBusy] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportBusy, setExportBusy] = useState(false);
+  const [reportScope, setReportScope] = useState<ReportScope>('all');
+  const [reportFrom, setReportFrom] = useState(() => toDateInputValue(new Date(new Date().getFullYear(), new Date().getMonth(), 1)));
+  const [reportTo, setReportTo] = useState(() => toDateInputValue(new Date()));
 
   const handleReceiptExport = async (share: boolean) => {
     if (!selectedTx || receiptBusy) return;
@@ -59,6 +71,38 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       onNotify('เกิดข้อผิดพลาดในการสร้างใบเสร็จ');
     } finally {
       setReceiptBusy(false);
+    }
+  };
+
+  const handleReportExport = (format: 'pdf' | 'xlsx') => {
+    if (exportBusy) return;
+    if (!reportFrom || !reportTo || reportFrom > reportTo) {
+      onNotify('กรุณาเลือกช่วงวันที่ให้ถูกต้อง');
+      return;
+    }
+    setExportBusy(true);
+    try {
+      const selected = transactions.filter((tx) => {
+        const date = new Date(tx.createdAt);
+        const local = toDateInputValue(date);
+        return local >= reportFrom && local <= reportTo;
+      });
+      if (selected.length === 0) {
+        onNotify('ไม่พบรายการรับชำระเงินในช่วงวันที่เลือก');
+        return;
+      }
+      if (format === 'pdf') {
+        const opened = openTransactionsPdf(selected, settings, reportFrom, reportTo, reportScope);
+        onNotify(opened ? 'เปิดรายงาน PDF แล้ว กรุณาเลือกบันทึกเป็น PDF หรือแชร์จากหน้าพิมพ์' : 'ไม่สามารถเปิดรายงานได้ กรุณาอนุญาตหน้าต่างป๊อปอัป');
+      } else {
+        exportTransactionsXlsx(selected, settings, reportFrom, reportTo, reportScope);
+        onNotify('สร้างไฟล์ Excel (.xlsx) เรียบร้อยแล้ว');
+      }
+      setExportOpen(false);
+    } catch (error) {
+      onNotify(format === 'pdf' ? 'ไม่สามารถสร้างรายงาน PDF ได้' : 'ไม่สามารถสร้างไฟล์ Excel ได้');
+    } finally {
+      setExportBusy(false);
     }
   };
 
@@ -159,11 +203,11 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               <>
                 <button
                   type="button"
-                  onClick={() => exportTransactionsCsv(transactions)}
+                  onClick={() => setExportOpen(true)}
                   className="h-9 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-display font-semibold text-slate-700 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">ส่งออก CSV</span>
+                  <span className="hidden sm:inline">ดาวน์โหลด</span>
                 </button>
 
                 {!confirmClear ? (
@@ -294,6 +338,53 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           </div>
         )}
       </div>
+
+      {exportOpen && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-label="ส่งออกรายงาน">
+          <div className="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+              <h3 className="font-display font-bold text-base text-[#1A1D1F]">ดาวน์โหลดรายงาน</h3>
+              <button type="button" onClick={() => setExportOpen(false)} className="w-9 h-9 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500 cursor-pointer" aria-label="ปิด">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <label className="space-y-1.5 text-xs font-semibold text-slate-600">
+                  ตั้งแต่วันที่
+                  <input type="date" value={reportFrom} max={reportTo || undefined} onChange={(e) => setReportFrom(e.target.value)} className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm text-slate-800" />
+                </label>
+                <label className="space-y-1.5 text-xs font-semibold text-slate-600">
+                  ถึงวันที่
+                  <input type="date" value={reportTo} min={reportFrom || undefined} onChange={(e) => setReportTo(e.target.value)} className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm text-slate-800" />
+                </label>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-600 mb-2">ข้อมูลที่ต้องการส่งออก</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => setReportScope('summary')} className={`rounded-xl border p-3 text-left ${reportScope === 'summary' ? 'border-[#00B14F] bg-emerald-50 text-[#00883D]' : 'border-slate-200 text-slate-600'}`}>
+                    <span className="block text-sm font-bold">เฉพาะสรุปรายได้</span>
+                    <span className="block text-[11px] mt-1">ยอดรวมและช่องทางชำระ</span>
+                  </button>
+                  <button type="button" onClick={() => setReportScope('all')} className={`rounded-xl border p-3 text-left ${reportScope === 'all' ? 'border-[#00B14F] bg-emerald-50 text-[#00883D]' : 'border-slate-200 text-slate-600'}`}>
+                    <span className="block text-sm font-bold">ประวัติบิลทั้งหมด</span>
+                    <span className="block text-[11px] mt-1">สรุปพร้อมรายละเอียดบิล</span>
+                  </button>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" disabled={exportBusy} onClick={() => handleReportExport('pdf')} className="h-12 rounded-xl bg-[#B91C1C] text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50">
+                  <Download className="w-4 h-4" /> PDF
+                </button>
+                <button type="button" disabled={exportBusy} onClick={() => handleReportExport('xlsx')} className="h-12 rounded-xl bg-[#00883D] text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50">
+                  <Download className="w-4 h-4" /> Excel (.xlsx)
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-400 text-center">ใช้ข้อมูลบิลจริงที่บันทึกใน POS-7 เท่านั้น</p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {selectedTx && (
         <div
