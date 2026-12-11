@@ -488,7 +488,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
               referrerPolicy="strict-origin-when-cross-origin"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
               allowFullScreen
-              className="absolute left-0 top-1/2 block w-full aspect-video h-auto -translate-y-1/2 border-0"
+              className="absolute inset-0 block w-full h-full border-0"
             />
           </div>
         ) : activeImageSrc && !videoError ? (
