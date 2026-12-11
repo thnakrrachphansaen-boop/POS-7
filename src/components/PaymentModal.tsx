@@ -333,7 +333,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         <div className={`h-1.5 w-full shrink-0 ${methodTheme.bar}`} />
 
         {/* Comprehensive Top Bar Showing All Header Info (Logo, Driver, Vehicle, Date/Time, Total Amount, Close) */}
-        <div className="bg-gradient-to-r from-slate-50 via-white to-[#EAFBF1]/60 px-3.5 sm:px-5 py-2 sm:py-2.5 border-b border-slate-200/80 flex items-center justify-between gap-2.5 shrink-0">
+        <div className={`bg-gradient-to-r from-slate-50 via-white px-3.5 sm:px-5 py-2 sm:py-2.5 border-b border-slate-200/80 flex items-center justify-between gap-2.5 shrink-0 ${activeMethod === 'cash' ? 'to-emerald-50/60' : activeMethod === 'promptpay' ? 'to-blue-50/60' : 'to-violet-50/60'}`}>
           {/* Left: Framed Logo + Driver Info */}
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
             <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-slate-200/90 bg-white shadow-xs flex items-center justify-center overflow-hidden shrink-0">
@@ -355,7 +355,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 {driverName}
               </p>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-display font-bold text-xs text-[#00883D] leading-none">
+                <span className={`font-display font-bold text-xs leading-none ${methodTheme.text}`}>
                   {driverVehicle}
                 </span>
                 <span className="text-slate-300 text-xs">·</span>
@@ -376,7 +376,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 <span className="text-[10px] font-display font-semibold text-slate-500 leading-none">
                   ยอดชำระ
                 </span>
-                <span className="font-mono-tabular font-black text-lg sm:text-xl text-[#00883D] leading-tight whitespace-nowrap tabular-nums min-w-max">
+                <span className={`font-mono-tabular font-black text-lg sm:text-xl leading-tight whitespace-nowrap tabular-nums min-w-max ${methodTheme.text}`}>
                   {formatBaht(totalAmount)}
                 </span>
               </div>
@@ -395,7 +395,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
         {/* Running Marquee Text Bar Directly Under Driver Info (Active during QR display) */}
         {isQrShowing && (
-          <div className="w-full bg-[#00883D] text-white py-1 px-3 overflow-hidden border-b border-[#007032] flex items-center shrink-0 shadow-2xs select-none">
+          <div className={`w-full text-white py-1 px-3 overflow-hidden border-b flex items-center shrink-0 shadow-2xs select-none ${method === 'promptpay' ? 'bg-[#0052A5] border-[#003F80]' : 'bg-violet-700 border-violet-800'}`}>
             <div className="overflow-hidden flex-1 relative whitespace-nowrap text-xs">
               {marqueeStyle === 'scroll' || marqueeStyle === 'scroll-right' ? (
                 <div
@@ -832,7 +832,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                         {showFullPromptPay ? (
                           <EyeOff className="w-3.5 h-3.5" />
                         ) : (
-                          <Eye className="w-3.5 h-3.5 text-[#00883D]" />
+                          <Eye className="w-3.5 h-3.5 text-[#0052A5]" />
                         )}
                       </button>
                     </div>
@@ -888,11 +888,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   {/* Match the cash-payment verification frame while keeping one manual cash field. */}
                   <div
                     className={`rounded-2xl border-2 p-3.5 sm:p-4 space-y-3 ${
-                      isSplitCashEmpty
-                        ? 'bg-slate-50 border-slate-200'
-                        : splitQrRemaining > 0
-                          ? 'bg-violet-50 border-violet-300'
-                          : 'bg-slate-50 border-slate-200'
+                      splitQrRemaining > 0
+                        ? 'bg-violet-50 border-violet-300'
+                        : 'bg-slate-50 border-slate-200'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-2">
@@ -936,7 +934,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                         value={splitCashInput}
                         onChange={(e) => setSplitCashInput(e.target.value)}
                         placeholder="กรอกจำนวนเงินสดที่รับมา..."
-                        className="w-full h-16 px-4 rounded-2xl bg-white border-2 border-slate-300 focus:border-[#00B14F] focus:ring-4 focus:ring-[#00B14F]/15 focus:outline-none font-mono-tabular font-black text-3xl sm:text-4xl text-right text-[#1A1D1F] placeholder:font-sans placeholder:text-base placeholder:font-medium placeholder:text-slate-400"
+                        className="w-full h-16 px-4 rounded-2xl bg-white border-2 border-slate-300 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/15 focus:outline-none font-mono-tabular font-black text-3xl sm:text-4xl text-right text-[#1A1D1F] placeholder:font-sans placeholder:text-base placeholder:font-medium placeholder:text-slate-400"
                       />
                     </div>
 
