@@ -4,6 +4,7 @@ import type {StoreSettings} from '../types/pos';
 import {formatPromptPayDisplay, validatePromptPayId} from '../utils/promptpay';
 import {PromptPayQr} from './PromptPayQr';
 import {downloadCanvasImage, generatePromptPayCardCanvas, shareCanvasImage} from '../utils/slipGenerator';
+import {playSuccessChime} from '../utils/sound';
 
 interface SettingsViewProps {
   settings: StoreSettings;
@@ -28,12 +29,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [printerStatus, setPrinterStatus] = useState('ยังไม่ได้เชื่อมต่อ');
   const [printerBusy, setPrinterBusy] = useState(false);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const saveSoundTimerRef = useRef<number | null>(null);
   const ppValidation = validatePromptPayId(settings.promptPayId);
 
   const handleFieldChange = <K extends keyof StoreSettings>(key: K, value: StoreSettings[K]) => {
     onUpdate({...settings, [key]: value});
     setSavedFeedback(true);
     setTimeout(() => setSavedFeedback(false), 1800);
+    if (saveSoundTimerRef.current !== null) window.clearTimeout(saveSoundTimerRef.current);
+    const soundAfterSave = key === 'soundEnabled' ? Boolean(value) : settings.soundEnabled;
+    saveSoundTimerRef.current = window.setTimeout(() => playSuccessChime(soundAfterSave), 700);
   };
 
   const connectBlePrinter = async () => {
@@ -152,7 +157,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   if (!canvas) throw new Error('สร้าง QR ไม่สำเร็จ');
                   const ok = await downloadCanvasImage(canvas, `POS-7-QR-ส่วนตัว-${personalQrMode}.png`);
                   setPersonalQrFeedback(ok ? '' : 'บันทึกภาพ QR ไม่สำเร็จ');
-                  if (ok) setPersonalQrNotice('บันทึกภาพ QR เรียบร้อยแล้ว');
+                  if (ok) {
+                    playSuccessChime(settings.soundEnabled);
+                    setPersonalQrNotice('บันทึกภาพ QR เรียบร้อยแล้ว');
+                  }
                 } catch (error) { setPersonalQrFeedback(error instanceof Error ? error.message : 'เกิดข้อผิดพลาด'); }
                 finally { setPersonalQrBusy(false); }
               }}

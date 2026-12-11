@@ -172,6 +172,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       const fileName = `slip-${completedTx.receiptNo}.png`;
       const ok = await downloadCanvasImage(canvas, fileName);
       if (ok) {
+        playSuccessChime(settings.soundEnabled);
         showFeedback('บันทึกรูปภาพสลิปลงเครื่องเรียบร้อย');
         onNotify?.('บันทึกใบเสร็จสำเร็จ');
       } else {
@@ -217,6 +218,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       const fileName = `qr-promptpay-${targetAmount}.png`;
       const ok = await downloadCanvasImage(canvas, fileName);
       if (ok) {
+        playSuccessChime(settings.soundEnabled);
         showFeedback('บันทึกรูปภาพ QR ลงเครื่องเรียบร้อย');
         onNotify?.('บันทึก QR พร้อมเพย์สำเร็จ');
       } else {

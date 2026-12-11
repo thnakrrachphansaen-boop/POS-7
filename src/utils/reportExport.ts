@@ -173,10 +173,9 @@ async function drawReportPage(
         if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 1038, 72, 112, 112);
       } catch { /* optional logo */ }
     }
-    text('รายงานรายได้ POS-7', 90, 112, 38, green, 700);
-    text(shopName, 90, 160, 25, ink, 700);
-    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate}`, 90, 205, 20, muted);
-    text(`จัดทำ ${new Date().toLocaleString('th-TH')}`, 90, 240, 18, muted);
+    const driverName = settings.driverName?.trim() || '';
+    text(`รายงานรายได้ POS-7${driverName ? ` ${driverName}` : ''}`, 90, 125, 34, green, 700);
+    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate}    จัดทำ ${new Date().toLocaleString('th-TH')}`, 90, 190, 19, muted);
     line(90, 275, 1150, 275, green, 5);
 
     const totals = summarize(transactions);

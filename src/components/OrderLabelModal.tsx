@@ -34,7 +34,7 @@ import {
   THERMAL_PAPER_PRESETS,
 } from '../utils/orderLabelGenerator';
 import {downloadCanvasImage} from '../utils/slipGenerator';
-import {playKeypadBeep} from '../utils/sound';
+import {playKeypadBeep, playSuccessChime} from '../utils/sound';
 
 interface OrderLabelModalProps {
   isOpen: boolean;
@@ -266,6 +266,7 @@ export const OrderLabelModal: React.FC<OrderLabelModalProps> = ({
       const safeOrder = orderNumber.trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'order';
       const fileName = `label-${service}-${safeOrder}-${widthMm}x${heightMm}mm.png`;
       const ok = await downloadCanvasImage(canvas, fileName);
+      if (ok) playSuccessChime(soundEnabled);
       showToast(ok ? 'บันทึกรูปใบปะหน้าลงเครื่องเรียบร้อย' : 'ไม่สามารถบันทึกไฟล์ได้');
     } catch {
       showToast('เกิดข้อผิดพลาดในการสร้างไฟล์ใบปะหน้า');

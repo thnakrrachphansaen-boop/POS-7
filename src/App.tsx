@@ -28,6 +28,7 @@ import {
 } from './utils/mediaDb';
 import {inferVideoMimeType} from './utils/videoSource';
 import {formatPromptPayMasked} from './utils/promptpay';
+import {playSuccessChime} from './utils/sound';
 
 const SETTINGS_STORAGE_KEY = 'grab_driver_pos_settings_v4';
 const SCOOPY_PREFILL_FLAG_KEY = 'grab_driver_pos_scoopy_prefill_v1';
@@ -431,7 +432,8 @@ export default function App() {
         rotationSources: nextSources,
       };
     });
-    await saveUploadedVideo(file);
+    const saved = await saveUploadedVideo(file);
+    if (saved) playSuccessChime(settings.soundEnabled);
   };
 
   const handleRemoveUploadedVideo = async () => {
@@ -461,6 +463,7 @@ export default function App() {
         return;
       }
       const saved = await downloadCanvasImage(card, 'POS-7-PromptPay-Display.png');
+      if (saved) playSuccessChime(settings.soundEnabled);
       setTopNotice(saved ? 'บันทึกภาพ QR พร้อมข้อมูลการตั้งค่าเรียบร้อยแล้ว' : 'บันทึกภาพ QR ไม่สำเร็จ กรุณาลองใหม่');
     } catch {
       setTopNotice('เกิดข้อผิดพลาดในการบันทึกภาพ QR');

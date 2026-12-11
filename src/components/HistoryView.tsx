@@ -18,6 +18,7 @@ import {
 } from '../utils/format';
 import {downloadCanvasImage, generateReceiptCanvas, shareCanvasImage} from '../utils/slipGenerator';
 import {exportTransactionsXlsx, openTransactionsPdf, type ReportScope} from '../utils/reportExport';
+import {playSuccessChime} from '../utils/sound';
 
 interface HistoryViewProps {
   transactions: Transaction[];
@@ -65,6 +66,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         onNotify(result.message);
       } else {
         const saved = await downloadCanvasImage(canvas, fileName);
+        if (saved) playSuccessChime(settings.soundEnabled);
         onNotify(saved ? 'บันทึกใบเสร็จสำเร็จ' : 'ไม่สามารถบันทึกใบเสร็จได้');
       }
     } catch {
@@ -97,6 +99,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           onNotify('ไม่สามารถบันทึกไฟล์ PDF ได้ กรุณาลองอีกครั้ง');
           return;
         }
+        playSuccessChime(settings.soundEnabled);
         onNotify('บันทึกไฟล์ PDF ลงใน Downloads/POS-7 เรียบร้อยแล้ว');
       } else {
         const saved = await exportTransactionsXlsx(selected, settings, reportFrom, reportTo, reportScope);
@@ -104,6 +107,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           onNotify('ไม่สามารถบันทึกไฟล์ Excel ได้ กรุณาตรวจสอบสิทธิ์การบันทึกไฟล์');
           return;
         }
+        playSuccessChime(settings.soundEnabled);
         onNotify('บันทึกไฟล์ Excel (.xlsx) ลงใน Downloads/POS-7 เรียบร้อยแล้ว');
       }
       setExportOpen(false);
