@@ -171,12 +171,12 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
           </div>
 
           <div className="px-4 py-2 sm:py-3 flex flex-col items-center justify-center bg-white">
-            <div className="flex items-baseline justify-center gap-2.5 w-full overflow-hidden">
-              <span className="font-display font-black text-5xl sm:text-6xl text-[#00B14F] select-none">
+            <div className="flex items-baseline justify-center gap-1.5 sm:gap-2 w-full min-w-0 overflow-hidden">
+              <span className="font-display font-black text-[clamp(1.5rem,6vw,3rem)] text-[#00B14F] select-none shrink-0">
                 ฿
               </span>
               <span
-                className="font-display font-black text-5xl sm:text-6xl text-[#1A1D1F] tabular-nums tracking-tight truncate"
+                className="flex-1 min-w-0 font-display font-black text-[clamp(1.55rem,7.8vw,3.5rem)] text-[#1A1D1F] tabular-nums tracking-tight text-center whitespace-nowrap"
                 data-testid="amount-display"
               >
                 {formatBaht(totalDue, false)}
