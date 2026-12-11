@@ -23,6 +23,7 @@ on:
       - fix/pos7-driver-bar-keypad-theme-round20
       - fix/pos7-amount-frame-keypad-qr-safe-area-round21
       - fix/pos7-amount-menu-driver-safe-area-round22
+      - feat/pos7-launch-icon-animation-round23
   workflow_dispatch:
 
 permissions:
@@ -258,3 +259,5 @@ jobs:
 # Round 21 safe-area height fix build refresh
 
 # Round 22 workflow trigger refresh
+
+# Round 23 launch animation build trigger
