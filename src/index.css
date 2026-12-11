@@ -1096,3 +1096,34 @@ html { font-size: calc(16px * var(--app-font-scale, 1)); }
     min-height: 96px !important;
   }
 }
+
+
+/* Round 20: smaller five-item menu, taller numeric keys, balanced short-window sizing. */
+.app-shell-home .pos-payment-actions > button {
+  min-height: 40px !important;
+  padding-top: 3px !important;
+  padding-bottom: 3px !important;
+}
+.app-shell-home .pos-keypad {
+  grid-template-rows: repeat(4, minmax(76px, auto)) !important;
+  grid-auto-rows: minmax(76px, auto) !important;
+}
+.app-shell-home .pos-keypad button { min-height: 76px !important; }
+.app-shell-home .pos-keypad > div {
+  grid-template-rows: repeat(2, minmax(76px, auto)) !important;
+}
+@media (max-height: 460px) {
+  .app-shell-home .pos-payment-actions > button {
+    min-height: 36px !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+  }
+  .app-shell-home .pos-keypad {
+    grid-template-rows: repeat(4, minmax(62px, auto)) !important;
+    grid-auto-rows: minmax(62px, auto) !important;
+  }
+  .app-shell-home .pos-keypad button { min-height: 62px !important; }
+  .app-shell-home .pos-keypad > div {
+    grid-template-rows: repeat(2, minmax(62px, auto)) !important;
+  }
+}
