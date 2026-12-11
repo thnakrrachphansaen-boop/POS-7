@@ -30,6 +30,7 @@ on:
       - fix/video-frame-contain-caption-round27
       - fix/video-box-full-height-round28
       - feat/pos7-kplus-notification-listener
+      - feat/pos7-user-clean-apk
   workflow_dispatch:
 
 permissions:
@@ -420,8 +421,8 @@ jobs:
                   android.content.SharedPreferences prefs = context.getSharedPreferences("pos7_widget_data", Context.MODE_PRIVATE);
                   RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.pos7_widget);
                   views.setImageViewResource(R.id.widget_logo, R.mipmap.ic_launcher);
-                  views.setTextViewText(R.id.widget_driver, prefs.getString("driver_name", "ธนากร ราชพันแสน"));
-                  views.setTextViewText(R.id.widget_vehicle, prefs.getString("vehicle_info", "Scoopy-i ● 1 กธ 591"));
+                  views.setTextViewText(R.id.widget_driver, prefs.getString("driver_name", ""));
+                  views.setTextViewText(R.id.widget_vehicle, prefs.getString("vehicle_info", ""));
                   bind(context, views, R.id.widget_open, "home", 10);
                   bind(context, views, R.id.widget_qr, "qr", 11);
                   bind(context, views, R.id.widget_video, "video", 12);
@@ -455,8 +456,8 @@ jobs:
               <ImageView android:id="@+id/widget_logo" android:layout_width="28dp" android:layout_height="28dp" android:contentDescription="POS-7" />
               <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="POS-7" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
             </LinearLayout>
-            <TextView android:id="@+id/widget_driver" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:maxLines="1" android:ellipsize="end" android:text="ธนากร ราชพันแสน" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" />
-            <TextView android:id="@+id/widget_vehicle" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="Scoopy-i ● 1 กธ 591" android:textColor="#E5FBEF" android:textSize="10sp" />
+            <TextView android:id="@+id/widget_driver" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:maxLines="1" android:ellipsize="end" android:text="" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" />
+            <TextView android:id="@+id/widget_vehicle" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="" android:textColor="#E5FBEF" android:textSize="10sp" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="5dp">
               <Button android:id="@+id/widget_open" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="2dp" android:background="@drawable/pos7_widget_button" android:text="เปิดแอป" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="10sp" />
               <Button android:id="@+id/widget_qr" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="2dp" android:background="@drawable/pos7_widget_button" android:text="QR" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="10sp" />
@@ -681,6 +682,45 @@ jobs:
           identify android/app/src/main/res/mipmap-mdpi/ic_launcher.png
           echo "Android launcher icon resources verified."
 
+      - name: Configure clean user APK identity
+        if: github.ref_name == 'feat/pos7-user-clean-apk'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          gradle = Path('android/app/build.gradle')
+          source = gradle.read_text(encoding='utf-8')
+          updated, count = re.subn(
+              r'applicationId\\s+[\\"\\']com\\.thanakorn\\.pos7\\.release2[\\"\\']',
+              'applicationId "com.thanakorn.pos7.user"',
+              source,
+              count=1,
+          )
+          if count != 1:
+              raise SystemExit('Could not safely set the separate POS-7 user applicationId')
+          gradle.write_text(updated, encoding='utf-8')
+
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          xml = manifest.read_text(encoding='utf-8')
+          app = re.search(r'<application\\b[^>]*>', xml, re.S)
+          if not app:
+              raise SystemExit('Android application element not found')
+          tag = app.group(0)
+          if re.search(r'android:label="[^"]*"', tag):
+              tag = re.sub(r'android:label="[^"]*"', 'android:label="POS-7 ทดลองใช้"', tag, count=1)
+          else:
+              tag = tag[:-1] + ' android:label="POS-7 ทดลองใช้">'
+          manifest.write_text(xml[:app.start()] + tag + xml[app.end():], encoding='utf-8')
+
+          print('Separate applicationId and POS-7 ทดลองใช้ label configured.')
+          PY
+          grep -q 'applicationId "com.thanakorn.pos7.user"' android/app/build.gradle
+          grep -q 'android:label="POS-7 ทดลองใช้"' android/app/src/main/AndroidManifest.xml
+          ! grep -q 'ธนากร ราชพันแสน' android/app/src/main
+          ! grep -q '1 กธ 591' android/app/src/main
+          echo "Clean user APK identity and native widget defaults verified."
+
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
@@ -688,7 +728,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: POS-7-debug-apk
+          name: ${{ github.ref_name == 'feat/pos7-user-clean-apk' && 'POS-7-USER-APK' || 'POS-7-debug-apk' }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
