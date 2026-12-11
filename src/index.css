@@ -986,3 +986,20 @@ body,
 
 /* User-selected app text scale. Tailwind rem-based text follows this scale. */
 html { font-size: calc(16px * var(--app-font-scale, 1)); }
+
+
+/* Round 16: taller numeric keys and slightly more compact payment method shortcuts. */
+.app-shell-home .pos-keypad button { min-height: 64px !important; }
+.app-shell-home .pos-payment-actions > button {
+  min-height: 48px !important;
+  padding-top: 5px !important;
+  padding-bottom: 5px !important;
+}
+@media (max-height: 460px) {
+  .app-shell-home .pos-keypad button { min-height: 52px !important; }
+  .app-shell-home .pos-payment-actions > button {
+    min-height: 42px !important;
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+  }
+}
