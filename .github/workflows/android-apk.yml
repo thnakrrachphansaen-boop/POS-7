@@ -28,6 +28,7 @@ on:
       - fix/video-frame-fill-round25
       - fix/video-frame-fill-round26
       - fix/video-frame-contain-caption-round27
+      - fix/video-box-full-height-round28
   workflow_dispatch:
 
 permissions:
