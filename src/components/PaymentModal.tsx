@@ -77,8 +77,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       setMethod(initialMethod);
       setEffectiveTotal(totalAmount);
       setCashInput('');
-      const suggestedHalf = Math.floor(totalAmount / 2);
-      setSplitCashInput(suggestedHalf > 0 ? String(suggestedHalf) : '0');
+      setSplitCashInput('');
       setNote('');
       setCompletedTx(null);
       setIsClosingEffect(false);
