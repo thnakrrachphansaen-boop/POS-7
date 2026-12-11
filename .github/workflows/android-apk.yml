@@ -1,4 +1,4 @@
-name: SMART POS Android APK
+name: POS-7 Android APK
 
 on:
   push:
@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   build:
-    name: Build SMART POS debug APK
+    name: Build POS-7 debug APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
@@ -86,9 +86,9 @@ jobs:
           source = source[:activity.start()] + tag + source[activity.end():]
           manifest.write_text(source, encoding="utf-8")
 
-          java_file = android / "java/com/thanakorn/pos7/MainActivity.java"
+          java_file = android / "java/com/thanakorn/pos7/release2/MainActivity.java"
           java_file.parent.mkdir(parents=True, exist_ok=True)
-          java_file.write_text("""package com.thanakorn.pos7;
+          java_file.write_text("""package com.thanakorn.pos7.release2;
 
           import android.content.ContentValues;
           import android.content.Intent;
@@ -141,7 +141,7 @@ jobs:
                   public boolean savePng(String dataUrl, String requestedName) {
                       Uri uri = writePng(dataUrl, requestedName);
                       if (uri == null) return false;
-                      runOnUiThread(() -> Toast.makeText(MainActivity.this, "บันทึกไฟล์ใน Downloads/SMART POS แล้ว", Toast.LENGTH_SHORT).show());
+                      runOnUiThread(() -> Toast.makeText(MainActivity.this, "บันทึกไฟล์ใน Downloads/POS-7 แล้ว", Toast.LENGTH_SHORT).show());
                       return true;
                   }
 
@@ -166,7 +166,7 @@ jobs:
                           ContentValues values = new ContentValues();
                           values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
                           values.put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
-                          values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/SMART POS");
+                          values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/POS-7");
                           Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                           if (uri == null) return null;
                           try (OutputStream output = getContentResolver().openOutputStream(uri)) {
@@ -187,11 +187,11 @@ jobs:
           PY
           grep -q 'android:resizeableActivity="true"' android/app/src/main/AndroidManifest.xml
           ! grep -q 'android:screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
-          grep -q 'exitApp' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
-          grep -q 'showExitHint' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
-          grep -q 'onBackPressed' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
-          grep -q 'POS7FileBridge' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
-          grep -q 'sharePng' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
+          grep -q 'exitApp' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
+          grep -q 'showExitHint' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
+          grep -q 'onBackPressed' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
+          grep -q 'POS7FileBridge' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
+          grep -q 'sharePng' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
           echo "Resizable split-screen, hardware Back exit, visible system bars, and file sharing verified."
 
       - name: Configure POS-7 Android Widget and App Shortcuts
@@ -201,7 +201,7 @@ jobs:
           import re
 
           root = Path('android/app/src/main')
-          java_dir = root / 'java/com/thanakorn/pos7'
+          java_dir = root / 'java/com/thanakorn/pos7/release2'
           res = root / 'res'
           java_dir.mkdir(parents=True, exist_ok=True)
           (res / 'xml').mkdir(parents=True, exist_ok=True)
@@ -329,7 +329,7 @@ jobs:
               source = source.replace(bridge_marker, bridge_marker + bridge_methods + '\n')
           main.write_text(source, encoding='utf-8')
 
-          provider = '''package com.thanakorn.pos7;
+          provider = '''package com.thanakorn.pos7.release2;
           import android.app.PendingIntent;
           import android.appwidget.AppWidgetManager;
           import android.appwidget.AppWidgetProvider;
@@ -406,11 +406,11 @@ jobs:
           PY
           grep -q 'POS7WidgetProvider' android/app/src/main/AndroidManifest.xml
           grep -q 'pos7_widget_info' android/app/src/main/AndroidManifest.xml
-          grep -q 'getPendingDestination' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
-          grep -q 'updateWidgetData' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
-          grep -q 'setDynamicShortcuts' android/app/src/main/java/com/thanakorn/pos7/MainActivity.java
+          grep -q 'getPendingDestination' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
+          grep -q 'updateWidgetData' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
+          grep -q 'setDynamicShortcuts' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
           test -s android/app/src/main/res/layout/pos7_widget.xml
-          test -s android/app/src/main/java/com/thanakorn/pos7/POS7WidgetProvider.java
+          test -s android/app/src/main/java/com/thanakorn/pos7/release2/POS7WidgetProvider.java
           echo "POS-7 native widget and shortcut source files verified."
       - name: Generate and verify Android launcher icons
         run: |
@@ -470,7 +470,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SMART-POS-debug-apk
+          name: POS-7-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
