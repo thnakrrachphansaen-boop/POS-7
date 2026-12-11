@@ -22,38 +22,53 @@ function summarize(rows: Transaction[]) {
   }, {total: 0, cash: 0, qr: 0, count: 0});
 }
 
-function saveDataUrl(dataUrl: string, fileName: string, mimeType: string): boolean {
+async function saveDataUrl(dataUrl: string, fileName: string, mimeType: string): Promise<boolean> {
   const bridge = (window as Window & {
     POS7FileBridge?: {saveFile?: (data: string, name: string, mime: string) => boolean}
   }).POS7FileBridge;
+  const isAndroidWebView = /Android/i.test(navigator.userAgent);
+
+  // Android must save through MediaStore so files land in Downloads/POS-7.
+  // Never let a missing native bridge fall through to an external browser URL.
   if (typeof bridge?.saveFile === 'function') {
-    try { return bridge.saveFile(dataUrl, fileName, mimeType) === true; }
-    catch { return false; }
+    try {
+      if (bridge.saveFile(dataUrl, fileName, mimeType) === true) return true;
+      if (isAndroidWebView) return false;
+    } catch {
+      if (isAndroidWebView) return false;
+    }
+  } else if (isAndroidWebView) {
+    return false;
   }
+
+  // Browser fallback: wait for the data URL and trigger the actual download.
   try {
-    const response = fetch(dataUrl);
-    void response.then((result) => result.blob()).then((blob) => {
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = fileName;
-      anchor.style.display = 'none';
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }).catch(() => undefined);
+    const response = await fetch(dataUrl);
+    if (!response.ok && response.status !== 0) return false;
+    const blob = await response.blob();
+    if (!blob.size) return false;
+    const url = URL.createObjectURL(new Blob([blob], {type: mimeType}));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = fileName;
+    anchor.style.display = 'none';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
     return true;
-  } catch { return false; }
+  } catch {
+    return false;
+  }
 }
 
-export function exportTransactionsXlsx(
+export async function exportTransactionsXlsx(
   transactions: Transaction[],
   settings: StoreSettings,
   fromDate: string,
   toDate: string,
   scope: ReportScope,
-): boolean {
+): Promise<boolean> {
   try {
     const wb = XLSX.utils.book_new();
     wb.Props = {Title: 'รายงานบัญชี POS-7', Subject: 'รายได้และประวัติบิล', Author: settings.storeName || 'POS-7'};
@@ -115,7 +130,7 @@ export function exportTransactionsXlsx(
     const fileName = `POS-7-รายงานบัญชี-${fromDate}-ถึง-${toDate}.xlsx`;
     const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     const base64 = XLSX.write(wb, {bookType: 'xlsx', type: 'base64', compression: true});
-    return saveDataUrl(`data:${mimeType};base64,${base64}`, fileName, mimeType);
+    return await saveDataUrl(`data:${mimeType};base64,${base64}`, fileName, mimeType);
   } catch { return false; }
 }
 
@@ -264,6 +279,6 @@ export async function openTransactionsPdf(
     }
     const dataUrl = pdf.output('datauristring');
     const fileName = `POS-7-รายงานรายได้-${fromDate}-ถึง-${toDate}.pdf`;
-    return saveDataUrl(dataUrl, fileName, 'application/pdf');
+    return await saveDataUrl(dataUrl, fileName, 'application/pdf');
   } catch { return false; }
 }
