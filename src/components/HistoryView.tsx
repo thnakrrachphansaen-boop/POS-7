@@ -7,20 +7,24 @@ import {
   Search,
   Split,
   Trash2,
+  Share2,
   X,
 } from 'lucide-react';
-import type {PaymentMethod, Transaction} from '../types/pos';
+import type {PaymentMethod, StoreSettings, Transaction} from '../types/pos';
 import {
   exportTransactionsCsv,
   formatBaht,
   formatThaiDateTime,
   getPaymentMethodLabel,
 } from '../utils/format';
+import {downloadCanvasImage, generateReceiptCanvas, shareCanvasImage} from '../utils/slipGenerator';
 
 interface HistoryViewProps {
   transactions: Transaction[];
   onClearAll: () => void;
   onDeleteOne: (id: string) => void;
+  settings: StoreSettings;
+  onNotify: (message: string) => void;
 }
 
 type FilterMode = 'all' | PaymentMethod;
@@ -29,11 +33,34 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   transactions,
   onClearAll,
   onDeleteOne,
+  settings,
+  onNotify,
 }) => {
   const [filter, setFilter] = useState<FilterMode>('all');
   const [search, setSearch] = useState<string>('');
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
   const [confirmClear, setConfirmClear] = useState<boolean>(false);
+  const [receiptBusy, setReceiptBusy] = useState(false);
+
+  const handleReceiptExport = async (share: boolean) => {
+    if (!selectedTx || receiptBusy) return;
+    setReceiptBusy(true);
+    try {
+      const canvas = await generateReceiptCanvas(selectedTx, settings);
+      const fileName = `POS-7-receipt-${selectedTx.receiptNo}.png`;
+      if (share) {
+        const result = await shareCanvasImage(canvas, fileName, `ใบเสร็จ ${selectedTx.receiptNo}`, `ใบเสร็จรับเงิน POS-7 ยอด ${formatBaht(selectedTx.totalAmount)}`);
+        onNotify(result.message);
+      } else {
+        const saved = await downloadCanvasImage(canvas, fileName);
+        onNotify(saved ? 'บันทึกใบเสร็จสำเร็จ' : 'ไม่สามารถบันทึกใบเสร็จได้');
+      }
+    } catch {
+      onNotify('เกิดข้อผิดพลาดในการสร้างใบเสร็จ');
+    } finally {
+      setReceiptBusy(false);
+    }
+  };
 
   const summary = useMemo(() => {
     return transactions.reduce(
@@ -337,22 +364,17 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 </div>
               )}
 
-              <div className="pt-4 flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onDeleteOne(selectedTx.id);
-                    setSelectedTx(null);
-                  }}
-                  className="h-11 px-4 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-display font-semibold cursor-pointer"
-                >
+              <div className="pt-4 grid grid-cols-2 gap-2">
+                <button type="button" disabled={receiptBusy} onClick={() => handleReceiptExport(false)} className="h-10 rounded-xl bg-[#00883D] text-white text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50">
+                  <Download className="w-4 h-4" /> บันทึกใบเสร็จ
+                </button>
+                <button type="button" disabled={receiptBusy} onClick={() => handleReceiptExport(true)} className="h-10 rounded-xl bg-[#0052A5] text-white text-xs font-semibold flex items-center justify-center gap-1.5 disabled:opacity-50">
+                  <Share2 className="w-4 h-4" /> แชร์ไฟล์
+                </button>
+                <button type="button" onClick={() => { onDeleteOne(selectedTx.id); setSelectedTx(null); }} className="h-10 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-display font-semibold cursor-pointer">
                   ลบบิลนี้
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedTx(null)}
-                  className="flex-1 h-11 rounded-xl bg-[#00B14F] text-white font-display font-semibold text-sm cursor-pointer"
-                >
+                <button type="button" onClick={() => setSelectedTx(null)} className="h-10 rounded-xl bg-[#00B14F] text-white font-display font-semibold text-sm cursor-pointer">
                   ปิดหน้าต่าง
                 </button>
               </div>
