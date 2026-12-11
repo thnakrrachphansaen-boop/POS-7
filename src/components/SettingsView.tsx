@@ -108,6 +108,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               {id: 'blue', label: 'น้ำเงินบริการ', start: '#064A91', end: '#49B9E8'},
               {id: 'orange', label: 'ส้มเดลิเวอรี', start: '#A94312', end: '#FFB45C'},
               {id: 'purple', label: 'ม่วงพรีเมียม', start: '#5830A0', end: '#B98AF5'},
+              {id: 'teal', label: 'เขียวเทอร์ควอยซ์', start: '#006D77', end: '#48C6C2'},
+              {id: 'red', label: 'แดงพลังงาน', start: '#9B1C31', end: '#F26A78'},
+              {id: 'gold', label: 'ทองหรูหรา', start: '#8C5A00', end: '#F5C451'},
+              {id: 'graphite', label: 'เทาโมเดิร์น', start: '#263238', end: '#78909C'},
             ] as const).map((theme) => (
               <button key={theme.id} type="button" onClick={() => handleFieldChange('themeId', theme.id)} aria-pressed={(settings.themeId || 'green') === theme.id} className={`rounded-xl border p-2 text-left transition-all ${(settings.themeId || 'green') === theme.id ? 'border-slate-900 ring-2 ring-slate-200' : 'border-slate-200'}`}>
                 <span className="block h-8 rounded-lg" style={{background: `linear-gradient(135deg, ${theme.start}, ${theme.end})`}} />
