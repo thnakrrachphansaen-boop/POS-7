@@ -674,11 +674,9 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
           </button>
         )}
 
-        {media.marqueePosition === 'overlay' &&
+        {(media.marqueePosition === 'overlay' || media.marqueePosition === 'bottom') &&
           renderMarqueeBar('absolute bottom-0 inset-x-0 z-10')}
       </div>
-
-      {media.marqueePosition === 'bottom' && renderMarqueeBar()}
     </div>
   );
 };
