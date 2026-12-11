@@ -29,6 +29,7 @@ on:
       - fix/video-frame-fill-round26
       - fix/video-frame-contain-caption-round27
       - fix/video-box-full-height-round28
+      - feat/pos7-kplus-notification-listener
   workflow_dispatch:
 
 permissions:
@@ -439,8 +440,7 @@ jobs:
               if 'apply plugin:' in app_text:
                   app_text = app_text.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'", 1)
               elif re.search(r'plugins\s*\{', app_text):
-                  m = re.search(r'plugins\s*\{', app_text)
-                  app_text = app_text[:m.end()] + "\n    id 'org.jetbrains.kotlin.android'" + app_text[m.end():]
+                  app_text += "\napply plugin: 'kotlin-android'\n"
               else:
                   app_text = "apply plugin: 'kotlin-android'\n" + app_text
           if 'kotlinOptions' not in app_text:
