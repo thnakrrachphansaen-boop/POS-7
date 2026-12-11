@@ -329,50 +329,48 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         <div className="h-1.5 w-full bg-[#00B14F] shrink-0" />
 
         {/* Comprehensive Top Bar Showing All Header Info (Logo, Driver, Vehicle, Date/Time, Total Amount, Close) */}
-        <div className="bg-gradient-to-r from-slate-50 via-white to-[#EAFBF1]/60 px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-slate-200/80 flex items-center justify-between gap-2.5 shrink-0">
-          {/* Left: Framed Logo + Driver Info */}
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-            <div className="w-12 h-12 sm:w-12 sm:h-12 rounded-xl border border-slate-200/90 bg-white shadow-xs flex items-center justify-center overflow-hidden shrink-0">
+        {/* Driver header follows the home-screen layout; no welcome or thank-you copy on payment screens. */}
+        <div className="bg-gradient-to-r from-slate-50 via-white to-[#EAFBF1]/60 px-2.5 sm:px-5 py-1.5 sm:py-2.5 border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
+          {/* Left: Same 56px logo frame and driver text scale as the home header */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-[1.15] basis-0">
+            <div className="w-14 h-14 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-slate-50 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
               {settings.headerLogoDataUrl ? (
                 <img
                   src={settings.headerLogoDataUrl}
                   alt="โลโก้ร้าน"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#EAFBF1] to-white text-[#00B14F]">
-                  <User className="w-5 h-5" />
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 text-[#00B14F]">
+                  <User className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
               )}
             </div>
 
             <div className="flex flex-col items-start justify-center min-w-0">
-              <p className="font-display font-extrabold text-sm sm:text-base text-[#1A1D1F] leading-snug truncate max-w-full">
+              <p className="font-display font-extrabold text-[clamp(11px,3.1vw,18px)] sm:text-lg text-[#1A1D1F] leading-snug max-w-full whitespace-normal break-words">
                 {driverName}
               </p>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-display font-bold text-xs text-[#00883D] leading-none">
-                  {driverVehicle}
-                </span>
-                <span className="text-slate-300 text-xs">·</span>
-                <time
-                  dateTime={now.toISOString()}
-                  className="text-[10px] sm:text-[11px] font-mono-tabular font-medium text-slate-500 leading-none whitespace-nowrap"
-                >
-                  {formatThaiDateTime(now)}
-                </time>
-              </div>
+              <p className="font-display font-bold text-[clamp(11px,2.8vw,14px)] sm:text-sm text-[#00883D] leading-tight mt-0.5 max-w-full whitespace-normal break-words">
+                {driverVehicle}
+              </p>
+              <time
+                dateTime={now.toISOString()}
+                className="text-[clamp(9px,2.4vw,12px)] font-mono-tabular font-semibold text-slate-600 leading-tight mt-1 max-w-full whitespace-nowrap tabular-nums"
+              >
+                {formatThaiDateTime(now)} น.
+              </time>
             </div>
           </div>
 
-          {/* Right: Total Amount Badge + Close Button */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Right: Fixed amount and close controls stay inside their own column */}
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
             {!completedTx && (
-              <div className="w-[108px] shrink-0 flex flex-col items-end text-right">
+              <div className="w-[82px] sm:w-[108px] shrink-0 flex flex-col items-end text-right">
                 <span className="text-[10px] font-display font-semibold text-slate-500 leading-none">
                   ยอดชำระ
                 </span>
-                <span className="w-full font-mono-tabular font-black text-[13px] text-[#00883D] leading-tight whitespace-nowrap tabular-nums text-right overflow-hidden">
+                <span className="w-full font-mono-tabular font-black text-[11px] sm:text-[13px] text-[#00883D] leading-tight whitespace-nowrap tabular-nums text-right overflow-hidden">
                   {formatBaht(totalAmount)}
                 </span>
               </div>
@@ -382,7 +380,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               type="button"
               onClick={handleNextCustomerWithEffect}
               aria-label="ปิดหน้าต่าง"
-              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer transition-colors"
+              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
