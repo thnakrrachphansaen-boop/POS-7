@@ -368,11 +368,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
           {/* Right: Total Amount Badge + Close Button */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {!completedTx && (
-              <div className="w-[100px] shrink-0 flex flex-col items-end text-right">
+              <div className="w-[108px] shrink-0 flex flex-col items-end text-right">
                 <span className="text-[10px] font-display font-semibold text-slate-500 leading-none">
                   ยอดชำระ
                 </span>
-                <span className="w-full font-mono-tabular font-black text-[14px] text-[#00883D] leading-tight whitespace-nowrap tabular-nums text-right overflow-hidden">
+                <span className="w-full font-mono-tabular font-black text-[13px] text-[#00883D] leading-tight whitespace-nowrap tabular-nums text-right overflow-hidden">
                   {formatBaht(totalAmount)}
                 </span>
               </div>
