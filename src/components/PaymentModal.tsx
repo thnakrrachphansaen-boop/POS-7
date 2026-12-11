@@ -962,7 +962,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                     className="w-full h-10 px-3.5 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
                   />
                 </div>
-              )}}
+              )}
             </>
           )}
         </div>
