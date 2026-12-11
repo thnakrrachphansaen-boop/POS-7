@@ -34,11 +34,11 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
 }) => {
   const [inputStr, setInputStr] = useState<string>('0');
   // Keep each action's original identity color, independent of the selected app theme.
-  const cashActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #047857 0%, #34D399 100%)', borderColor: '#047857'};
-  const qrActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #0052A5 0%, #3B82F6 100%)', borderColor: '#003F80'};
-  const splitActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #6D28D9 0%, #A78BFA 100%)', borderColor: '#5B21B6'};
-  const calculatorActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #7C3AED 0%, #C4B5FD 100%)', borderColor: '#6D28D9'};
-  const printerActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #EA580C 0%, #FDBA74 100%)', borderColor: '#C2410C'};
+  const cashActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #047857 0%, #34D399 100%)', borderColor: 'transparent'};
+  const qrActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #0052A5 0%, #3B82F6 100%)', borderColor: 'transparent'};
+  const splitActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #6D28D9 0%, #A78BFA 100%)', borderColor: 'transparent'};
+  const calculatorActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #7C3AED 0%, #C4B5FD 100%)', borderColor: 'transparent'};
+  const printerActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #EA580C 0%, #FDBA74 100%)', borderColor: 'transparent'};
 
   useEffect(() => {
     if (resetSignal > 0) {
@@ -184,7 +184,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
                 ฿
               </span>
               <span
-                className="flex-1 min-w-0 font-display font-black text-[clamp(2.1rem,9.4vw,4.2rem)] text-[#1A1D1F] tabular-nums tracking-tight text-center whitespace-nowrap" style={Math.floor(Math.abs(totalDue)).toString().length > 3 ? {fontSize: "clamp(1.45rem, 6.4vw, 3.1rem)"} : undefined}
+                className="flex-1 min-w-0 font-display font-black text-[clamp(2.1rem,9.4vw,4.2rem)] text-[#1A1D1F] tabular-nums tracking-tight text-center whitespace-nowrap"
                 data-testid="amount-display"
               >
                 {formatBaht(totalDue, false)}
