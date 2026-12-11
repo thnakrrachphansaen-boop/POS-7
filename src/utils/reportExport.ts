@@ -170,14 +170,14 @@ async function drawReportPage(
       try {
         const logo = new Image();
         await new Promise<void>((resolve) => { logo.onload = () => resolve(); logo.onerror = () => resolve(); logo.src = settings.headerLogoDataUrl!; });
-        if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 90, 72, 112, 112);
+        if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 1038, 72, 112, 112);
       } catch { /* optional logo */ }
     }
-    text('รายงานรายได้ POS-7', 235, 112, 43, green, 700);
-    text(shopName, 235, 160, 28, ink, 700);
-    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate}`, 235, 204, 22, muted);
-    text(`จัดทำ ${new Date().toLocaleString('th-TH')}`, 235, 240, 19, muted);
-    line(90, 275, 1150, 275, green, 6);
+    text('รายงานรายได้ POS-7', 90, 112, 38, green, 700);
+    text(shopName, 90, 160, 25, ink, 700);
+    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate}`, 90, 205, 20, muted);
+    text(`จัดทำ ${new Date().toLocaleString('th-TH')}`, 90, 240, 18, muted);
+    line(90, 275, 1150, 275, green, 5);
 
     const totals = summarize(transactions);
     const cards = [
