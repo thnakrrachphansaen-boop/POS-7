@@ -475,9 +475,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
       {media.marqueePosition === 'top' && renderMarqueeBar()}
 
       <div
-        className={`video-frame relative isolate w-full overflow-hidden bg-slate-900 ${
-          compact ? 'aspect-[21/9] min-h-[155px]' : 'aspect-[16/8.2] min-h-[168px]'
-        }`}
+        className="video-box relative isolate w-full overflow-hidden"
       >
         {activeIframeSrc ? (
           <div className={`absolute inset-0 overflow-hidden ${activeTransitionClass}`}>
@@ -501,7 +499,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
               setVideoError(true);
             }}
             onClick={togglePlay}
-            className={`absolute inset-0 block w-full h-full object-cover cursor-pointer ${activeTransitionClass}`}
+            className={`absolute inset-0 block w-full h-full object-contain cursor-pointer ${activeTransitionClass}`}
           />
         ) : activeVideoSrc && !videoError ? (
           <>
@@ -531,7 +529,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
                 }
               }}
               onClick={togglePlay}
-              className={`absolute inset-0 block w-full h-full object-cover cursor-pointer ${activeTransitionClass}`}
+              className={`absolute inset-0 block w-full h-full object-contain cursor-pointer ${activeTransitionClass}`}
             />
             {!isPlaying && (
               <div className="pointer-events-none absolute bottom-2.5 left-3 z-20 px-2.5 py-1 rounded-lg bg-black/55 text-white text-[11px] font-display font-medium backdrop-blur-xs">
