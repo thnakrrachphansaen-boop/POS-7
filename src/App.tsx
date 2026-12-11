@@ -435,10 +435,10 @@ export default function App() {
                   type="button"
                   onClick={() => setIsDrawerOpen(true)}
                   aria-label="เปิดแถบเมนูและตั้งค่าด้านข้าง"
-                  className="h-10 sm:h-12 pl-2 sm:pl-3 pr-2.5 sm:pr-3.5 rounded-l-2xl bg-[#00B14F] hover:bg-[#009944] text-white flex items-center gap-1 sm:gap-1.5 shadow-xs shrink-0 cursor-pointer transition-colors active:translate-x-0.5"
+                  className="h-8 sm:h-9 pl-1.5 sm:pl-2 pr-1.5 sm:pr-2 rounded-l-xl bg-[#00B14F] hover:bg-[#009944] text-white flex items-center gap-0.5 sm:gap-1 shadow-xs shrink-0 cursor-pointer transition-colors active:translate-x-0.5"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-                  <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5" />
+                  <ChevronLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[2.5]" />
+                  <Settings className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                   <span className="hidden sm:inline font-display font-bold text-xs sm:text-sm whitespace-nowrap">
                     ตั้งค่า
                   </span>
