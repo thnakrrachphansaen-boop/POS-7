@@ -18,6 +18,7 @@ on:
       - fix/pos7-split-cash-qr-cash-verification-round15
       - fix/pos7-split-cash-qr-simplified-round16
       - fix/pos7-split-payment-frame-qr-keypad-round17
+      - fix/pos7-home-amount-payment-menu-round18
   workflow_dispatch:
 
 permissions:
