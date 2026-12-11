@@ -797,8 +797,19 @@ body {
   .app-main-home { padding-top: 6px; padding-bottom: max(env(safe-area-inset-bottom), 5px); }
   .pos-home-grid { display: flex; flex-direction: column; gap: 7px; }
   .pos-banner-column { flex: 0 0 auto; gap: 0; }
-  .pos-media-banner { max-height: clamp(76px, 13.5dvh, 118px); overflow: hidden; }
-  .pos-media-banner > div { height: clamp(76px, 13.5dvh, 118px); }
+  /* Keep the video frame at its original 16:9 proportion; do not stretch keypad/payment controls. */
+  .pos-media-banner {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+  }
+  .pos-media-banner > div {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+  }
   .pos-media-banner [class*="aspect-"] { min-height: 0 !important; height: 100% !important; }
   .pos-main-column { flex: 1 1 0; gap: clamp(5px, 0.9dvh, 9px); }
   .pos-main-column > div:first-child > div:last-child { padding-top: 6px; padding-bottom: 6px; }
