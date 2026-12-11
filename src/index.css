@@ -1298,27 +1298,25 @@ html { font-size: calc(16px * var(--app-font-scale, 1)); }
   .pos7-launch-glow { animation: none; opacity: 0.6; }
 }
 
-/* Round 27: flexible 16:9 media frame; preserve full video/image content. */
+/* Round 28: fill the allocated media area without moving the marquee/caption. */
 .video-box {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  background-color: #008c44;
-  border-radius: 16px;
+  height: 100%;
+  min-height: 160px;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: 16px;
 }
 
-.video-box video,
-.video-box canvas,
-.video-box img {
+/* Video and animated images fill the frame; marquee remains in its original layer. */
+.video-box > video,
+.video-box > canvas,
+.video-box > img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   display: block;
 }
 
