@@ -142,6 +142,7 @@ async function drawReportPage(
   pageKind: 'summary' | 'details',
   detailRows: Transaction[] = [],
   pageNumber = 1,
+  generatedAt = '',
 ): Promise<HTMLCanvasElement> {
   const canvas = document.createElement('canvas');
   canvas.width = 1240;
@@ -164,7 +165,6 @@ async function drawReportPage(
   const box = (x: number, y: number, w: number, h: number, fill = '#f8fafc') => {
     ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#dbe4e8'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
   };
-  const shopName = settings.storeName || 'POS-7';
   if (pageKind === 'summary') {
     if (settings.headerLogoDataUrl) {
       try {
@@ -174,8 +174,9 @@ async function drawReportPage(
       } catch { /* optional logo */ }
     }
     const driverName = settings.driverName?.trim() || '';
-    text(`รายงานรายได้ POS-7${driverName ? ` ${driverName}` : ''}`, 90, 125, 34, green, 700);
-    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate}    จัดทำ ${new Date().toLocaleString('th-TH')}`, 90, 190, 19, muted);
+    text('รายงานรายได้ POS-7', 90, 125, 34, green, 700);
+    text(driverName, 90, 170, 27, ink, 700);
+    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate}    จัดทำ ${generatedAt}`, 90, 220, 19, muted);
     line(90, 275, 1150, 275, green, 5);
 
     const totals = summarize(transactions);
@@ -227,9 +228,10 @@ async function drawReportPage(
     });
     text(settings.footerText || 'ขอบคุณที่ใช้บริการ', 620, 1630, 20, muted);
   } else {
+    const driverName = settings.driverName?.trim() || '';
     text('รายละเอียดประวัติบิล POS-7', 90, 112, 38, green, 700);
-    text(shopName, 90, 160, 25, ink, 700);
-    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate} · หน้า ${pageNumber}`, 90, 205, 20, muted);
+    text(driverName, 90, 160, 27, ink, 700);
+    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate}    จัดทำ ${generatedAt}`, 90, 205, 19, muted);
     line(90, 245, 1150, 245, green, 5);
     const cols = [90, 300, 565, 830, 1030];
     text('เลขที่บิล', cols[0], 305, 19, green, 700);
@@ -245,7 +247,7 @@ async function drawReportPage(
       text(tx.totalAmount.toLocaleString('th-TH', {minimumFractionDigits: 2}), cols[3], y, 17);
       line(90, y + 13, 1150, y + 13, '#e2e8f0', 1);
     });
-    text(`จำนวนรายการในหน้านี้ ${detailRows.length}`, 90, 1640, 18, muted);
+    text(`หน้า ${pageNumber} · จำนวนรายการในหน้านี้ ${detailRows.length}`, 90, 1640, 18, muted);
   }
   return canvas;
 }
@@ -260,15 +262,16 @@ export async function openTransactionsPdf(
   try {
     const sorted = [...transactions].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     const pdf = new jsPDF({orientation: 'portrait', unit: 'mm', format: 'a4', compress: true});
+    const generatedAt = new Date().toLocaleString('th-TH');
     const pages: Array<() => Promise<HTMLCanvasElement>> = [
-      () => drawReportPage(sorted, settings, fromDate, toDate, 'summary'),
+      () => drawReportPage(sorted, settings, fromDate, toDate, 'summary', [], 1, generatedAt),
     ];
     if (scope === 'all') {
       const pageSize = 28;
       for (let i = 0; i < sorted.length; i += pageSize) {
         const pageRows = sorted.slice(i, i + pageSize);
         const pageNo = Math.floor(i / pageSize) + 1;
-        pages.push(() => drawReportPage(sorted, settings, fromDate, toDate, 'details', pageRows, pageNo));
+        pages.push(() => drawReportPage(sorted, settings, fromDate, toDate, 'details', pageRows, pageNo, generatedAt));
       }
     }
     for (let i = 0; i < pages.length; i++) {
