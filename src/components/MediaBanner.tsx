@@ -475,7 +475,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
       {media.marqueePosition === 'top' && renderMarqueeBar()}
 
       <div
-        className={`relative w-full overflow-hidden bg-slate-900 ${
+        className={`relative isolate w-full overflow-hidden bg-slate-900 ${
           compact ? 'aspect-[21/9] min-h-[155px]' : 'aspect-[16/8.2] min-h-[168px]'
         }`}
       >
@@ -487,7 +487,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
             referrerPolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
             allowFullScreen
-            className={`w-full h-full border-0 ${activeTransitionClass}`}
+            className={`absolute inset-0 block w-full h-full border-0 ${activeTransitionClass}`}
           />
         ) : activeImageSrc && !videoError ? (
           <img
@@ -499,7 +499,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
               setVideoError(true);
             }}
             onClick={togglePlay}
-            className={`w-full h-full object-cover cursor-pointer ${activeTransitionClass}`}
+            className={`absolute inset-0 block w-full h-full object-cover cursor-pointer ${activeTransitionClass}`}
           />
         ) : activeVideoSrc && !videoError ? (
           <>
@@ -529,7 +529,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
                 }
               }}
               onClick={togglePlay}
-              className={`w-full h-full object-cover cursor-pointer ${activeTransitionClass}`}
+              className={`absolute inset-0 block w-full h-full object-cover cursor-pointer ${activeTransitionClass}`}
             />
             {!isPlaying && (
               <div className="pointer-events-none absolute bottom-2.5 left-3 z-20 px-2.5 py-1 rounded-lg bg-black/55 text-white text-[11px] font-display font-medium backdrop-blur-xs">
