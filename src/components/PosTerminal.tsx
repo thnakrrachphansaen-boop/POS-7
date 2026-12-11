@@ -176,7 +176,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
                 ฿
               </span>
               <span
-                className="flex-1 min-w-0 font-display font-black text-[clamp(2.1rem,9.4vw,4.2rem)] text-[#1A1D1F] tabular-nums tracking-tight text-center whitespace-nowrap"
+                className="flex-1 min-w-0 font-display font-black text-[clamp(2.1rem,9.4vw,4.2rem)] text-[#1A1D1F] tabular-nums tracking-tight text-center whitespace-nowrap" style={Math.floor(Math.abs(totalDue)).toString().length > 3 ? {fontSize: "clamp(1.45rem, 6.4vw, 3.1rem)"} : undefined}
                 data-testid="amount-display"
               >
                 {formatBaht(totalDue, false)}
