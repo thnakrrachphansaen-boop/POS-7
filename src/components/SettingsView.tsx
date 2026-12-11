@@ -196,7 +196,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <details className="rounded-xl border border-slate-200 overflow-hidden">
           <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer">โปรไฟล์ร้านค้าและหน้าจอ · ธีมสี ข้อความ โลโก้ และขนาดตัวอักษร</summary>
-          <div className="px-4 pb-4 space-y-4">        <div className="pt-3 border-t border-slate-100 space-y-3">
+          <div className="px-4 pb-4 space-y-4">
+          <div className="pt-3 border-t border-slate-100 space-y-3">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              ชื่อร้านค้า
+              <input type="text" value={settings.storeName}
+                onChange={(e) => handleFieldChange('storeName', e.target.value)}
+                placeholder="กรอกชื่อร้านค้าของคุณ เช่น ร้านเบิร์ดมาร์ท"
+                className="mt-1.5 w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none" />
+            </label>
+          </div>
+          <div className="pt-3 border-t border-slate-100 space-y-3">
           <div>
             <h3 className="font-display font-bold text-sm text-[#1A1D1F]">ธีมสีแอป POS-7</h3>
             <p className="text-xs text-slate-500 mt-1">เลือกสีหลักแบบไล่ระดับ 2 เฉดสีให้เหมาะกับธุรกิจ</p>
@@ -288,7 +298,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={settings.driverName}
                 onChange={(e) => handleFieldChange('driverName', e.target.value)}
-                placeholder="เว้นว่างได้หากต้องการลบข้อความ"
+                placeholder="กรอกชื่อ-นามสกุลของคุณ เช่น สมชาย ใจดี"
                 className="w-full h-11 pl-3.5 pr-9 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
               />
               {settings.driverName && (
@@ -313,7 +323,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={settings.driverSubInfo ?? ''}
                 onChange={(e) => handleFieldChange('driverSubInfo', e.target.value)}
-                placeholder="เช่น ทะเบียน กข 1234"
+                placeholder="กรอกข้อมูลรถหรือรหัสไดรเวอร์ เช่น ทะเบียน กข 1234"
                 className="w-full h-11 pl-3.5 pr-9 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
               />
               {settings.driverSubInfo && (
@@ -435,7 +445,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 inputMode="numeric"
                 value={settings.promptPayId}
                 onChange={(e) => handleFieldChange('promptPayId', e.target.value)}
-                placeholder="เช่น 0812345678"
+                placeholder="กรอกเบอร์โทรหรือเลขพร้อมเพย์ของคุณ เช่น 08XXXXXXXX"
                 className={`w-full h-11 px-3.5 rounded-xl border text-sm font-mono-tabular focus:outline-none ${
                   ppValidation.valid
                     ? 'border-slate-200 focus:border-[#00B14F]'
@@ -455,7 +465,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={settings.promptPayAccountName}
                 onChange={(e) => handleFieldChange('promptPayAccountName', e.target.value)}
-                placeholder="เช่น พาร์ทเนอร์คนขับ"
+                placeholder="กรอกชื่อเจ้าของบัญชีรับเงินของคุณ"
                 className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
               />
             </div>
