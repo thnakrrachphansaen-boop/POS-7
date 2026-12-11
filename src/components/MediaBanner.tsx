@@ -480,15 +480,17 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
         }`}
       >
         {activeIframeSrc ? (
-          <iframe
-            key={`${activeIframeSrc}-${rotationIndex}`}
-            src={activeIframeSrc}
-            title="วิดีโอแนะนำร้าน"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-            allowFullScreen
-            className={`absolute inset-x-0 top-1/2 block w-full h-[112%] -translate-y-1/2 border-0 ${activeTransitionClass}`}
-          />
+          <div className={`absolute inset-0 overflow-hidden ${activeTransitionClass}`}>
+            <iframe
+              key={`${activeIframeSrc}-${rotationIndex}`}
+              src={activeIframeSrc}
+              title="วิดีโอแนะนำร้าน"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+              allowFullScreen
+              className="absolute left-0 top-1/2 block w-full aspect-video h-auto -translate-y-1/2 border-0"
+            />
+          </div>
         ) : activeImageSrc && !videoError ? (
           <img
             key={`${activeImageSrc}-${rotationIndex}-${transitionPreviewNonce}`}
