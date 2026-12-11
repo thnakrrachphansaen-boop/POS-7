@@ -15,7 +15,7 @@ export interface Transaction {
   note?: string;
 }
 
-export type AppThemeId = 'green' | 'blue' | 'orange' | 'purple' | 'teal' | 'red' | 'gold' | 'graphite';
+export type AppThemeId = 'green' | 'blue' | 'orange' | 'purple' | 'teal' | 'red' | 'gold' | 'graphite' | 'navy' | 'pink' | 'cyan' | 'lime' | 'indigo' | 'rose' | 'amber' | 'midnight';
 
 export interface StoreSettings {
   storeName: string;
@@ -32,6 +32,7 @@ export interface StoreSettings {
   autoRotateScreen?: boolean;
   fontScale?: number;
   themeId?: AppThemeId;
+  colorMode?: 'light' | 'dark';
 }
 
 export type VideoSourceType = 'preset' | 'uploaded' | 'url';
