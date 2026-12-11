@@ -1,8 +1,9 @@
 import React, {useRef, useState} from 'react';
-import {Bluetooth, Check, ImagePlus, RotateCcw, Smartphone, Trash2, Volume2, VolumeX, X} from 'lucide-react';
+import {Bluetooth, Check, Download, ImagePlus, QrCode, RotateCcw, Share2, Smartphone, Trash2, Volume2, VolumeX, X} from 'lucide-react';
 import type {StoreSettings} from '../types/pos';
 import {formatPromptPayDisplay, validatePromptPayId} from '../utils/promptpay';
 import {PromptPayQr} from './PromptPayQr';
+import {downloadCanvasImage, generatePromptPayCardCanvas, shareCanvasImage} from '../utils/slipGenerator';
 
 interface SettingsViewProps {
   settings: StoreSettings;
@@ -18,6 +19,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onOpenKPlusSettings,
 }) => {
   const [savedFeedback, setSavedFeedback] = useState(false);
+  const [personalQrMode, setPersonalQrMode] = useState<'open' | 'fixed'>('open');
+  const [personalQrAmount, setPersonalQrAmount] = useState('');
+  const [personalQrBusy, setPersonalQrBusy] = useState(false);
+  const [personalQrFeedback, setPersonalQrFeedback] = useState('');
   const [printerDevice, setPrinterDevice] = useState<any>(null);
   const [printerStatus, setPrinterStatus] = useState('ยังไม่ได้เชื่อมต่อ');
   const [printerBusy, setPrinterBusy] = useState(false);
@@ -462,6 +467,83 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <p className="font-mono-tabular text-slate-500">
             หมายเลขพร้อมเพย์: {formatPromptPayDisplay(settings.promptPayId)}
           </p>
+        </div>
+
+        <div className="w-full mt-6 pt-5 border-t border-slate-100 text-left space-y-3">
+          <div className="flex items-center gap-2">
+            <QrCode className="w-5 h-5 text-[#00883D]" />
+            <div>
+              <h3 className="font-display font-bold text-sm text-slate-800">QR รับเงินส่วนตัว</h3>
+              <p className="text-[11px] text-slate-500">สร้าง QR เพื่อส่งให้เพื่อนสแกน ไม่บันทึกเป็นรายได้ร้าน</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setPersonalQrMode('open')}
+              className={`rounded-xl border p-3 text-left ${personalQrMode === 'open' ? 'border-[#00B14F] bg-emerald-50 text-[#00883D]' : 'border-slate-200 text-slate-600'}`}>
+              <span className="block text-sm font-bold">ไม่กำหนดยอด</span>
+              <span className="block text-[11px] mt-1">ให้ผู้โอนกรอกยอดเอง</span>
+            </button>
+            <button type="button" onClick={() => setPersonalQrMode('fixed')}
+              className={`rounded-xl border p-3 text-left ${personalQrMode === 'fixed' ? 'border-[#00B14F] bg-emerald-50 text-[#00883D]' : 'border-slate-200 text-slate-600'}`}>
+              <span className="block text-sm font-bold">กำหนดยอด</span>
+              <span className="block text-[11px] mt-1">ล็อกยอดใน QR แต่ไม่พิมพ์ยอดบนภาพ</span>
+            </button>
+          </div>
+          {personalQrMode === 'fixed' && (
+            <label className="block text-xs font-semibold text-slate-600 space-y-1">
+              จำนวนเงินที่ต้องการกำหนด (บาท)
+              <input type="number" min="0.01" step="0.01" inputMode="decimal" value={personalQrAmount}
+                onChange={(e) => setPersonalQrAmount(e.target.value)}
+                placeholder="กรอกจำนวนเงิน"
+                className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm text-slate-800" />
+            </label>
+          )}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex flex-col items-center gap-2">
+            <p className="text-xs font-semibold text-slate-700">ตัวอย่าง QR รับเงินส่วนตัว</p>
+            <PromptPayQr promptPayId={settings.promptPayId}
+              amount={personalQrMode === 'fixed' ? Math.max(0, Number(personalQrAmount) || 0) : 0}
+              size={180} />
+            <p className="text-[11px] text-slate-500 text-center">
+              {personalQrMode === 'fixed' ? 'QR กำหนดยอด แต่ภาพที่บันทึกจะไม่แสดงจำนวนเงิน' : 'QR ไม่กำหนดยอดเงิน'}
+            </p>
+            <p className="text-xs font-bold text-slate-800">{settings.promptPayAccountName || 'บัญชีรับเงินพร้อมเพย์'}</p>
+            <p className="text-[11px] font-mono text-slate-500">{formatPromptPayDisplay(settings.promptPayId)}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" disabled={personalQrBusy || !validatePromptPayId(settings.promptPayId).valid || (personalQrMode === 'fixed' && !(Number(personalQrAmount) > 0))}
+              onClick={async () => {
+                if (personalQrBusy) return;
+                setPersonalQrBusy(true); setPersonalQrFeedback('');
+                try {
+                  const amount = personalQrMode === 'fixed' ? Number(personalQrAmount) : 0;
+                  const canvas = await generatePromptPayCardCanvas(settings.promptPayId, amount, settings, false);
+                  if (!canvas) throw new Error('สร้าง QR ไม่สำเร็จ');
+                  const ok = await downloadCanvasImage(canvas, `POS-7-QR-ส่วนตัว-${personalQrMode}.png`);
+                  setPersonalQrFeedback(ok ? 'บันทึกภาพ QR เรียบร้อยแล้ว' : 'บันทึกภาพ QR ไม่สำเร็จ');
+                } catch (error) { setPersonalQrFeedback(error instanceof Error ? error.message : 'เกิดข้อผิดพลาด'); }
+                finally { setPersonalQrBusy(false); }
+              }}
+              className="h-11 rounded-xl bg-[#00883D] text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50">
+              <Download className="w-4 h-4" /> บันทึก QR
+            </button>
+            <button type="button" disabled={personalQrBusy || !validatePromptPayId(settings.promptPayId).valid || (personalQrMode === 'fixed' && !(Number(personalQrAmount) > 0))}
+              onClick={async () => {
+                if (personalQrBusy) return;
+                setPersonalQrBusy(true); setPersonalQrFeedback('');
+                try {
+                  const amount = personalQrMode === 'fixed' ? Number(personalQrAmount) : 0;
+                  const canvas = await generatePromptPayCardCanvas(settings.promptPayId, amount, settings, false);
+                  if (!canvas) throw new Error('สร้าง QR ไม่สำเร็จ');
+                  const result = await shareCanvasImage(canvas, `POS-7-QR-ส่วนตัว-${personalQrMode}.png`, 'QR รับเงินส่วนตัว POS-7', 'สแกน QR เพื่อโอนเงินผ่านพร้อมเพย์');
+                  setPersonalQrFeedback(result.message);
+                } catch (error) { setPersonalQrFeedback(error instanceof Error ? error.message : 'เกิดข้อผิดพลาด'); }
+                finally { setPersonalQrBusy(false); }
+              }}
+              className="h-11 rounded-xl border border-[#00883D] text-[#00883D] text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50">
+              <Share2 className="w-4 h-4" /> แชร์ QR
+            </button>
+          </div>
+          {personalQrFeedback && <p role="status" className="text-xs text-center font-semibold text-[#00883D]">{personalQrFeedback}</p>}
         </div>
       </div>
     </div>
