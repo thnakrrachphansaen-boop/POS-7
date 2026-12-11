@@ -193,16 +193,28 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 key={tx.id}
                 type="button"
                 onClick={() => setSelectedTx(tx)}
-                className="w-full py-3.5 px-2 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3 text-left cursor-pointer rounded-xl"
+                className={`w-full py-3 px-2 transition-colors flex items-center justify-between gap-3 text-left cursor-pointer rounded-xl border ${
+                  tx.method === 'cash'
+                    ? 'bg-emerald-50/70 hover:bg-emerald-100 border-emerald-200'
+                    : tx.method === 'promptpay'
+                      ? 'bg-blue-50/70 hover:bg-blue-100 border-blue-200'
+                      : 'bg-violet-50/70 hover:bg-violet-100 border-violet-200'
+                }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-[#EAFBF1] flex items-center justify-center shrink-0">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+                    tx.method === 'cash'
+                      ? 'bg-emerald-600 text-white'
+                      : tx.method === 'promptpay'
+                        ? 'bg-[#0052A5] text-white'
+                        : 'bg-violet-600 text-white'
+                  }`}>
                     {tx.method === 'cash' ? (
-                      <Banknote className="w-5 h-5 text-[#00B14F]" />
+                      <Banknote className="w-5 h-5" />
                     ) : tx.method === 'promptpay' ? (
-                      <QrCode className="w-5 h-5 text-[#00883D]" />
+                      <QrCode className="w-5 h-5" />
                     ) : (
-                      <Split className="w-5 h-5 text-[#1A1D1F]" />
+                      <Split className="w-5 h-5" />
                     )}
                   </div>
                   <div className="min-w-0">
@@ -230,7 +242,13 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 </div>
 
                 <div className="text-right shrink-0">
-                  <p className="font-mono-tabular font-bold text-base text-[#00B14F]">
+                  <p className={`font-mono-tabular font-bold text-base ${
+                    tx.method === 'cash'
+                      ? 'text-emerald-700'
+                      : tx.method === 'promptpay'
+                        ? 'text-[#0052A5]'
+                        : 'text-violet-700'
+                  }`}>
                     {formatBaht(tx.totalAmount)}
                   </p>
                   {tx.method === 'split' && (
