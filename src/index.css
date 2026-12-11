@@ -830,17 +830,46 @@
 }
 
 
-/* Round 9: keep cashier controls stable in split-screen; compress only header and video. */
-@media (max-height: 620px) {
-  .app-shell-home .app-header > div { padding-top: 2px !important; padding-bottom: 2px !important; }
-  .app-shell-home .app-header .rounded-xl { width: 36px !important; height: 36px !important; }
-  .app-shell-home .app-header button { height: 34px !important; }
-  .app-shell-home .app-main-home { overflow-y: auto !important; overflow-x: hidden !important; }
-  .app-shell-home .home-workspace { flex: 0 0 auto; height: auto; overflow: visible !important; }
-  .app-shell-home .pos-home-grid { height: auto; min-height: 0; grid-template-rows: minmax(44px, 0.22fr) auto; }
-  .app-shell-home .pos-media-banner { min-height: 44px; max-height: 22dvh; }
-  .app-shell-home .pos-main-column { overflow: visible; }
-  .app-shell-home .pos-payment-actions { flex: 0 0 44px; }
-  .app-shell-home .pos-keypad { flex: 0 0 auto; height: 244px; grid-template-rows: repeat(4, 58px); }
-  .app-shell-home .pos-keypad button { height: 100% !important; }
+
+/* Round 10: split-screen uses a fixed full-size POS canvas.
+   Never scale or reflow the home UI to fit a smaller Android multi-window pane.
+   Keep the complete original layout dimensions and let the pane scroll instead. */
+.app-shell-home .app-header {
+  min-width: 360px;
+  overflow-x: auto !important;
+}
+.app-shell-home .app-header > div {
+  min-width: 360px;
+}
+.app-shell-home .app-main-home {
+  min-width: 0;
+  overflow: auto !important;
+  overscroll-behavior: contain;
+}
+.app-shell-home .home-workspace {
+  flex: 0 0 auto !important;
+  width: max(100%, 360px);
+  min-width: 360px;
+  height: 680px !important;
+  min-height: 680px !important;
+  overflow: visible !important;
+}
+.app-shell-home .pos-home-grid {
+  width: 100%;
+  height: 100% !important;
+  min-width: 360px;
+  min-height: 680px !important;
+  grid-template-rows: minmax(0, 0.66fr) minmax(0, 1.94fr) !important;
+}
+.app-shell-home .pos-banner-column,
+.app-shell-home .pos-main-column {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (min-width: 1024px) {
+  .app-shell-home .pos-home-grid {
+    min-height: 680px !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) !important;
+  }
 }
