@@ -986,3 +986,9 @@ body {
 .pos7-dark-mode [class*="from-[#EAFBF1]"] { --tw-gradient-from: #142b25 var(--tw-gradient-from-position) !important; }
 .pos7-dark-mode [class*="to-white"] { --tw-gradient-to: #111827 var(--tw-gradient-to-position) !important; }
 .pos7-dark-mode .app-main { background-color: #0b1220; }
+
+
+/* POS-7 font-size setting: apply the selected scale to rem-based typography and controls. */
+html {
+  font-size: calc(100% * var(--app-font-scale, 1));
+}
