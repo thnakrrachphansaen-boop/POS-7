@@ -376,7 +376,7 @@ jobs:
           (java_dir / 'POS7WidgetProvider.java').write_text(provider, encoding='utf-8')
 
           info = '''<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-              android:minWidth="180dp" android:minHeight="110dp"
+              android:minWidth="150dp" android:minHeight="120dp"
               android:minResizeWidth="110dp" android:minResizeHeight="90dp"
               android:targetCellWidth="2" android:targetCellHeight="2"
               android:updatePeriodMillis="0" android:initialLayout="@layout/pos7_widget"
