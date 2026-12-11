@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ArrowLeft, ChevronLeft, Download, Settings, User} from 'lucide-react';
+import {ArrowLeft, CheckCircle2, ChevronLeft, Download, Settings, User, X} from 'lucide-react';
 import {BlankLabelStudio} from './components/BlankLabelStudio';
 import {CalculatorView} from './components/CalculatorView';
 import {HistoryView} from './components/HistoryView';
@@ -199,12 +199,19 @@ export default function App() {
   const [isCalculatorOpen, setIsCalculatorOpen] = useState<boolean>(false);
   const [isQuickQrOpen, setIsQuickQrOpen] = useState(false);
   const [topNotice, setTopNotice] = useState<string | null>(null);
+  const [qrSaveNotice, setQrSaveNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!topNotice) return;
     const timer = window.setTimeout(() => setTopNotice(null), 2600);
     return () => window.clearTimeout(timer);
   }, [topNotice]);
+
+  useEffect(() => {
+    if (!qrSaveNotice) return;
+    const timer = window.setTimeout(() => setQrSaveNotice(null), 2800);
+    return () => window.clearTimeout(timer);
+  }, [qrSaveNotice]);
   // Read incoming K PLUS notification events from the Android native bridge.
   // A matching amount is reported for manual verification; notifications never auto-complete a sale.
   useEffect(() => {
@@ -459,14 +466,14 @@ export default function App() {
     try {
       const card = await generatePromptPayCardCanvas(settings.promptPayId, 0, settings);
       if (!card) {
-        setTopNotice('ไม่สามารถสร้างภาพ QR พร้อมข้อมูลการตั้งค่าได้');
+        setQrSaveNotice('ไม่สามารถสร้างภาพ QR พร้อมข้อมูลการตั้งค่าได้');
         return;
       }
       const saved = await downloadCanvasImage(card, 'POS-7-PromptPay-Display.png');
       if (saved) playSuccessChime(settings.soundEnabled);
-      setTopNotice(saved ? 'บันทึกภาพ QR พร้อมข้อมูลการตั้งค่าเรียบร้อยแล้ว' : 'บันทึกภาพ QR ไม่สำเร็จ กรุณาลองใหม่');
+      setQrSaveNotice(saved ? 'บันทึกภาพ QR พร้อมข้อมูลการตั้งค่าเรียบร้อยแล้ว' : 'บันทึกภาพ QR ไม่สำเร็จ กรุณาลองใหม่');
     } catch {
-      setTopNotice('เกิดข้อผิดพลาดในการบันทึกภาพ QR');
+      setQrSaveNotice('เกิดข้อผิดพลาดในการบันทึกภาพ QR');
     }
   };
 
@@ -495,6 +502,17 @@ export default function App() {
     <div className={`app-shell h-dvh flex flex-col bg-[#F3F5F7] text-[#1A1D1F] ${settings.colorMode === 'dark' ? 'pos7-dark-mode' : ''} ${activeTab === 'home' ? 'app-shell-home' : ''}`}>
       {topNotice && (
         <div role="status" aria-live="polite" className="fixed top-[max(4.5rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[100] max-w-[92vw] rounded-xl bg-slate-900 text-white px-4 py-3 shadow-2xl text-sm font-semibold text-center">{topNotice}</div>
+      )}
+      {qrSaveNotice && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/45 backdrop-blur-sm p-5" role="alertdialog" aria-modal="true" aria-live="assertive">
+          <div className="relative w-full max-w-sm rounded-2xl border border-slate-200 bg-white px-6 py-7 text-center shadow-2xl animate-fadeIn">
+            <button type="button" onClick={() => setQrSaveNotice(null)} aria-label="ปิดการแจ้งเตือน" className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500"><X className="h-4 w-4" /></button>
+            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#EAFBF1] text-[#00883D]"><CheckCircle2 className="h-10 w-10" /></div>
+            <h2 className="mb-2 text-lg font-extrabold text-slate-900">{qrSaveNotice.includes('เรียบร้อยแล้ว') ? 'บันทึกสำเร็จ' : 'แจ้งเตือน'}</h2>
+            <p className="text-sm font-semibold leading-relaxed text-slate-600">{qrSaveNotice}</p>
+            <button type="button" onClick={() => setQrSaveNotice(null)} className="mt-5 h-11 w-full rounded-xl bg-gradient-to-r from-[#00883D] to-[#00B14F] font-bold text-white shadow-sm">ตกลง</button>
+          </div>
+        </div>
       )}
       {activeTab === 'label-studio' ? (
         <BlankLabelStudio
@@ -695,7 +713,7 @@ export default function App() {
           <div className="w-full max-w-md flex items-center justify-center mb-4 relative">
             <div className="text-center">
               <h2 className="text-xl font-extrabold text-slate-900">QR พร้อมเพย์</h2>
-              <p className="text-sm text-slate-500 mt-1">สแกนเพื่อชำระเงิน</p>
+              <p className="text-sm text-slate-500 mt-1">สแกนเพื่อรับเงิน</p>
             </div>
             <button type="button" onClick={() => { const bridge = (window as any).POS7FileBridge; if (typeof bridge?.exitApp === 'function') bridge.exitApp(); else setIsQuickQrOpen(false); }} className="absolute right-0 w-10 h-10 rounded-full bg-slate-100 text-slate-700 text-xl" aria-label="ปิด QR และออกจากแอป">×</button>
           </div>

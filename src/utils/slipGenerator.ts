@@ -38,16 +38,11 @@ export async function generateReceiptCanvas(
   ctx.arc(width - 30, -25, 100, 0, Math.PI * 2);
   ctx.fill();
 
-  // Header Title (Store Name / Welcome / Official Title)
+  // Header Title (Official Receipt Title)
   ctx.fillStyle = '#FFFFFF';
   ctx.font = 'bold 28px "Prompt", sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('ใบเสร็จรับเงินอิเล็กทรอนิกส์', 36, 52);
-
-  ctx.font = '500 17px "Prompt", sans-serif';
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-  const subtitle = settings.welcomeTitle?.trim() || settings.storeName || 'Driver POS';
-  ctx.fillText(subtitle, 36, 88);
 
   // Optional Store / Brand Logo if present (Top right corner of banner)
   if (settings.headerLogoDataUrl) {
@@ -248,7 +243,7 @@ export async function generatePromptPayCardCanvas(
   ctx.fillStyle = '#0F172A';
   ctx.textAlign = 'center';
   ctx.font = 'bold 26px "Prompt", sans-serif';
-  ctx.fillText('สแกนเพื่อชำระเงิน', width / 2, 58);
+  ctx.fillText('สแกนเพื่อรับเงิน', width / 2, 58);
 
   ctx.fillStyle = '#00883D';
   ctx.fillRect(0, 88, width, 76);

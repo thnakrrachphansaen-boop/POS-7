@@ -82,6 +82,7 @@ export async function exportTransactionsXlsx(
       : [detailHeader, ['รายงานสรุปเท่านั้น - ไม่รวมรายละเอียดบิล']];
     const detailSheet = XLSX.utils.aoa_to_sheet(details);
     detailSheet['!cols'] = [18, 14, 10, 22, 22, 18, 16, 18, 18, 16, 28].map((wch) => ({wch}));
+    detailSheet['!headerFooter'] = {oddFooter: '&C#POS-7', evenFooter: '&C#POS-7', firstFooter: '&C#POS-7'};
     XLSX.utils.book_append_sheet(wb, detailSheet, 'รายละเอียดบิล');
 
     const aggregate = (keyFn: (tx: Transaction) => string) => {
@@ -260,6 +261,10 @@ async function drawReportPage(
       line(90, y + 13, 1150, y + 13, '#e2e8f0', 1);
     });
     text(`หน้า ${pageNumber} · จำนวนรายการในหน้านี้ ${detailRows.length}`, 90, 1640, 18, muted);
+    ctx.save();
+    ctx.textAlign = 'center';
+    text('#POS-7', canvas.width / 2, 1685, 22, muted, 700);
+    ctx.restore();
   }
   return canvas;
 }
