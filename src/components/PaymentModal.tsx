@@ -310,7 +310,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 transition-opacity duration-300 ${
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 transition-opacity duration-300 ${isQrShowing ? "pt-[max(24px,env(safe-area-inset-top,24px))]" : ""} ${
         isClosingEffect ? 'opacity-0' : 'opacity-100'
       }`}
       role="dialog"
@@ -319,7 +319,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     >
       <div
         ref={modalRef}
-        className={`w-full sm:max-w-xl bg-white h-dvh sm:h-auto sm:max-h-[96vh] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col relative transition-all ${
+        className={`w-full sm:max-w-xl bg-white ${isQrShowing ? "h-[calc(100dvh-max(24px,env(safe-area-inset-top,24px)))]" : "h-dvh"} sm:h-auto sm:max-h-[96vh] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col relative transition-all ${
           isClosingEffect ? 'animate-modal-exit' : ''
         }`}
       >
