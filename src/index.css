@@ -718,177 +718,112 @@
 .pos-keypad button { touch-action: manipulation; }
 
 
-/* Round 8: fit the POS home screen into the usable viewport without stretching content. */
-/* Final viewport fit: keep all home controls inside the visible app area. */
-.app-shell-home .app-main-home {
-  display: flex;
-  min-height: 0;
-  overflow: hidden !important;
-  padding: 4px 8px calc(env(safe-area-inset-bottom, 0px) + 2px) !important;
-}
-.app-shell-home .home-workspace {
-  display: flex;
-  flex: 1 1 0%;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-.app-shell-home .pos-home-grid {
-  display: grid;
+
+/* Round 12: full-viewport flex layout based on the supplied HTML reference.
+   The header stays fixed, the home workspace takes the remaining viewport,
+   and only the workspace scrolls when the split-screen pane is too short. */
+html,
+body,
+#root {
   width: 100%;
   height: 100%;
-  min-width: 0;
-  min-height: 0;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 0.66fr) minmax(0, 1.94fr);
-  gap: 5px;
-}
-.app-shell-home .pos-banner-column,
-.app-shell-home .pos-main-column {
-  min-width: 0;
-  min-height: 0;
+  min-height: 100%;
+  margin: 0;
   overflow: hidden;
 }
-.app-shell-home .pos-banner-column {
-  gap: 4px !important;
-}
-.app-shell-home .pos-media-banner {
+
+.app-shell {
   display: flex;
-  flex: 1 1 0%;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-}
-.app-shell-home .pos-media-banner > div {
-  display: flex;
-  flex: 1 1 0%;
   flex-direction: column;
   width: 100%;
-  height: 100%;
+  height: 100dvh;
   min-height: 0;
-}
-.app-shell-home .pos-media-banner > div > div.relative {
-  flex: 1 1 0%;
-  width: 100%;
-  height: 100%;
-  min-height: 0 !important;
-  aspect-ratio: auto !important;
-}
-.app-shell-home .pos-main-column {
-  gap: 4px !important;
-}
-.app-shell-home .pos-payment-actions {
-  flex: 0 0 clamp(40px, 4.8dvh, 46px);
-  min-height: 0;
-  gap: 4px !important;
-}
-.app-shell-home .pos-payment-actions > button {
-  height: 100% !important;
-  min-height: 0 !important;
-  padding-top: 2px !important;
-  padding-bottom: 2px !important;
-}
-.app-shell-home .pos-keypad {
-  display: grid;
-  flex: 1 1 0%;
-  min-height: 0;
-  grid-template-rows: repeat(4, minmax(0, 1fr));
-  gap: 4px !important;
-}
-.app-shell-home .pos-keypad button {
-  height: 100% !important;
-  min-height: 0 !important;
-  max-height: 100%;
-}
-.app-shell-home .pos-keypad > div {
-  min-height: 0;
-  gap: 4px !important;
-}
-.app-shell-home .pos-key-grab {
-  min-height: 0 !important;
-}
-@media (min-width: 1024px) {
-  .app-shell-home .app-main-home {
-    padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 6px) !important;
-  }
-  .app-shell-home .pos-home-grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .app-shell-home .pos-banner-column,
-  .app-shell-home .pos-main-column {
-    grid-row: 1;
-  }
-  .app-shell-home .pos-banner-column { grid-column: span 6; }
-  .app-shell-home .pos-main-column { grid-column: span 6; }
-  .app-shell-home .pos-payment-actions {
-    flex: 0 0 auto;
-    min-height: 40px;
-  }
+  overflow: hidden;
 }
 
-
-
-/* Round 11: apply the supplied flex/scroll layout to the existing POS React home.
-   Keep header and payment controls from shrinking; let the keypad area use remaining
-   height and scroll when the Android split-screen pane is shorter than its content. */
 .app-shell-home .app-header {
-  flex-shrink: 0 !important;
+  flex: 0 0 auto !important;
+  width: 100%;
 }
+
+.app-shell-home .app-header > div {
+  width: 100%;
+  max-width: none;
+}
+
 .app-shell-home .app-main-home {
   display: flex;
-  flex: 1 1 0%;
+  flex: 1 1 0% !important;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
   min-height: 0;
-  overflow-y: auto !important;
+  margin: 0;
   overflow-x: hidden !important;
+  overflow-y: auto !important;
   overscroll-behavior-y: contain;
-  padding: 8px 12px calc(env(safe-area-inset-bottom, 0px) + 8px) !important;
+  padding: 10px 12px calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
 }
+
 .app-shell-home .home-workspace {
   display: flex;
   flex: 1 0 auto !important;
   width: 100%;
   min-width: 0;
-  min-height: 0;
+  min-height: 100%;
   height: auto !important;
   overflow: visible !important;
 }
+
 .app-shell-home .pos-home-grid {
   display: grid;
+  flex: 1 0 auto;
   width: 100%;
-  height: auto !important;
   min-width: 0;
   min-height: 100%;
+  height: auto !important;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto !important;
-  align-content: start;
-  gap: 8px;
+  align-content: stretch;
+  gap: 10px;
 }
+
 .app-shell-home .pos-banner-column,
 .app-shell-home .pos-main-column {
   min-width: 0;
   min-height: 0;
   overflow: visible !important;
 }
-.app-shell-home .pos-media-banner {
-  min-height: 180px;
+
+.app-shell-home .pos-banner-column {
+  gap: 8px !important;
 }
+
+.app-shell-home .pos-media-banner {
+  display: flex;
+  flex: 1 0 auto;
+  width: 100%;
+  min-height: 150px;
+  overflow: hidden;
+}
+
 .app-shell-home .pos-main-column {
   gap: 8px !important;
 }
+
 .app-shell-home .pos-payment-actions {
   flex: 0 0 auto !important;
   min-height: 48px;
-  gap: 6px !important;
+  gap: 8px !important;
 }
+
 .app-shell-home .pos-payment-actions > button {
   height: auto !important;
   min-height: 48px !important;
   padding-top: 8px !important;
   padding-bottom: 8px !important;
 }
+
 .app-shell-home .pos-keypad {
   display: grid;
   flex: 0 0 auto !important;
@@ -897,27 +832,29 @@
   grid-auto-rows: minmax(48px, auto);
   gap: 8px !important;
 }
+
 .app-shell-home .pos-keypad button {
   height: auto !important;
   min-height: 48px !important;
   max-height: none !important;
 }
+
 .app-shell-home .pos-keypad > div {
   min-height: 0;
   grid-template-rows: repeat(2, minmax(48px, auto));
   gap: 8px !important;
 }
+
 .app-shell-home .pos-key-grab {
   min-height: 104px !important;
 }
+
+/* Wide landscape/tablet layout: banner and register sit side by side. */
 @media (min-width: 1024px) {
-  .app-shell-home .app-main-home {
-    padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 6px) !important;
-  }
   .app-shell-home .pos-home-grid {
-    min-height: 100%;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-template-rows: minmax(0, 1fr) !important;
+    align-content: stretch;
     gap: 12px;
   }
   .app-shell-home .pos-banner-column,
@@ -929,14 +866,20 @@
   .app-shell-home .pos-main-column { grid-column: span 6; }
 }
 
-/* Compact spacing only on very short panes, matching the supplied 450px rule. */
-@media (max-height: 450px) {
-  .app-shell-home .app-header > div {
-    padding-top: 4px !important;
-    padding-bottom: 4px !important;
-  }
+/* Compact only when the actual app window is very short (split-screen). */
+@media (max-height: 460px) {
   .app-shell-home .app-main-home {
-    padding: 6px 10px calc(env(safe-area-inset-bottom, 0px) + 6px) !important;
+    padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px) !important;
+  }
+  .app-shell-home .app-header > div {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+  .app-shell-home .pos-banner-column {
+    gap: 4px !important;
+  }
+  .app-shell-home .pos-media-banner {
+    min-height: 110px;
   }
   .app-shell-home .pos-main-column {
     gap: 6px !important;
