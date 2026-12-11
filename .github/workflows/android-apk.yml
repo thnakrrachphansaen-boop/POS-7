@@ -303,7 +303,7 @@ jobs:
               }
 
           '''
-          if 'configureDynamicShortcuts()' not in source:
+          if 'private void configureDynamicShortcuts()' not in source:
               source = source.replace('              private class FileBridge {', methods + '\n              private class FileBridge {')
           source = source.replace('              @JavascriptInterface\n                  public void exitApp()', '              @JavascriptInterface\n                  public void exitApp()')
           bridge_marker = '              private class FileBridge {\n'
