@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ArrowLeft, ChevronLeft, Settings, User} from 'lucide-react';
+import {ArrowLeft, ChevronLeft, Download, Settings, User} from 'lucide-react';
 import {BlankLabelStudio} from './components/BlankLabelStudio';
 import {CalculatorView} from './components/CalculatorView';
 import {HistoryView} from './components/HistoryView';
@@ -26,7 +26,7 @@ import {
   saveUploadedVideo,
 } from './utils/mediaDb';
 import {inferVideoMimeType} from './utils/videoSource';
-import {formatPromptPayDisplay} from './utils/promptpay';
+import {formatPromptPayMasked} from './utils/promptpay';
 
 const SETTINGS_STORAGE_KEY = 'grab_driver_pos_settings_v4';
 const SCOOPY_PREFILL_FLAG_KEY = 'grab_driver_pos_scoopy_prefill_v1';
@@ -49,6 +49,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   autoRotateScreen: false,
   fontScale: 100,
   themeId: 'green',
+  colorMode: 'light',
 };
 
 const DEFAULT_MEDIA: MediaSettings = {
@@ -315,6 +316,8 @@ export default function App() {
     const palettes = {
       green: ['#006B35', '#45D483'], blue: ['#064A91', '#49B9E8'], orange: ['#A94312', '#FFB45C'], purple: ['#5830A0', '#B98AF5'],
       teal: ['#006D77', '#48C6C2'], red: ['#9B1C31', '#F26A78'], gold: ['#8C5A00', '#F5C451'], graphite: ['#263238', '#78909C'],
+      navy: ['#0F172A', '#64748B'], pink: ['#9D174D', '#F9A8D4'], cyan: ['#155E75', '#67E8F9'], lime: ['#365314', '#A3E635'],
+      indigo: ['#3730A3', '#818CF8'], rose: ['#9F1239', '#FDA4AF'], amber: ['#92400E', '#FCD34D'], midnight: ['#111827', '#4B5563'],
     } as const;
     const palette = palettes[settings.themeId || 'green'] || palettes.green;
     let style = document.getElementById('pos7-theme-runtime') as HTMLStyleElement | null;
@@ -324,6 +327,11 @@ export default function App() {
       '[class*="text-[#00B14F]"],[class*="text-[#00883D]"]{color:var(--pos-theme-end)!important;}' +
       '[class*="border-[#00B14F]"],[class*="border-[#00883D]"]{border-color:var(--pos-theme-end)!important;}';
   }, [settings.themeId]);
+
+  useEffect(() => {
+    document.documentElement.dataset.pos7Mode = settings.colorMode || 'light';
+  }, [settings.colorMode]);
+
   // Keep the display awake while the user has enabled this setting.
   useEffect(() => {
     let disposed = false;
@@ -444,6 +452,22 @@ export default function App() {
     });
   };
 
+  const handleSaveQuickQr = () => {
+    const canvas = document.querySelector('[aria-label="QR พร้อมเพย์"] canvas') as HTMLCanvasElement | null;
+    if (!canvas) return;
+    try {
+      const dataUrl = canvas.toDataURL('image/png');
+      const bridge = (window as any).POS7FileBridge;
+      if (typeof bridge?.savePng === 'function' && bridge.savePng(dataUrl, 'POS-7-PromptPay-QR.png')) return;
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = 'POS-7-PromptPay-QR.png';
+      link.click();
+    } catch {
+      // Leave the QR visible if this device does not allow image export.
+    }
+  };
+
   const handleCompletePayment = (payload: {
     method: PaymentMethod;
     cashReceived: number;
@@ -466,7 +490,7 @@ export default function App() {
   };
 
   return (
-    <div className={`app-shell h-dvh flex flex-col bg-[#F3F5F7] text-[#1A1D1F] ${activeTab === 'home' ? 'app-shell-home' : ''}`}>
+    <div className={`app-shell h-dvh flex flex-col bg-[#F3F5F7] text-[#1A1D1F] ${settings.colorMode === 'dark' ? 'pos7-dark-mode' : ''} ${activeTab === 'home' ? 'app-shell-home' : ''}`}>
       {topNotice && (
         <div role="status" aria-live="polite" className="fixed top-[max(4.5rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[100] max-w-[92vw] rounded-xl bg-slate-900 text-white px-4 py-3 shadow-2xl text-sm font-semibold text-center">{topNotice}</div>
       )}
@@ -537,7 +561,7 @@ export default function App() {
                   type="button"
                   onClick={() => setIsDrawerOpen(true)}
                   aria-label="เปิดแถบเมนูและตั้งค่าด้านข้าง"
-                  className="h-8 sm:h-9 pl-1.5 sm:pl-2 pr-1.5 sm:pr-2 rounded-l-xl bg-[#00B14F] hover:bg-[#009944] text-white flex items-center gap-0.5 sm:gap-1 shadow-xs shrink-0 cursor-pointer transition-colors active:translate-x-0.5"
+                  className="h-8 sm:h-9 pl-1 sm:pl-1.5 pr-1 sm:pr-1.5 rounded-l-xl bg-[#00B14F] hover:bg-[#009944] text-white flex items-center gap-0.5 sm:gap-1 shadow-xs shrink-0 cursor-pointer transition-colors active:translate-x-0.5"
                 >
                   <ChevronLeft className="w-3 h-3 sm:w-3.5 sm:h-3.5 stroke-[2.5]" />
                   <Settings className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
@@ -666,22 +690,28 @@ export default function App() {
 
       {isQuickQrOpen && (
         <div className="fixed inset-0 z-[85] bg-white flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="QR พร้อมเพย์">
-          <div className="w-full max-w-md flex items-center justify-between mb-5">
-            <div><h2 className="text-xl font-extrabold text-slate-900">QR พร้อมเพย์</h2><p className="text-sm text-slate-500">สแกนเพื่อชำระเงิน</p></div>
-            <button type="button" onClick={() => { const bridge = (window as any).POS7FileBridge; if (typeof bridge?.exitApp === 'function') bridge.exitApp(); else setIsQuickQrOpen(false); }} className="w-10 h-10 rounded-full bg-slate-100 text-slate-700 text-xl" aria-label="ปิด QR และออกจากแอป">×</button>
+          <div className="w-full max-w-md flex items-center justify-center mb-4 relative">
+            <div className="text-center">
+              <h2 className="text-xl font-extrabold text-slate-900">QR พร้อมเพย์</h2>
+              <p className="text-sm text-slate-500 mt-1">สแกนเพื่อชำระเงิน</p>
+            </div>
+            <button type="button" onClick={() => { const bridge = (window as any).POS7FileBridge; if (typeof bridge?.exitApp === 'function') bridge.exitApp(); else setIsQuickQrOpen(false); }} className="absolute right-0 w-10 h-10 rounded-full bg-slate-100 text-slate-700 text-xl" aria-label="ปิด QR และออกจากแอป">×</button>
           </div>
           <div className="w-full max-w-sm flex flex-col items-center gap-3">
             <div className="rounded-3xl border border-slate-200 p-3 shadow-sm bg-white"><PromptPayQr promptPayId={settings.promptPayId} amount={0} size={230} /></div>
-            <div className="w-full rounded-2xl bg-gradient-to-b from-[#EAFBF1] to-white border-2 border-[#00B14F]/40 p-3 text-center shadow-xs space-y-2">
-              <div>
-                <span className="text-xs font-display font-extrabold text-slate-600">ชื่อบัญชี:</span>
-                <p className="font-display font-black text-lg text-slate-900 leading-tight mt-1">{settings.promptPayAccountName || settings.storeName || 'บัญชีรับเงินพร้อมเพย์'}</p>
+            <div className="w-full rounded-2xl bg-gradient-to-b from-[#EAFBF1] to-white border-2 border-[#00B14F]/40 p-4 text-center shadow-xs space-y-3">
+              <div className="space-y-1">
+                <span className="block text-xs font-display font-bold text-slate-500">ชื่อบัญชีผู้รับเงิน</span>
+                <p className="font-display font-black text-xl text-slate-900 leading-tight">{settings.promptPayAccountName || settings.storeName || 'บัญชีรับเงินพร้อมเพย์'}</p>
               </div>
-              <div className="border-t border-[#00B14F]/20 pt-2 text-xs sm:text-sm text-slate-600 font-mono-tabular">
-                <span className="font-semibold text-slate-500">เลขพร้อมเพย์: </span>
-                <span className="font-bold text-slate-800 tracking-wider">{formatPromptPayDisplay(settings.promptPayId)}</span>
+              <div className="border-t border-[#00B14F]/20 pt-3 space-y-1">
+                <span className="block text-xs font-semibold text-slate-500">หมายเลขพร้อมเพย์</span>
+                <span className="block font-bold text-base text-slate-800 tracking-wider font-mono-tabular">{formatPromptPayMasked(settings.promptPayId)}</span>
               </div>
             </div>
+            <button type="button" onClick={handleSaveQuickQr} className="w-full h-12 rounded-xl bg-gradient-to-r from-[#00883D] to-[#00B14F] text-white font-display font-bold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.99]">
+              <Download className="w-4 h-4" /> บันทึกภาพ QR ลงใน Downloads
+            </button>
           </div>
         </div>
       )}
