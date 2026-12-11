@@ -188,11 +188,13 @@ jobs:
                           if (bytes.length == 0) return null;
 
                           String safeName = requestedName == null ? "POS-7-export" : requestedName.trim();
-                          safeName = safeName.replaceAll("[^\\p{L}\\p{N}._-]", "_");
+                          safeName = safeName.replaceAll("[^a-zA-Z0-9._-]", "_");
                           String extension = expectedMime.equals("application/pdf") ? ".pdf"
                               : expectedMime.equals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") ? ".xlsx" : "";
                           if (extension.isEmpty()) return null;
-                          safeName = safeName.replaceFirst("(?i)\\\\.(pdf|xlsx)$", "") + extension;
+                          int dot = safeName.lastIndexOf('.');
+                          if (dot > 0) safeName = safeName.substring(0, dot);
+                          safeName = safeName + extension;
 
                           ContentValues values = new ContentValues();
                           values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
