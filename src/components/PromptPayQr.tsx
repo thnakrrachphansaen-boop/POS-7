@@ -67,7 +67,7 @@ export const PromptPayQr: React.FC<PromptPayQrProps> = ({
           <rect x="14" y="14" width="4" height="4" fill="#00B14F" />
         </svg>
         <span className="font-display text-xs font-bold tracking-wider text-white">
-          THAI QR PAYMENT · พร้อมเพย์
+          POS-7 QR PAYMENT : พร้อมเพย์
         </span>
       </div>
 
