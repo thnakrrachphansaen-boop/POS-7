@@ -666,13 +666,13 @@ jobs:
           import re
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          app = re.search(r"""<application\b[^>]*>""", xml, re.S)
-          if not m:
+          app = re.search(r"""<application\b[^>]*>""", s, re.S)
+          if not app:
               raise SystemExit("AndroidManifest.xml has no application element")
-          tag = m.group(0)
+          tag = app.group(0)
           tag = re.sub(r'\s+android:(?:roundIcon|icon)="[^"]*"', '', tag)
           tag = tag[:-1] + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">'
-          p.write_text(s[:m.start()] + tag + s[m.end():])
+          p.write_text(s[:app.start()] + tag + s[app.end():])
           print(tag)
           PY
           test -s android/app/src/main/res/mipmap-mdpi/ic_launcher.png
