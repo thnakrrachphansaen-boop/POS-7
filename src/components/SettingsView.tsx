@@ -23,6 +23,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [personalQrAmount, setPersonalQrAmount] = useState('');
   const [personalQrBusy, setPersonalQrBusy] = useState(false);
   const [personalQrFeedback, setPersonalQrFeedback] = useState('');
+  const [personalQrNotice, setPersonalQrNotice] = useState<string | null>(null);
   const [printerDevice, setPrinterDevice] = useState<any>(null);
   const [printerStatus, setPrinterStatus] = useState('ยังไม่ได้เชื่อมต่อ');
   const [printerBusy, setPrinterBusy] = useState(false);
@@ -85,6 +86,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   return (
+    <>
+      {personalQrNotice && (
+        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/55 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="personal-qr-notice-title">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+              <Check className="h-6 w-6" />
+            </div>
+            <h3 id="personal-qr-notice-title" className="text-base font-bold text-slate-900">บันทึกสำเร็จ</h3>
+            <p className="mt-2 text-sm text-slate-600">{personalQrNotice}</p>
+            <button type="button" autoFocus onClick={() => setPersonalQrNotice(null)} className="mt-5 h-11 w-full rounded-xl bg-[#00883D] text-sm font-bold text-white">OK</button>
+          </div>
+        </div>
+      )}
     <div className="w-full space-y-5">
               <div className="w-full rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 text-left space-y-3">
           <div className="flex items-center gap-2">
@@ -138,7 +152,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   if (!canvas) throw new Error('สร้าง QR ไม่สำเร็จ');
                   const ok = await downloadCanvasImage(canvas, `POS-7-QR-ส่วนตัว-${personalQrMode}.png`);
                   setPersonalQrFeedback(ok ? '' : 'บันทึกภาพ QR ไม่สำเร็จ');
-                  if (ok) window.alert('บันทึกภาพ QR เรียบร้อยแล้ว');
+                  if (ok) setPersonalQrNotice('บันทึกภาพ QR เรียบร้อยแล้ว');
                 } catch (error) { setPersonalQrFeedback(error instanceof Error ? error.message : 'เกิดข้อผิดพลาด'); }
                 finally { setPersonalQrBusy(false); }
               }}
@@ -567,5 +581,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
       </div>
     </div>
+    </>
   );
 };
