@@ -142,7 +142,6 @@ jobs:
                   public boolean savePng(String dataUrl, String requestedName) {
                       Uri uri = writePng(dataUrl, requestedName);
                       if (uri == null) return false;
-                      runOnUiThread(() -> Toast.makeText(MainActivity.this, "บันทึกไฟล์ใน Downloads/POS-7 แล้ว", Toast.LENGTH_SHORT).show());
                       return true;
                   }
 
