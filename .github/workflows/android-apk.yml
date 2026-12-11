@@ -277,6 +277,7 @@ jobs:
                   super.onNewIntent(intent);
                   setIntent(intent);
                   queueDestination(intent);
+                  getSharedPreferences("pos7_widget_data", MODE_PRIVATE).edit().remove("pending_destination").apply();
                   String destination = intent != null && intent.getData() != null ? normalizeDestination(intent.getData().getLastPathSegment()) : "";
                   if (!destination.isEmpty() && getBridge() != null && getBridge().getWebView() != null) {
                       getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(
