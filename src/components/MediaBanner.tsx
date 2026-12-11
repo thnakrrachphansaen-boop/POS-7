@@ -471,7 +471,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
   const isMissingVideoUrl = effectiveSourceType === 'url' && !media.videoUrl.trim();
 
   return (
-    <div className="w-full rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs">
+    <div className="w-full rounded-2xl overflow-hidden border-0 bg-slate-900 shadow-none">
       {media.marqueePosition === 'top' && renderMarqueeBar()}
 
       <div
