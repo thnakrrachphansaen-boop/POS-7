@@ -230,6 +230,8 @@ jobs:
           grep -q 'onBackPressed' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
           grep -q 'POS7FileBridge' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
           grep -q 'sharePng' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
+          grep -q 'saveFile' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
+          grep -q 'shareFile' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
           echo "Resizable split-screen, hardware Back exit, visible system bars, and file sharing verified."
 
       - name: Configure POS-7 Android Widget and App Shortcuts
