@@ -23,7 +23,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [personalQrAmount, setPersonalQrAmount] = useState('');
   const [personalQrBusy, setPersonalQrBusy] = useState(false);
   const [personalQrFeedback, setPersonalQrFeedback] = useState('');
-  const [openSettingsCategory, setOpenSettingsCategory] = useState('profile');
   const [printerDevice, setPrinterDevice] = useState<any>(null);
   const [printerStatus, setPrinterStatus] = useState('ยังไม่ได้เชื่อมต่อ');
   const [printerBusy, setPrinterBusy] = useState(false);
@@ -86,7 +85,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   return (
-    <div className="w-full space-y-5">\n              <div className="w-full mt-6 pt-5 border-t border-slate-100 text-left space-y-3">
+    <div className="w-full space-y-5">
+              <div className="w-full mt-6 pt-5 border-t border-slate-100 text-left space-y-3">
           <div className="flex items-center gap-2">
             <QrCode className="w-5 h-5 text-[#00883D]" />
             <div>
@@ -163,7 +163,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </button>
           </div>
           {personalQrFeedback && <p role="status" className="text-xs text-center font-semibold text-[#00883D]">{personalQrFeedback}</p>}
-        </div>\n      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        </div>
+      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-5">
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
@@ -182,24 +183,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           )}
         </div>
 
-        <section className="rounded-xl border border-slate-200 overflow-hidden">
-          <button type="button" aria-expanded={openSettingsCategory === 'alerts'} onClick={() => setOpenSettingsCategory(openSettingsCategory === 'alerts' ? '' : 'alerts')} className="w-full p-4 flex items-center justify-between text-left">
-            <span><b className="block text-sm text-slate-800">การแจ้งเตือนและ K PLUS</b><small className="text-xs text-slate-500">ตั้งค่าสิทธิ์ตรวจจับยอดเงินเข้า</small></span><span className="text-slate-500 text-lg">{openSettingsCategory === 'alerts' ? '−' : '+'}</span>
-          </button>
-          {openSettingsCategory === 'alerts' && <div className="px-4 pb-4">        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <details className="rounded-xl border border-slate-200 overflow-hidden">
+          <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer">การแจ้งเตือนและ K PLUS</summary>
+          <div className="px-4 pb-4">        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="min-w-0">
             <h3 className="font-display font-bold text-sm text-slate-900">แจ้งเตือนเงินเข้าจาก K PLUS</h3>
             <p className="text-xs text-slate-600 mt-1">เปิดสิทธิ์ Notification Access เพื่อให้ POS-7 ตรวจจับข้อความแจ้งเตือนเงินเข้าและเปรียบเทียบยอดชำระ</p>
           </div>
           <button type="button" onClick={onOpenKPlusSettings} className="shrink-0 h-10 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">ตั้งค่าสิทธิ์ K PLUS</button>
-        </div></div>}
-        </section>
+        </div></div>
+        </details>
 
-        <section className="rounded-xl border border-slate-200 overflow-hidden">
-          <button type="button" aria-expanded={openSettingsCategory === 'profile'} onClick={() => setOpenSettingsCategory(openSettingsCategory === 'profile' ? '' : 'profile')} className="w-full p-4 flex items-center justify-between text-left">
-            <span><b className="block text-sm text-slate-800">โปรไฟล์ร้านค้าและหน้าจอ</b><small className="text-xs text-slate-500">ธีมสี ข้อความ โลโก้ และขนาดตัวอักษร</small></span><span className="text-slate-500 text-lg">{openSettingsCategory === 'profile' ? '−' : '+'}</span>
-          </button>
-          {openSettingsCategory === 'profile' && <div className="px-4 pb-4 space-y-4">        <div className="pt-3 border-t border-slate-100 space-y-3">
+        <details className="rounded-xl border border-slate-200 overflow-hidden">
+          <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer">โปรไฟล์ร้านค้าและหน้าจอ · ธีมสี ข้อความ โลโก้ และขนาดตัวอักษร</summary>
+          <div className="px-4 pb-4 space-y-4">        <div className="pt-3 border-t border-slate-100 space-y-3">
           <div>
             <h3 className="font-display font-bold text-sm text-[#1A1D1F]">ธีมสีแอป POS-7</h3>
             <p className="text-xs text-slate-500 mt-1">เลือกสีหลักแบบไล่ระดับ 2 เฉดสีให้เหมาะกับธุรกิจ</p>
@@ -419,13 +416,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <p className="text-[11px] text-slate-500">ค่าเริ่มต้น 100% · ปรับได้ทันทีและบันทึกในอุปกรณ์</p>
         </div>
 
-</div>}
-        </section>
-        <section className="rounded-xl border border-slate-200 overflow-hidden">
-          <button type="button" aria-expanded={openSettingsCategory === 'payment'} onClick={() => setOpenSettingsCategory(openSettingsCategory === 'payment' ? '' : 'payment')} className="w-full p-4 flex items-center justify-between text-left">
-            <span><b className="block text-sm text-slate-800">บัญชีรับเงินพร้อมเพย์</b><small className="text-xs text-slate-500">หมายเลข PromptPay และชื่อบัญชี</small></span><span className="text-slate-500 text-lg">{openSettingsCategory === 'payment' ? '−' : '+'}</span>
-          </button>
-          {openSettingsCategory === 'payment' && <div className="px-4 pb-4">        <div className="pt-3 border-t border-slate-100 space-y-4">
+</div>
+        </details>
+        <details className="rounded-xl border border-slate-200 overflow-hidden">
+          <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer">บัญชีรับเงินพร้อมเพย์</summary>
+          <div className="px-4 pb-4">        <div className="pt-3 border-t border-slate-100 space-y-4">
           <h3 className="font-display font-bold text-sm text-[#1A1D1F]">
             บัญชีรับเงิน QR พร้อมเพย์ (PromptPay)
           </h3>
@@ -448,11 +443,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 }`}
               />
               {!ppValidation.valid && (
-                <p className="text-[11px] text-a        <section className="rounded-xl border border-slate-200 overflow-hidden">
-          <button type="button" aria-expanded={openSettingsCategory === 'device'} onClick={() => setOpenSettingsCategory(openSettingsCategory === 'device' ? '' : 'device')} className="w-full p-4 flex items-center justify-between text-left">
-            <span><b className="block text-sm text-slate-800">อุปกรณ์และการทำงาน</b><small className="text-xs text-slate-500">เครื่องพิมพ์ เสียง และการจัดการแอป</small></span><span className="text-slate-500 text-lg">{openSettingsCategory === 'device' ? '−' : '+'}</span>
-          </button>
-          {openSettingsCategory === 'device' && <div className="px-4 pb-4 space-y-4">mber-700 mt-1">{ppValidation.message}</p>
+                <p className="text-[11px] text-amber-700 mt-1">{ppValidation.message}</p>
               )}
             </div>
 
@@ -464,15 +455,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="text"
                 value={settings.promptPayAccountName}
                 onChange={(e) => handleFieldChange('promptPayAccountName', e.target.value)}
-                placeholder="เช่น พาร์ทเนอร์คนขับ"
+                pla        <details className="rounded-xl border border-slate-200 overflow-hidden">
+          <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer">อุปกรณ์และการทำงาน · เครื่องพิมพ์ เสียง และการจัดการแอป</summary>
+          <div className="px-4 pb-4 space-y-4">ceholder="เช่น พาร์ทเนอร์คนขับ"
                 className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
               />
             </div>
           </div>
         </div>
 
-</div>}
-        </section>
+</div>
+        </details>
         <div className="pt-4 border-t border-slate-100 space-y-3">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#EAFBF1] flex items-center justify-center text-[#00883D]"><Bluetooth className="w-5 h-5" /></div>
@@ -547,8 +540,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <span>คืนค่าเริ่มต้น</span>
           </button>
         </div>
-</div>}
-        </section>
+</div>
+        </details>
       </div>
 
       <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 flex flex-col items-center text-center">
