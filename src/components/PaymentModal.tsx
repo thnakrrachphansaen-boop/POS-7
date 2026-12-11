@@ -1090,7 +1090,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               >
                 <CheckCircle2 className="w-5 h-5 stroke-[2.4] shrink-0" />
                 <span className="whitespace-nowrap text-center">
-                  ยืนยันรับเงินสด {formatBaht(splitCashVal)} + QR {formatBaht(splitQrRemaining)}
+                  {splitQrRemaining > 0
+                    ? `ยืนยันรับเงินสด ${formatBaht(splitCashApplied)} + QR ${formatBaht(splitQrRemaining)}`
+                    : `ยืนยันรับเงินสด ${formatBaht(splitCashVal)} · ทอน ${formatBaht(splitChangeAmount)}`}
                 </span>
               </button>
             )}
