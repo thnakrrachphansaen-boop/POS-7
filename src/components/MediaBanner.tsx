@@ -80,7 +80,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
 
   const configuredSources = useMemo<VideoSourceType[]>(() => {
     return Array.isArray(media.rotationSources) && media.rotationSources.length > 0
-      ? media.rotationSources
+      ? media.rotationSources.filter((src) => src !== 'url')
       : (['preset'] as VideoSourceType[]);
   }, [media.rotationSources]);
 
@@ -88,7 +88,6 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
     return configuredSources.filter((src) => {
       if (src === 'preset') return true;
       if (src === 'uploaded') return Boolean(uploadedVideoUrl);
-      if (src === 'url') return Boolean(media.videoUrl.trim());
       return false;
     });
   }, [configuredSources, uploadedVideoUrl, media.videoUrl]);
@@ -126,7 +125,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
     ? playableSources.length > 0
       ? playableSources[rotationIndex % playableSources.length]
       : configuredSources[0] ?? 'preset'
-    : media.sourceType;
+    : media.sourceType === 'url' ? 'preset' : media.sourceType;
 
   // Cycle multiple selected presets smoothly when preset mode is showing
   useEffect(() => {
@@ -169,12 +168,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
       : selectedTransition;
   const activeTransitionClass = TRANSITION_CLASS_MAP[resolvedTransitionEffect];
 
-  const rawVideoUrl =
-    effectiveSourceType === 'uploaded'
-      ? uploadedVideoUrl
-      : effectiveSourceType === 'url'
-        ? media.videoUrl.trim() || null
-        : null;
+  const rawVideoUrl = effectiveSourceType === 'uploaded' ? uploadedVideoUrl : null;
 
   const resolvedSource = useMemo(() => {
     const isUploadedGif =
