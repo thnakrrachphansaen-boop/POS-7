@@ -10,7 +10,6 @@ import {PosTerminal} from './components/PosTerminal';
 import {SettingsView} from './components/SettingsView';
 import {SideMenuDrawer} from './components/SideMenuDrawer';
 import {VideoStudioView} from './components/VideoStudioView';
-import {VideoUrlPlayer} from './components/VideoUrlPlayer';
 import type {
   MediaSettings,
   MotionPresetId,
@@ -577,19 +576,6 @@ export default function App() {
             onUpdateMedia={setMedia}
             onUploadVideo={handleUploadVideo}
             onRemoveUploadedVideo={handleRemoveUploadedVideo}
-            onOpenUrlPlayer={() => setActiveTab('player')}
-          />
-        )}
-
-        {activeTab === 'player' && (
-          <VideoUrlPlayer
-            initialUrl={media.videoUrl}
-            onPlayUrl={(validUrl) =>
-              setMedia((prev) => ({
-                ...prev,
-                videoUrl: validUrl,
-              }))
-            }
           />
         )}
 
