@@ -190,10 +190,11 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({
 
   const activeRotationSources =
     Array.isArray(media.rotationSources) && media.rotationSources.length > 0
-      ? media.rotationSources
+      ? media.rotationSources.filter((source) => source !== 'url')
       : (['preset'] as VideoSourceType[]);
 
   const toggleRotationSource = (source: VideoSourceType) => {
+    if (source === 'url') return;
     const exists = activeRotationSources.includes(source);
     if (exists) {
       if (activeRotationSources.length <= 1) return;
@@ -205,7 +206,7 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({
       });
       return;
     }
-    const order: VideoSourceType[] = ['preset', 'uploaded', 'url'];
+    const order: VideoSourceType[] = ['preset', 'uploaded'];
     const next = order.filter((s) => s === source || activeRotationSources.includes(s));
     update('rotationSources', next);
   };
@@ -279,13 +280,7 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({
       fileInputRef.current?.click();
       return;
     }
-    if (source === 'url') {
-      setExpandedEditor((prev) => (prev === 'url' ? null : 'url'));
-      window.setTimeout(() => {
-        urlInlineInputRef.current?.focus();
-      }, 40);
-      return;
-    }
+    if (source === 'url') return;
     setExpandedEditor((prev) => (prev === 'preset' ? null : 'preset'));
   };
 
@@ -311,7 +306,7 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({
       <input
         ref={fileInputRef}
         type="file"
-        accept="video/mp4,video/webm,video/quicktime,video/*,image/gif,image/webp"
+        accept="video/mp4,video/webm,video/quicktime,video/*,image/png,image/jpeg,image/gif,image/webp"
         onChange={handleFileSelected}
         className="hidden"
       />
@@ -385,7 +380,7 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({
             </h3>
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl">
+          <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
             <button
               type="button"
               onClick={() => update('sourceType', 'preset')}
@@ -409,18 +404,6 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({
             >
               <Upload className="w-3.5 h-3.5 text-[#00883D]" />
               <span>อัปโหลดไฟล์ VDO</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => update('sourceType', 'url')}
-              className={`py-2 px-2 rounded-lg text-xs font-display font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
-                media.sourceType === 'url'
-                  ? 'bg-white text-[#00883D] shadow-xs'
-                  : 'text-slate-600'
-              }`}
-            >
-              <Link2 className="w-3.5 h-3.5 text-slate-600" />
-              <span>ลิงก์วิดีโอ URL</span>
             </button>
           </div>
 
@@ -832,14 +815,6 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({
                         ? `พร้อมใช้งาน · ${media.uploadedVideoName || 'ไฟล์ในเครื่อง'}`
                         : 'ยังไม่ได้อัปโหลดไฟล์ VDO',
                       icon: Upload,
-                    },
-                    {
-                      id: 'url',
-                      label: 'ลิงก์วิดีโอ URL',
-                      statusText: media.videoUrl.trim()
-                        ? 'พร้อมใช้งาน · เชื่อมต่อลิงก์แล้ว'
-                        : 'ยังไม่ได้ใส่ลิงก์วิดีโอ URL',
-                      icon: Link2,
                     },
                   ] as {
                     id: VideoSourceType;
