@@ -30,7 +30,7 @@ export function exportTransactionsXlsx(
   fromDate: string,
   toDate: string,
   scope: ReportScope,
-): void {
+): boolean {
   const wb = XLSX.utils.book_new();
   wb.Props = {Title: 'รายงานบัญชี POS-7', Subject: 'รายได้และประวัติบิล', Author: settings.storeName || 'POS-7'};
   const rows = [...transactions].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
@@ -97,7 +97,14 @@ export function exportTransactionsXlsx(
   XLSX.utils.book_append_sheet(wb, paymentSheet, 'สรุปช่องทางชำระเงิน');
 
   const fileName = `POS-7-รายงานบัญชี-${fromDate}-ถึง-${toDate}.xlsx`;
+  const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const base64 = XLSX.write(wb, {bookType: 'xlsx', type: 'base64', compression: true});
+  const nativeBridge = (window as Window & {POS7FileBridge?: {saveFile?: (dataUrl: string, name: string, mime: string) => boolean}}).POS7FileBridge;
+  if (nativeBridge?.saveFile) {
+    return nativeBridge.saveFile(`data:${mimeType};base64,${base64}`, fileName, mimeType);
+  }
   XLSX.writeFile(wb, fileName, {compression: true});
+  return true;
 }
 
 export function openTransactionsPdf(
