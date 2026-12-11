@@ -9,6 +9,8 @@ import {
   Volume2,
   VolumeX,
   Film,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import type {MediaSettings, StoreSettings, TabId} from '../types/pos';
 
@@ -190,6 +192,20 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
             </p>
 
             <div className="rounded-2xl border border-slate-200 divide-y divide-slate-100 bg-white">
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  {settings.colorMode === 'dark' ? <Moon className="w-5 h-5 text-indigo-500 shrink-0" /> : <Sun className="w-5 h-5 text-amber-500 shrink-0" />}
+                  <div className="min-w-0">
+                    <p className="font-display font-semibold text-sm text-[#1A1D1F] truncate">โหมดกลางวัน / กลางคืน</p>
+                    <p className="text-[11px] text-slate-500">{settings.colorMode === 'dark' ? 'โหมดกลางคืน' : 'โหมดกลางวัน'}</p>
+                  </div>
+                </div>
+                <button type="button" role="switch" aria-checked={settings.colorMode === 'dark'}
+                  onClick={() => onUpdateSettings({...settings, colorMode: settings.colorMode === 'dark' ? 'light' : 'dark'})}
+                  className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${settings.colorMode === 'dark' ? 'bg-indigo-600' : 'bg-amber-400'}`}>
+                  <div className={`w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${settings.colorMode === 'dark' ? 'translate-x-5' : 'translate-x-0'}`} />
+                </button>
+              </div>
               <div className="px-4 py-3.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   {settings.soundEnabled ? (
