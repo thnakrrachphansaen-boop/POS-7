@@ -216,6 +216,7 @@ export default function App() {
   useEffect(() => {
     const handleHardwareBack = () => {
       if (checkoutState.isOpen) { setCheckoutState((prev) => ({...prev, isOpen: false})); lastHomeBackAt.current = 0; }
+      else if (isQuickQrOpen) { setIsQuickQrOpen(false); lastHomeBackAt.current = 0; }
       else if (isCalculatorOpen) { setIsCalculatorOpen(false); lastHomeBackAt.current = 0; }
       else if (isOrderLabelOpen) { setIsOrderLabelOpen(false); lastHomeBackAt.current = 0; }
       else if (isDrawerOpen) { setIsDrawerOpen(false); lastHomeBackAt.current = 0; }
@@ -228,7 +229,7 @@ export default function App() {
     };
     window.addEventListener('pos7hardwareback', handleHardwareBack);
     return () => window.removeEventListener('pos7hardwareback', handleHardwareBack);
-  }, [activeTab, checkoutState.isOpen, isCalculatorOpen, isOrderLabelOpen, isDrawerOpen]);
+  }, [activeTab, checkoutState.isOpen, isQuickQrOpen, isCalculatorOpen, isOrderLabelOpen, isDrawerOpen]);
 
   // Android system Back: close the active overlay/page, then return to the POS home.
   useEffect(() => {
@@ -236,6 +237,7 @@ export default function App() {
     armBackEntry();
     const handleSystemBack = () => {
       if (checkoutState.isOpen) setCheckoutState((prev) => ({...prev, isOpen: false}));
+      else if (isQuickQrOpen) setIsQuickQrOpen(false);
       else if (isCalculatorOpen) setIsCalculatorOpen(false);
       else if (isOrderLabelOpen) setIsOrderLabelOpen(false);
       else if (isDrawerOpen) setIsDrawerOpen(false);
@@ -244,7 +246,7 @@ export default function App() {
     };
     window.addEventListener('popstate', handleSystemBack);
     return () => window.removeEventListener('popstate', handleSystemBack);
-  }, [activeTab, checkoutState.isOpen, isCalculatorOpen, isOrderLabelOpen, isDrawerOpen]);
+  }, [activeTab, checkoutState.isOpen, isQuickQrOpen, isCalculatorOpen, isOrderLabelOpen, isDrawerOpen]);
 
   // Android Widget / Shortcut deep links reuse the existing React navigation state.
   useEffect(() => {
