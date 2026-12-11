@@ -820,7 +820,7 @@ body {
   .pos-payment-actions span { font-size: clamp(8px, 2.35vw, 11px); }
   .pos-keypad { gap: clamp(4px, 0.8dvh, 7px); }
   .pos-keypad > button, .pos-keypad > div > button { border-radius: 12px; font-size: clamp(18px, 4.6vw, 25px); }
-  .pos-keypad > button:first-of-type, .pos-keypad > button:nth-of-type(4) { font-size: clamp(11px, 2.8vw, 14px); }
+  .pos-keypad > button:nth-of-type(4) { font-size: clamp(11px, 2.8vw, 14px); }
   .pos-keypad > div { gap: clamp(4px, 0.8dvh, 7px); }
   .pos-keypad > button.row-span-2 { min-height: 0 !important; }
 }
