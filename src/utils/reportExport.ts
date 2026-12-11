@@ -34,14 +34,16 @@ export function exportTransactionsXlsx(
   const wb = XLSX.utils.book_new();
   wb.Props = {Title: 'รายงานบัญชี POS-7', Subject: 'รายได้และประวัติบิล', Author: settings.storeName || 'POS-7'};
   const rows = [...transactions].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const details = [
-    ['เลขที่บิล', 'วันที่', 'เวลา', 'วันที่และเวลา', 'ช่องทางชำระเงิน', 'ยอดชำระรวม (บาท)', 'เงินสด (บาท)', 'พร้อมเพย์ (บาท)', 'รับเงินสด (บาท)', 'เงินทอน (บาท)', 'หมายเหตุ'],
-    ...rows.map((tx) => {
-      const date = new Date(tx.createdAt);
-      return [tx.receiptNo, localDate(tx.createdAt), date.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit'}), formatThaiDateTime(tx.createdAt), getPaymentMethodLabel(tx.method), money(tx.totalAmount), money(tx.cashPart), money(tx.qrAmount), money(tx.cashReceived), money(tx.changeAmount), tx.note || ''];
-    }),
-  ];
-  if (scope === 'summary') details.push(['รายงานสรุปเท่านั้น - ไม่รวมรายละเอียดบิล']);
+  const detailHeader = ['เลขที่บิล', 'วันที่', 'เวลา', 'วันที่และเวลา', 'ช่องทางชำระเงิน', 'ยอดชำระรวม (บาท)', 'เงินสด (บาท)', 'พร้อมเพย์ (บาท)', 'รับเงินสด (บาท)', 'เงินทอน (บาท)', 'หมายเหตุ'];
+  const details = scope === 'all'
+    ? [
+        detailHeader,
+        ...rows.map((tx) => {
+          const date = new Date(tx.createdAt);
+          return [tx.receiptNo, localDate(tx.createdAt), date.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit'}), formatThaiDateTime(tx.createdAt), getPaymentMethodLabel(tx.method), money(tx.totalAmount), money(tx.cashPart), money(tx.qrAmount), money(tx.cashReceived), money(tx.changeAmount), tx.note || ''];
+        }),
+      ]
+    : [detailHeader, ['รายงานสรุปเท่านั้น - ไม่รวมรายละเอียดบิล']];
   const detailSheet = XLSX.utils.aoa_to_sheet(details);
   detailSheet['!cols'] = [18, 14, 10, 22, 22, 18, 16, 18, 18, 16, 28].map((wch) => ({wch}));
   XLSX.utils.book_append_sheet(wb, detailSheet, 'รายละเอียดบิล');
