@@ -29,6 +29,7 @@ on:
       - fix/video-frame-fill-round26
       - fix/video-frame-contain-caption-round27
       - fix/video-box-full-height-round28
+      - feat/pos7-kplus-notification-listener
   workflow_dispatch:
 
 permissions:
