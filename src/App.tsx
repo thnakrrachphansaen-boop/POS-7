@@ -256,7 +256,7 @@ export default function App() {
       setIsOrderLabelOpen(false);
       setIsDrawerOpen(false);
       if (destination === 'qr') { setActiveTab('home'); setIsQuickQrOpen(true); }
-      else if (destination === 'video') { setIsQuickQrOpen(false); setActiveTab('video'); }
+      else if (destination === 'video') { setIsQuickQrOpen(false); setActiveTab('player'); }
       else if (destination === 'driver') { setIsQuickQrOpen(false); setActiveTab('settings'); }
       else { setIsQuickQrOpen(false); setActiveTab('home'); }
     };
