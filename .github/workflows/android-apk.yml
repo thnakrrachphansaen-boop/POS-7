@@ -100,6 +100,7 @@ jobs:
           import android.content.pm.ActivityInfo;
           import android.net.Uri;
           import android.os.Bundle;
+          import android.os.Build;
           import android.os.Environment;
           import android.util.Base64;
           import android.webkit.JavascriptInterface;
@@ -175,23 +176,45 @@ jobs:
                   }
 
                   private Uri writeFile(String dataUrl, String requestedName, String mimeType) {
+                      Uri createdUri = null;
                       try {
-                          String encoded = dataUrl.substring(dataUrl.indexOf(',') + 1);
-                          byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
-                          String safeName = requestedName == null ? "pos7-export.bin" : requestedName.replaceAll("[^a-zA-Z0-9._-]", "_");
+                          if (Build.VERSION.SDK_INT < 29 || dataUrl == null || !dataUrl.startsWith("data:")) return null;
+                          int comma = dataUrl.indexOf(',');
+                          if (comma < 0 || comma == dataUrl.length() - 1) return null;
+                          String header = dataUrl.substring(0, comma).toLowerCase(java.util.Locale.ROOT);
+                          String expectedMime = mimeType == null ? "application/octet-stream" : mimeType;
+                          if (!header.contains(expectedMime.toLowerCase(java.util.Locale.ROOT))) return null;
+                          byte[] bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
+                          if (bytes.length == 0) return null;
+
+                          String safeName = requestedName == null ? "POS-7-export" : requestedName.trim();
+                          safeName = safeName.replaceAll("[^\\p{L}\\p{N}._-]", "_");
+                          String extension = expectedMime.equals("application/pdf") ? ".pdf"
+                              : expectedMime.equals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") ? ".xlsx" : "";
+                          if (extension.isEmpty()) return null;
+                          safeName = safeName.replaceFirst("(?i)\\\\.(pdf|xlsx)$", "") + extension;
+
                           ContentValues values = new ContentValues();
                           values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
-                          values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType == null ? "application/octet-stream" : mimeType);
+                          values.put(MediaStore.MediaColumns.MIME_TYPE, expectedMime);
                           values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/POS-7");
-                          Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-                          if (uri == null) return null;
-                          try (OutputStream output = getContentResolver().openOutputStream(uri)) {
-                              if (output == null) return null;
+                          values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                          createdUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                          if (createdUri == null) return null;
+                          try (OutputStream output = getContentResolver().openOutputStream(createdUri, "w")) {
+                              if (output == null) throw new java.io.IOException("Unable to open destination file");
                               output.write(bytes);
                               output.flush();
                           }
-                          return uri;
+                          ContentValues completed = new ContentValues();
+                          completed.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                          getContentResolver().update(createdUri, completed, null, null);
+                          return createdUri;
                       } catch (Exception error) {
+                          if (createdUri != null) {
+                              try { getContentResolver().delete(createdUri, null, null); } catch (Exception ignored) { }
+                          }
+                          android.util.Log.e("POS7FileBridge", "Failed to save export file", error);
                           return null;
                       }
                   }
