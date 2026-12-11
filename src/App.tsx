@@ -161,6 +161,7 @@ const TAB_TITLES: Record<TabId, string> = {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('home');
+  const [showLaunchSplash, setShowLaunchSplash] = useState(true);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [now, setNow] = useState<Date>(() => new Date());
   const lastHomeBackAt = useRef<number>(0);
@@ -184,6 +185,11 @@ export default function App() {
   const [resetSignal, setResetSignal] = useState<number>(0);
   const [isOrderLabelOpen, setIsOrderLabelOpen] = useState<boolean>(false);
   const [isCalculatorOpen, setIsCalculatorOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    const splashTimer = window.setTimeout(() => setShowLaunchSplash(false), 1500);
+    return () => window.clearTimeout(splashTimer);
+  }, []);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 15000);
@@ -575,6 +581,19 @@ export default function App() {
           setActiveTab('label-studio');
         }}
       />
+      {showLaunchSplash && (
+        <div className="pos7-launch-splash" role="status" aria-label="กำลังเปิดแอป POS-7">
+          <div className="pos7-launch-glow" aria-hidden="true" />
+          <img
+            src="/smart-pos-icon.svg"
+            alt="POS-7"
+            className="pos7-launch-icon"
+            draggable={false}
+          />
+          <p className="pos7-launch-title">POS-7</p>
+          <p className="pos7-launch-subtitle">SMART PAYMENT DISPLAY</p>
+        </div>
+      )}
     </div>
   );
 }
