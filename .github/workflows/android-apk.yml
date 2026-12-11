@@ -251,7 +251,7 @@ jobs:
           for imp in extra_imports:
               if imp not in source:
                   source = source.replace('import android.content.Intent;', 'import android.content.Intent;\n' + imp, 1)
-          source = source.replace('                  getBridge().getWebView().addJavascriptInterface(new FileBridge(), "POS7FileBridge");',
+          source = source.replace('        getBridge().getWebView().addJavascriptInterface(new FileBridge(), "POS7FileBridge");',
               '                  getBridge().getWebView().addJavascriptInterface(new FileBridge(), "POS7FileBridge");\n                  queueDestination(getIntent());\n                  configureDynamicShortcuts();\n                  POS7WidgetProvider.updateAll(MainActivity.this);')
           methods = '''
 
@@ -304,9 +304,9 @@ jobs:
 
           '''
           if 'private void configureDynamicShortcuts()' not in source:
-              source = source.replace('              private class FileBridge {', methods + '\n              private class FileBridge {')
+              source = source.replace('    private class FileBridge {', methods + '\n    private class FileBridge {')
           source = source.replace('              @JavascriptInterface\n                  public void exitApp()', '              @JavascriptInterface\n                  public void exitApp()')
-          bridge_marker = '              private class FileBridge {\n'
+          bridge_marker = '    private class FileBridge {\n'
           bridge_methods = '''
                   @JavascriptInterface
                   public String getPendingDestination() {
