@@ -97,6 +97,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           )}
         </div>
 
+        <div className="pt-3 border-t border-slate-100 space-y-3">
+          <div>
+            <h3 className="font-display font-bold text-sm text-[#1A1D1F]">ธีมสีแอป POS-7</h3>
+            <p className="text-xs text-slate-500 mt-1">เลือกสีหลักแบบไล่ระดับ 2 เฉดสีให้เหมาะกับธุรกิจ</p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            {([
+              {id: 'green', label: 'เขียวธุรกิจ', start: '#006B35', end: '#45D483'},
+              {id: 'blue', label: 'น้ำเงินบริการ', start: '#064A91', end: '#49B9E8'},
+              {id: 'orange', label: 'ส้มเดลิเวอรี', start: '#A94312', end: '#FFB45C'},
+              {id: 'purple', label: 'ม่วงพรีเมียม', start: '#5830A0', end: '#B98AF5'},
+            ] as const).map((theme) => (
+              <button key={theme.id} type="button" onClick={() => handleFieldChange('themeId', theme.id)} aria-pressed={(settings.themeId || 'green') === theme.id} className={`rounded-xl border p-2 text-left transition-all ${(settings.themeId || 'green') === theme.id ? 'border-slate-900 ring-2 ring-slate-200' : 'border-slate-200'}`}>
+                <span className="block h-8 rounded-lg" style={{background: `linear-gradient(135deg, ${theme.start}, ${theme.end})`}} />
+                <span className="block text-xs font-semibold text-slate-700 mt-2">{theme.label}</span>
+                <span className="block text-[10px] text-slate-500">{(settings.themeId || 'green') === theme.id ? 'กำลังใช้งาน' : 'เลือกธีมนี้'}</span>
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
