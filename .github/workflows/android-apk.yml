@@ -25,6 +25,7 @@ on:
       - fix/pos7-amount-menu-driver-safe-area-round22
       - feat/pos7-launch-icon-animation-round23
       - fix/pos7-home-video-fill-frame-round24
+      - fix/video-frame-fill-round25
   workflow_dispatch:
 
 permissions:
