@@ -779,7 +779,7 @@
   gap: 4px !important;
 }
 .app-shell-home .pos-payment-actions {
-  flex: 0 0 clamp(34px, 4.2dvh, 40px);
+  flex: 0 0 clamp(40px, 4.8dvh, 46px);
   min-height: 0;
   gap: 4px !important;
 }
@@ -827,4 +827,19 @@
     flex: 0 0 auto;
     min-height: 40px;
   }
+}
+
+
+/* Round 9: keep cashier controls stable in split-screen; compress only header and video. */
+@media (max-height: 620px) {
+  .app-shell-home .app-header > div { padding-top: 2px !important; padding-bottom: 2px !important; }
+  .app-shell-home .app-header .rounded-xl { width: 36px !important; height: 36px !important; }
+  .app-shell-home .app-header button { height: 34px !important; }
+  .app-shell-home .app-main-home { overflow-y: auto !important; overflow-x: hidden !important; }
+  .app-shell-home .pos-home-grid { height: auto; min-height: 0; grid-template-rows: minmax(44px, 0.22fr) auto; }
+  .app-shell-home .pos-media-banner { min-height: 44px; max-height: 22dvh; }
+  .app-shell-home .pos-main-column { overflow: visible; }
+  .app-shell-home .pos-payment-actions { flex: 0 0 44px; }
+  .app-shell-home .pos-keypad { flex: 0 0 auto; height: 244px; grid-template-rows: repeat(4, 58px); }
+  .app-shell-home .pos-keypad button { height: 100% !important; }
 }
