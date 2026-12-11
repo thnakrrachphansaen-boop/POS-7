@@ -30,21 +30,20 @@ import {inferVideoMimeType} from './utils/videoSource';
 import {formatPromptPayMasked} from './utils/promptpay';
 
 const SETTINGS_STORAGE_KEY = 'grab_driver_pos_settings_v4';
-const SCOOPY_PREFILL_FLAG_KEY = 'grab_driver_pos_scoopy_prefill_v1';
 const MEDIA_STORAGE_KEY = 'grab_driver_pos_media_v3';
 const MEDIA_MULTIPRESET_MIGRATION_KEY = 'grab_driver_pos_multipreset_init_v1';
 const HISTORY_STORAGE_KEY = 'smart_pos_history_v1';
 
 const DEFAULT_SETTINGS: StoreSettings = {
-  storeName: 'ยินดีต้อนรับ',
+  storeName: '',
   welcomeTitle: 'ยินดีต้อนรับ',
   welcomeSubtitle: 'ขอบคุณที่ใช้บริการ',
   headerLogoDataUrl: '',
-  driverName: 'ธนากร ราชพันแสน',
-  driverSubInfo: 'Scoopy-i ● 1 กธ 591',
+  driverName: '',
+  driverSubInfo: '',
   footerText: 'ขอบคุณที่ใช้บริการ',
-  promptPayId: '0812345678',
-  promptPayAccountName: 'บัญชีรับเงินพร้อมเพย์',
+  promptPayId: '',
+  promptPayAccountName: '',
   soundEnabled: true,
   keepScreenOn: false,
   autoRotateScreen: false,
@@ -141,23 +140,8 @@ function loadInitialMedia(): MediaSettings {
 }
 
 function loadInitialSettings(): StoreSettings {
-  const loaded = loadFromStorage(SETTINGS_STORAGE_KEY, DEFAULT_SETTINGS);
-  // Complete the existing default vehicle label with the rider-provided plate number.
-  if (loaded.driverSubInfo?.trim() === 'Scoopy-i') {
-    loaded.driverSubInfo = 'Scoopy-i ● 1 กธ 591';
-  }
-  try {
-    const prefilled = localStorage.getItem(SCOOPY_PREFILL_FLAG_KEY);
-    if (!prefilled) {
-      localStorage.setItem(SCOOPY_PREFILL_FLAG_KEY, '1');
-      if (!loaded.driverSubInfo?.trim()) {
-        return {...loaded, driverSubInfo: 'Scoopy-i'};
-      }
-    }
-  } catch {
-    // Ignore storage errors
-  }
-  return loaded;
+  // User build starts with a clean profile; each installer enters their own details.
+  return loadFromStorage(SETTINGS_STORAGE_KEY, DEFAULT_SETTINGS);
 }
 
 const TAB_TITLES: Record<TabId, string> = {
