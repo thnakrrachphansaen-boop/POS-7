@@ -95,8 +95,12 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         const opened = openTransactionsPdf(selected, settings, reportFrom, reportTo, reportScope);
         onNotify(opened ? 'เปิดรายงาน PDF แล้ว กรุณาเลือกบันทึกเป็น PDF หรือแชร์จากหน้าพิมพ์' : 'ไม่สามารถเปิดรายงานได้ กรุณาอนุญาตหน้าต่างป๊อปอัป');
       } else {
-        exportTransactionsXlsx(selected, settings, reportFrom, reportTo, reportScope);
-        onNotify('สร้างไฟล์ Excel (.xlsx) เรียบร้อยแล้ว');
+        const saved = exportTransactionsXlsx(selected, settings, reportFrom, reportTo, reportScope);
+        if (!saved) {
+          onNotify('ไม่สามารถบันทึกไฟล์ Excel ได้ กรุณาตรวจสอบสิทธิ์การบันทึกไฟล์');
+          return;
+        }
+        onNotify('บันทึกไฟล์ Excel (.xlsx) ใน Downloads/POS-7 เรียบร้อยแล้ว');
       }
       setExportOpen(false);
     } catch (error) {
