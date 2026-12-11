@@ -310,7 +310,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 transition-opacity duration-300 ${isQrShowing ? "pt-[max(24px,env(safe-area-inset-top,24px))]" : ""} ${
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 transition-opacity duration-300 payment-modal-safe-area ${
         isClosingEffect ? 'opacity-0' : 'opacity-100'
       }`}
       role="dialog"
@@ -319,10 +319,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     >
       <div
         ref={modalRef}
-        className={`w-full sm:max-w-xl bg-white h-dvh sm:h-auto sm:max-h-[96vh] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col relative transition-all ${
+        className={`payment-modal-safe-area-panel w-full sm:max-w-xl bg-white h-dvh sm:h-auto sm:max-h-[96vh] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col relative transition-all ${
           isClosingEffect ? 'animate-modal-exit' : ''
         }`}
-        style={isQrShowing ? { height: "calc(100dvh - max(24px, env(safe-area-inset-top, 24px)))" } : undefined}
       >
         {/* Top Brand Green Bar */}
         <div className="h-1.5 w-full bg-[#00B14F] shrink-0" />
