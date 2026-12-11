@@ -74,7 +74,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
     }
   };
 
-  const handleReportExport = (format: 'pdf' | 'xlsx') => {
+  const handleReportExport = async (format: 'pdf' | 'xlsx') => {
     if (exportBusy) return;
     if (!reportFrom || !reportTo || reportFrom > reportTo) {
       onNotify('กรุณาเลือกช่วงวันที่ให้ถูกต้อง');
@@ -92,15 +92,19 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         return;
       }
       if (format === 'pdf') {
-        const opened = openTransactionsPdf(selected, settings, reportFrom, reportTo, reportScope);
-        onNotify(opened ? 'เปิดรายงาน PDF แล้ว กรุณาเลือกบันทึกเป็น PDF หรือแชร์จากหน้าพิมพ์' : 'ไม่สามารถเปิดรายงานได้ กรุณาอนุญาตหน้าต่างป๊อปอัป');
+        const saved = await openTransactionsPdf(selected, settings, reportFrom, reportTo, reportScope);
+        if (!saved) {
+          onNotify('ไม่สามารถบันทึกไฟล์ PDF ได้ กรุณาลองอีกครั้ง');
+          return;
+        }
+        onNotify('บันทึกไฟล์ PDF ลงใน Downloads/POS-7 เรียบร้อยแล้ว');
       } else {
         const saved = exportTransactionsXlsx(selected, settings, reportFrom, reportTo, reportScope);
         if (!saved) {
           onNotify('ไม่สามารถบันทึกไฟล์ Excel ได้ กรุณาตรวจสอบสิทธิ์การบันทึกไฟล์');
           return;
         }
-        onNotify('บันทึกไฟล์ Excel (.xlsx) ใน Downloads/POS-7 เรียบร้อยแล้ว');
+        onNotify('บันทึกไฟล์ Excel (.xlsx) ลงใน Downloads/POS-7 เรียบร้อยแล้ว');
       }
       setExportOpen(false);
     } catch (error) {
@@ -378,10 +382,10 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               </div>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <button type="button" disabled={exportBusy} onClick={() => handleReportExport('pdf')} className="h-12 rounded-xl bg-[#B91C1C] text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50">
-                  <Download className="w-4 h-4" /> PDF
+                  <Download className="w-4 h-4" /> บันทึก PDF
                 </button>
                 <button type="button" disabled={exportBusy} onClick={() => handleReportExport('xlsx')} className="h-12 rounded-xl bg-[#00883D] text-white text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-50">
-                  <Download className="w-4 h-4" /> Excel (.xlsx)
+                  <Download className="w-4 h-4" /> บันทึก Excel
                 </button>
               </div>
               <p className="text-[11px] text-slate-400 text-center">ใช้ข้อมูลบิลจริงที่บันทึกใน POS-7 เท่านั้น</p>
