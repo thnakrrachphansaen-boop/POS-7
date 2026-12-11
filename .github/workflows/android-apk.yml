@@ -129,7 +129,7 @@ jobs:
               private class FileBridge {
                   @JavascriptInterface
                   public void exitApp() {
-                      runOnUiThread(() -> finish());
+                      runOnUiThread(() -> finishAndRemoveTask());
                   }
 
                   @JavascriptInterface
@@ -258,7 +258,7 @@ jobs:
               private String normalizeDestination(String value) {
                   if (value == null) return "";
                   switch (value) {
-                      case "home": case "qr": case "video": case "driver": case "payment": return value;
+                      case "home": case "qr": case "video": case "payment": return value;
                       default: return "";
                   }
               }
@@ -288,8 +288,8 @@ jobs:
                   if (Build.VERSION.SDK_INT < 25) return;
                   ShortcutManager manager = getSystemService(ShortcutManager.class);
                   if (manager == null) return;
-                  String[] ids = {"home", "qr", "video", "driver", "payment"};
-                  String[] labels = {"เปิด POS-7", "QR พร้อมเพย์", "หน้าวิดีโอ", "ข้อมูลคนขับ", "รับชำระเงิน"};
+                  String[] ids = {"home", "qr", "video", "payment"};
+                  String[] labels = {"เปิด POS-7", "QR พร้อมเพย์", "แม่แบบและภาพ", "รับชำระเงิน"};
                   ArrayList<ShortcutInfo> shortcuts = new ArrayList<>();
                   for (int i = 0; i < ids.length; i++) {
                       Intent target = new Intent(Intent.ACTION_VIEW, Uri.parse("pos7://open/" + ids[i]), this, MainActivity.class);
