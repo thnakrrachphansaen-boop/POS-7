@@ -319,7 +319,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     >
       <div
         ref={modalRef}
-        className={`w-full sm:max-w-xl bg-white h-dvh sm:h-auto sm:max-h-[96vh] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col relative transition-all ${
+        className={`w-full sm:max-w-xl bg-white h-dvh sm:h-auto sm:max-h-[96vh] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col relative transition-all pt-safe ${
           isClosingEffect ? 'animate-modal-exit' : ''
         }`}
       >
