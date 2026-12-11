@@ -210,8 +210,9 @@ jobs:
                           }
                           ContentValues completed = new ContentValues();
                           completed.put(MediaStore.MediaColumns.IS_PENDING, 0);
-                          getContentResolver().update(createdUri, completed, null, null);
-                          return createdUri;
+                          int updated = getContentResolver().update(createdUri, completed, null, null);
+                           if (updated <= 0) throw new java.io.IOException("Unable to finalize saved file");
+                           return createdUri;
                       } catch (Exception error) {
                           if (createdUri != null) {
                               try { getContentResolver().delete(createdUri, null, null); } catch (Exception ignored) { }
