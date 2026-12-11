@@ -26,6 +26,7 @@ import {
   saveUploadedVideo,
 } from './utils/mediaDb';
 import {inferVideoMimeType} from './utils/videoSource';
+import {formatPromptPayDisplay} from './utils/promptpay';
 
 const SETTINGS_STORAGE_KEY = 'grab_driver_pos_settings_v4';
 const SCOOPY_PREFILL_FLAG_KEY = 'grab_driver_pos_scoopy_prefill_v1';
@@ -280,8 +281,11 @@ export default function App() {
   }, [settings.driverName, settings.driverSubInfo]);
 
   useEffect(() => {
-    const palettes = {green: ['#006B35', '#45D483'], blue: ['#064A91', '#49B9E8'], orange: ['#A94312', '#FFB45C'], purple: ['#5830A0', '#B98AF5']};
-    const palette = palettes[settings.themeId || 'green'];
+    const palettes = {
+      green: ['#006B35', '#45D483'], blue: ['#064A91', '#49B9E8'], orange: ['#A94312', '#FFB45C'], purple: ['#5830A0', '#B98AF5'],
+      teal: ['#006D77', '#48C6C2'], red: ['#9B1C31', '#F26A78'], gold: ['#8C5A00', '#F5C451'], graphite: ['#263238', '#78909C'],
+    } as const;
+    const palette = palettes[settings.themeId || 'green'] || palettes.green;
     let style = document.getElementById('pos7-theme-runtime') as HTMLStyleElement | null;
     if (!style) { style = document.createElement('style'); style.id = 'pos7-theme-runtime'; document.head.appendChild(style); }
     style.textContent = ':root{--pos-theme-start:' + palette[0] + ';--pos-theme-end:' + palette[1] + ';}' +
@@ -446,7 +450,7 @@ export default function App() {
           <header className="app-header sticky top-0 z-45 bg-white border-b border-slate-200/90 shadow-2xs pt-safe w-full overflow-hidden shrink-0">
             <div className="max-w-7xl mx-auto pl-2.5 sm:pl-5 pr-0 py-1.5 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3.5">
               {/* Left Side: Logo in Defined Frame + Driver & Vehicle Info */}
-              <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-[1.25] basis-0">
+              <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-[1.15] basis-0">
                 <div className="w-14 h-14 sm:w-14 sm:h-14 md:w-14 md:h-14 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-slate-50 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
                   {settings.headerLogoDataUrl ? (
                     <img
@@ -482,16 +486,16 @@ export default function App() {
               </div>
 
               {/* Right Side: Welcome Message + Slide Settings Button (Strictly Bounded) */}
-              <div className="flex items-center justify-end gap-1.5 sm:gap-3 min-w-0 flex-[0.75] basis-0">
+              <div className="flex items-center justify-end gap-1.5 sm:gap-3 min-w-0 flex-[0.85] basis-0">
                 {(settings.welcomeTitle.trim() || settings.welcomeSubtitle.trim()) && (
                   <div className="flex flex-col items-end justify-center text-right min-w-0 flex-1">
                     {settings.welcomeTitle.trim() && (
-                      <h1 className="font-display font-black text-sm sm:text-2xl md:text-3xl text-[#00883D] leading-tight tracking-tight whitespace-normal break-words max-w-full">
+                      <h1 className="font-display font-black text-[14px] text-[#00883D] leading-tight tracking-tight whitespace-normal break-words max-w-full">
                         {settings.welcomeTitle.trim()}
                       </h1>
                     )}
                     {settings.welcomeSubtitle.trim() && (
-                      <p className="font-display font-medium text-[10px] sm:text-xs md:text-sm text-slate-500 leading-tight mt-0.5 whitespace-normal break-words max-w-full">
+                      <p className="font-display font-medium text-[10px] text-slate-500 leading-tight mt-0.5 whitespace-normal break-words max-w-full">
                         {settings.welcomeSubtitle.trim()}
                       </p>
                     )}
@@ -537,6 +541,7 @@ export default function App() {
           <PosTerminal
             media={media}
             uploadedVideoUrl={uploadedVideoUrl}
+            themeId={settings.themeId || 'green'}
             soundEnabled={settings.soundEnabled}
             recentTransactions={transactions}
             resetSignal={resetSignal}
@@ -629,10 +634,19 @@ export default function App() {
             <div><h2 className="text-xl font-extrabold text-slate-900">QR พร้อมเพย์</h2><p className="text-sm text-slate-500">สแกนเพื่อชำระเงิน</p></div>
             <button type="button" onClick={() => { const bridge = (window as any).POS7FileBridge; if (typeof bridge?.exitApp === 'function') bridge.exitApp(); else setIsQuickQrOpen(false); }} className="w-10 h-10 rounded-full bg-slate-100 text-slate-700 text-xl" aria-label="ปิด QR และออกจากแอป">×</button>
           </div>
-          <div className="rounded-3xl border border-slate-200 p-4 shadow-sm"><PromptPayQr promptPayId={settings.promptPayId} amount={0} size={260} /></div>
-          <p className="mt-4 text-sm font-semibold text-slate-500 text-center">บัญชีรับเงินพร้อมเพย์</p>
-          <p className="mt-1 text-lg font-extrabold text-slate-900 text-center">{settings.driverName || 'ธนากร ราชพันแสน'}</p>
-          <p className="mt-5 text-sm font-semibold text-emerald-700">ขอบคุณที่ใช้บริการ</p>
+          <div className="w-full max-w-sm flex flex-col items-center gap-3">
+            <div className="rounded-3xl border border-slate-200 p-3 shadow-sm bg-white"><PromptPayQr promptPayId={settings.promptPayId} amount={0} size={230} /></div>
+            <div className="w-full rounded-2xl bg-gradient-to-b from-[#EAFBF1] to-white border-2 border-[#00B14F]/40 p-3 text-center shadow-xs space-y-2">
+              <div>
+                <span className="text-xs font-display font-extrabold text-slate-600">ชื่อบัญชี:</span>
+                <p className="font-display font-black text-lg text-slate-900 leading-tight mt-1">{settings.promptPayAccountName || settings.storeName || 'บัญชีรับเงินพร้อมเพย์'}</p>
+              </div>
+              <div className="border-t border-[#00B14F]/20 pt-2 text-xs sm:text-sm text-slate-600 font-mono-tabular">
+                <span className="font-semibold text-slate-500">เลขพร้อมเพย์: </span>
+                <span className="font-bold text-slate-800 tracking-wider">{formatPromptPayDisplay(settings.promptPayId)}</span>
+              </div>
+            </div>
+          </div>
         </div>
       )}
       <OrderLabelModal
@@ -646,15 +660,12 @@ export default function App() {
       />
       {showLaunchSplash && (
         <div className="pos7-launch-splash" role="status" aria-label="กำลังเปิดแอป POS-7">
-          <div className="pos7-launch-glow" aria-hidden="true" />
           <img
             src="/smart-pos-icon.svg"
             alt="POS-7"
             className="pos7-launch-icon"
             draggable={false}
           />
-          <p className="pos7-launch-title">POS-7</p>
-          <p className="pos7-launch-subtitle">SMART PAYMENT DISPLAY</p>
         </div>
       )}
     </div>
