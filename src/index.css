@@ -958,3 +958,31 @@ body {
   .pos7-launch-icon { animation: none; opacity: 1; transform: none; }
   .pos7-launch-glow { animation: none; opacity: 0.6; }
 }
+
+
+/* POS-7 dark appearance: keep brand gradients while adapting neutral surfaces and text. */
+.pos7-dark-mode {
+  background-color: #0b1220 !important;
+  color: #e5e7eb !important;
+}
+.pos7-dark-mode .app-header,
+.pos7-dark-mode [class~="bg-white"],
+.pos7-dark-mode [class*="bg-white/"] {
+  background-color: #111827 !important;
+}
+.pos7-dark-mode [class*="bg-slate-50"] { background-color: #172033 !important; }
+.pos7-dark-mode [class*="bg-slate-100"] { background-color: #1e293b !important; }
+.pos7-dark-mode [class*="text-slate-900"],
+.pos7-dark-mode [class*="text-[#1A1D1F]"] { color: #f8fafc !important; }
+.pos7-dark-mode [class*="text-slate-700"],
+.pos7-dark-mode [class*="text-slate-600"] { color: #cbd5e1 !important; }
+.pos7-dark-mode [class*="text-slate-500"],
+.pos7-dark-mode [class*="text-slate-400"] { color: #94a3b8 !important; }
+.pos7-dark-mode [class*="border-slate-100"],
+.pos7-dark-mode [class*="border-slate-200"] { border-color: #334155 !important; }
+.pos7-dark-mode input,
+.pos7-dark-mode textarea,
+.pos7-dark-mode select { background-color: #0f172a !important; color: #f8fafc !important; border-color: #475569 !important; }
+.pos7-dark-mode [class*="from-[#EAFBF1]"] { --tw-gradient-from: #142b25 var(--tw-gradient-from-position) !important; }
+.pos7-dark-mode [class*="to-white"] { --tw-gradient-to: #111827 var(--tw-gradient-to-position) !important; }
+.pos7-dark-mode .app-main { background-color: #0b1220; }
