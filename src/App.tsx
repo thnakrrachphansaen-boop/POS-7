@@ -104,6 +104,9 @@ function loadHistoryFromStorage(): Transaction[] {
 
 function loadInitialMedia(): MediaSettings {
   const loaded = loadFromStorage(MEDIA_STORAGE_KEY, DEFAULT_MEDIA);
+  if (loaded.sourceType === 'url') loaded.sourceType = 'preset';
+  if (Array.isArray(loaded.rotationSources)) loaded.rotationSources = loaded.rotationSources.filter((source) => source !== 'url');
+  if (!loaded.rotationSources?.length) loaded.rotationSources = ['preset'];
   try {
     const migrated = localStorage.getItem(MEDIA_MULTIPRESET_MIGRATION_KEY);
     if (!migrated) {
@@ -256,8 +259,7 @@ export default function App() {
       setIsOrderLabelOpen(false);
       setIsDrawerOpen(false);
       if (destination === 'qr') { setActiveTab('home'); setIsQuickQrOpen(true); }
-      else if (destination === 'video') { setIsQuickQrOpen(false); setActiveTab('player'); }
-      else if (destination === 'driver') { setIsQuickQrOpen(false); setActiveTab('settings'); }
+      else if (destination === 'video') { setIsQuickQrOpen(false); setActiveTab('video'); }
       else { setIsQuickQrOpen(false); setActiveTab('home'); }
     };
     const bridge = (window as any).POS7FileBridge;
@@ -374,8 +376,8 @@ export default function App() {
     setMedia((prev) => {
       const prevSources: VideoSourceType[] =
         Array.isArray(prev.rotationSources) && prev.rotationSources.length > 0
-          ? prev.rotationSources
-          : ['preset', 'uploaded', 'url'];
+          ? prev.rotationSources.filter((source) => source !== 'url')
+          : ['preset', 'uploaded'];
       const nextSources: VideoSourceType[] = prevSources.includes('uploaded')
         ? prevSources
         : [...prevSources, 'uploaded'];
@@ -485,7 +487,7 @@ export default function App() {
                 {(settings.welcomeTitle.trim() || settings.welcomeSubtitle.trim()) && (
                   <div className="flex flex-col items-end justify-center text-right min-w-0 flex-1">
                     {settings.welcomeTitle.trim() && (
-                      <h1 className="font-display font-black text-[clamp(14px,3.8vw,26px)] sm:text-2xl md:text-3xl text-[#00883D] leading-tight tracking-tight whitespace-normal break-words max-w-full">
+                      <h1 className="font-display font-black text-sm sm:text-2xl md:text-3xl text-[#00883D] leading-tight tracking-tight whitespace-normal break-words max-w-full">
                         {settings.welcomeTitle.trim()}
                       </h1>
                     )}
@@ -639,11 +641,11 @@ export default function App() {
         <div className="fixed inset-0 z-[85] bg-white flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="QR พร้อมเพย์">
           <div className="w-full max-w-md flex items-center justify-between mb-5">
             <div><h2 className="text-xl font-extrabold text-slate-900">QR พร้อมเพย์</h2><p className="text-sm text-slate-500">สแกนเพื่อชำระเงิน · ไม่ระบุยอดเงิน</p></div>
-            <button type="button" onClick={() => setIsQuickQrOpen(false)} className="w-10 h-10 rounded-full bg-slate-100 text-slate-700 text-xl" aria-label="ปิด QR">×</button>
+            <button type="button" onClick={() => { const bridge = (window as any).POS7FileBridge; if (typeof bridge?.exitApp === 'function') bridge.exitApp(); else setIsQuickQrOpen(false); }} className="w-10 h-10 rounded-full bg-slate-100 text-slate-700 text-xl" aria-label="ปิด QR และออกจากแอป">×</button>
           </div>
           <div className="rounded-3xl border border-slate-200 p-4 shadow-sm"><PromptPayQr promptPayId={settings.promptPayId} amount={0} size={260} /></div>
-          <p className="mt-4 text-lg font-bold text-slate-900 text-center">{settings.promptPayAccountName || settings.storeName}</p>
-          <p className="mt-1 text-sm text-slate-500 text-center">{settings.driverName} · {settings.driverSubInfo}</p>
+          <p className="mt-4 text-sm font-semibold text-slate-500 text-center">{settings.promptPayAccountName || 'บัญชีรับเงินพร้อมเพย์'}</p>
+          <p className="mt-1 text-lg font-extrabold text-slate-900 text-center">{settings.driverName || 'ธนากร ราชพันแสน'}</p>
           <p className="mt-5 text-sm font-semibold text-emerald-700">ขอบคุณที่ใช้บริการ</p>
         </div>
       )}
