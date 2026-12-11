@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import {jsPDF} from 'jspdf';
 import type {StoreSettings, Transaction} from '../types/pos';
 import {formatThaiDateTime, getPaymentMethodLabel} from './format';
 
@@ -10,9 +11,6 @@ const localDate = (value: string) => {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 };
 const localMonth = (value: string) => localDate(value).slice(0, 7);
-const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-}[char] || char));
 
 function summarize(rows: Transaction[]) {
   return rows.reduce((acc, tx) => {
@@ -24,6 +22,31 @@ function summarize(rows: Transaction[]) {
   }, {total: 0, cash: 0, qr: 0, count: 0});
 }
 
+function saveDataUrl(dataUrl: string, fileName: string, mimeType: string): boolean {
+  const bridge = (window as Window & {
+    POS7FileBridge?: {saveFile?: (data: string, name: string, mime: string) => boolean}
+  }).POS7FileBridge;
+  if (typeof bridge?.saveFile === 'function') {
+    try { return bridge.saveFile(dataUrl, fileName, mimeType) === true; }
+    catch { return false; }
+  }
+  try {
+    const response = fetch(dataUrl);
+    void response.then((result) => result.blob()).then((blob) => {
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = fileName;
+      anchor.style.display = 'none';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }).catch(() => undefined);
+    return true;
+  } catch { return false; }
+}
+
 export function exportTransactionsXlsx(
   transactions: Transaction[],
   settings: StoreSettings,
@@ -31,126 +54,216 @@ export function exportTransactionsXlsx(
   toDate: string,
   scope: ReportScope,
 ): boolean {
-  const wb = XLSX.utils.book_new();
-  wb.Props = {Title: 'รายงานบัญชี POS-7', Subject: 'รายได้และประวัติบิล', Author: settings.storeName || 'POS-7'};
-  const rows = [...transactions].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-  const detailHeader = ['เลขที่บิล', 'วันที่', 'เวลา', 'วันที่และเวลา', 'ช่องทางชำระเงิน', 'ยอดชำระรวม (บาท)', 'เงินสด (บาท)', 'พร้อมเพย์ (บาท)', 'รับเงินสด (บาท)', 'เงินทอน (บาท)', 'หมายเหตุ'];
-  const details = scope === 'all'
-    ? [
-        detailHeader,
-        ...rows.map((tx) => {
+  try {
+    const wb = XLSX.utils.book_new();
+    wb.Props = {Title: 'รายงานบัญชี POS-7', Subject: 'รายได้และประวัติบิล', Author: settings.storeName || 'POS-7'};
+    const rows = [...transactions].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    const detailHeader = ['เลขที่บิล', 'วันที่', 'เวลา', 'วันที่และเวลา', 'ช่องทางชำระเงิน', 'ยอดชำระรวม (บาท)', 'เงินสด (บาท)', 'พร้อมเพย์ (บาท)', 'รับเงินสด (บาท)', 'เงินทอน (บาท)', 'หมายเหตุ'];
+    const details = scope === 'all'
+      ? [detailHeader, ...rows.map((tx) => {
           const date = new Date(tx.createdAt);
           return [tx.receiptNo, localDate(tx.createdAt), date.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit'}), formatThaiDateTime(tx.createdAt), getPaymentMethodLabel(tx.method), money(tx.totalAmount), money(tx.cashPart), money(tx.qrAmount), money(tx.cashReceived), money(tx.changeAmount), tx.note || ''];
-        }),
-      ]
-    : [detailHeader, ['รายงานสรุปเท่านั้น - ไม่รวมรายละเอียดบิล']];
-  const detailSheet = XLSX.utils.aoa_to_sheet(details);
-  detailSheet['!cols'] = [18, 14, 10, 22, 22, 18, 16, 18, 18, 16, 28].map((wch) => ({wch}));
-  XLSX.utils.book_append_sheet(wb, detailSheet, 'รายละเอียดบิล');
+        })]
+      : [detailHeader, ['รายงานสรุปเท่านั้น - ไม่รวมรายละเอียดบิล']];
+    const detailSheet = XLSX.utils.aoa_to_sheet(details);
+    detailSheet['!cols'] = [18, 14, 10, 22, 22, 18, 16, 18, 18, 16, 28].map((wch) => ({wch}));
+    XLSX.utils.book_append_sheet(wb, detailSheet, 'รายละเอียดบิล');
 
-  const aggregate = (keyFn: (tx: Transaction) => string) => {
-    const map = new Map<string, {count: number; total: number; cash: number; qr: number}>();
-    rows.forEach((tx) => {
-      const key = keyFn(tx);
-      const value = map.get(key) || {count: 0, total: 0, cash: 0, qr: 0};
-      value.count += 1; value.total += tx.totalAmount; value.cash += tx.cashPart; value.qr += tx.qrAmount;
-      map.set(key, value);
-    });
-    return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  };
-  const daily = [['วันที่', 'จำนวนบิล', 'รายได้รวม (บาท)', 'เงินสด (บาท)', 'พร้อมเพย์ (บาท)'],
-    ...aggregate((tx) => localDate(tx.createdAt)).map(([date, v]) => [date, v.count, money(v.total), money(v.cash), money(v.qr)])];
-  const monthly = [['เดือน', 'จำนวนบิล', 'รายได้รวม (บาท)', 'เงินสด (บาท)', 'พร้อมเพย์ (บาท)'],
-    ...aggregate((tx) => localMonth(tx.createdAt)).map(([month, v]) => [month, v.count, money(v.total), money(v.cash), money(v.qr)])];
-  const payment = [['ช่องทางชำระเงิน', 'จำนวนบิล', 'ยอดรับชำระ (บาท)'],
-    ...(['cash', 'promptpay', 'split'] as const).map((method) => {
-      const subset = rows.filter((tx) => tx.method === method);
-      return [getPaymentMethodLabel(method), subset.length, money(subset.reduce((sum, tx) => sum + tx.totalAmount, 0))];
-    })];
-  const addTotalFormula = (data: (string | number)[][], sheet: XLSX.WorkSheet) => {
-    if (data.length <= 1) return;
-    const last = data.length;
-    for (const col of ['B', 'C', 'D', 'E']) {
-      const cell = `${col}${last + 1}`;
-      sheet[cell] = {t: col === 'B' ? 'n' : 'n', f: `SUM(${col}2:${col}${last})`};
-    }
-    data.push(['รวมทั้งหมด']);
-    sheet[`A${last + 1}`] = {t: 's', v: 'รวมทั้งหมด'};
-    sheet['!ref'] = XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: last, c: data[0].length - 1}});
-  };
-  const dailySheet = XLSX.utils.aoa_to_sheet(daily);
-  addTotalFormula(daily, dailySheet);
-  dailySheet['!cols'] = [{wch: 16}, {wch: 14}, {wch: 20}, {wch: 18}, {wch: 20}];
-  XLSX.utils.book_append_sheet(wb, dailySheet, 'สรุปรายวัน');
-  const monthlySheet = XLSX.utils.aoa_to_sheet(monthly);
-  addTotalFormula(monthly, monthlySheet);
-  monthlySheet['!cols'] = [{wch: 14}, {wch: 14}, {wch: 20}, {wch: 18}, {wch: 20}];
-  XLSX.utils.book_append_sheet(wb, monthlySheet, 'สรุปรายเดือน');
-  const paymentSheet = XLSX.utils.aoa_to_sheet(payment);
-  if (payment.length > 1) {
+    const aggregate = (keyFn: (tx: Transaction) => string) => {
+      const map = new Map<string, {count: number; total: number; cash: number; qr: number}>();
+      rows.forEach((tx) => {
+        const key = keyFn(tx);
+        const value = map.get(key) || {count: 0, total: 0, cash: 0, qr: 0};
+        value.count += 1; value.total += tx.totalAmount; value.cash += tx.cashPart; value.qr += tx.qrAmount;
+        map.set(key, value);
+      });
+      return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    };
+    const daily = [['วันที่', 'จำนวนบิล', 'รายได้รวม (บาท)', 'เงินสด (บาท)', 'พร้อมเพย์ (บาท)'],
+      ...aggregate((tx) => localDate(tx.createdAt)).map(([date, v]) => [date, v.count, money(v.total), money(v.cash), money(v.qr)])];
+    const monthly = [['เดือน', 'จำนวนบิล', 'รายได้รวม (บาท)', 'เงินสด (บาท)', 'พร้อมเพย์ (บาท)'],
+      ...aggregate((tx) => localMonth(tx.createdAt)).map(([month, v]) => [month, v.count, money(v.total), money(v.cash), money(v.qr)])];
+    const payment = [['ช่องทางชำระเงิน', 'จำนวนบิล', 'ยอดรับชำระ (บาท)'],
+      ...(['cash', 'promptpay', 'split'] as const).map((method) => {
+        const subset = rows.filter((tx) => tx.method === method);
+        return [getPaymentMethodLabel(method), subset.length, money(subset.reduce((sum, tx) => sum + tx.totalAmount, 0))];
+      })];
+    const addTotalFormula = (data: (string | number)[][], sheet: XLSX.WorkSheet) => {
+      if (data.length <= 1) return;
+      const last = data.length;
+      for (const col of ['B', 'C', 'D', 'E']) sheet[`${col}${last + 1}`] = {t: 'n', f: `SUM(${col}2:${col}${last})`};
+      data.push(['รวมทั้งหมด']);
+      sheet['A' + (last + 1)] = {t: 's', v: 'รวมทั้งหมด'};
+      sheet['!ref'] = XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: last, c: data[0].length - 1}});
+    };
+    const dailySheet = XLSX.utils.aoa_to_sheet(daily);
+    addTotalFormula(daily, dailySheet);
+    dailySheet['!cols'] = [{wch: 16}, {wch: 14}, {wch: 20}, {wch: 18}, {wch: 20}];
+    XLSX.utils.book_append_sheet(wb, dailySheet, 'สรุปรายวัน');
+    const monthlySheet = XLSX.utils.aoa_to_sheet(monthly);
+    addTotalFormula(monthly, monthlySheet);
+    monthlySheet['!cols'] = [{wch: 14}, {wch: 14}, {wch: 20}, {wch: 18}, {wch: 20}];
+    XLSX.utils.book_append_sheet(wb, monthlySheet, 'สรุปรายเดือน');
+    const paymentSheet = XLSX.utils.aoa_to_sheet(payment);
     paymentSheet['A5'] = {t: 's', v: 'รวมทั้งหมด'};
     paymentSheet['B5'] = {t: 'n', f: 'SUM(B2:B4)'};
     paymentSheet['C5'] = {t: 'n', f: 'SUM(C2:C4)'};
     paymentSheet['!ref'] = 'A1:C5';
-  }
-  paymentSheet['!cols'] = [{wch: 26}, {wch: 14}, {wch: 22}];
-  XLSX.utils.book_append_sheet(wb, paymentSheet, 'สรุปช่องทางชำระเงิน');
+    paymentSheet['!cols'] = [{wch: 26}, {wch: 14}, {wch: 22}];
+    XLSX.utils.book_append_sheet(wb, paymentSheet, 'สรุปช่องทางชำระเงิน');
 
-  const fileName = `POS-7-รายงานบัญชี-${fromDate}-ถึง-${toDate}.xlsx`;
-  const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-  const base64 = XLSX.write(wb, {bookType: 'xlsx', type: 'base64', compression: true});
-  const nativeBridge = (window as Window & {POS7FileBridge?: {saveFile?: (dataUrl: string, name: string, mime: string) => boolean}}).POS7FileBridge;
-  if (nativeBridge?.saveFile) {
-    return nativeBridge.saveFile(`data:${mimeType};base64,${base64}`, fileName, mimeType);
-  }
-  XLSX.writeFile(wb, fileName, {compression: true});
-  return true;
+    const fileName = `POS-7-รายงานบัญชี-${fromDate}-ถึง-${toDate}.xlsx`;
+    const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    const base64 = XLSX.write(wb, {bookType: 'xlsx', type: 'base64', compression: true});
+    return saveDataUrl(`data:${mimeType};base64,${base64}`, fileName, mimeType);
+  } catch { return false; }
 }
 
-export function openTransactionsPdf(
+async function drawReportPage(
+  transactions: Transaction[],
+  settings: StoreSettings,
+  fromDate: string,
+  toDate: string,
+  pageKind: 'summary' | 'details',
+  detailRows: Transaction[] = [],
+  pageNumber = 1,
+): Promise<HTMLCanvasElement> {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1240;
+  canvas.height = 1754;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas is unavailable');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const ink = '#17202a';
+  const green = '#00883d';
+  const muted = '#64748b';
+  const text = (value: unknown, x: number, y: number, size = 25, color = ink, weight = 400) => {
+    ctx.font = `${weight} ${size}px Tahoma, "Noto Sans Thai", sans-serif`;
+    ctx.fillStyle = color;
+    ctx.fillText(String(value ?? ''), x, y);
+  };
+  const line = (x1: number, y1: number, x2: number, y2: number, color = '#dbe4e8', width = 2) => {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  };
+  const box = (x: number, y: number, w: number, h: number, fill = '#f8fafc') => {
+    ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); ctx.strokeStyle = '#dbe4e8'; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+  };
+  const shopName = settings.storeName || 'POS-7';
+  if (pageKind === 'summary') {
+    if (settings.headerLogoDataUrl) {
+      try {
+        const logo = new Image();
+        await new Promise<void>((resolve) => { logo.onload = () => resolve(); logo.onerror = () => resolve(); logo.src = settings.headerLogoDataUrl!; });
+        if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 90, 72, 112, 112);
+      } catch { /* optional logo */ }
+    }
+    text('รายงานรายได้ POS-7', 235, 112, 43, green, 700);
+    text(shopName, 235, 160, 28, ink, 700);
+    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate}`, 235, 204, 22, muted);
+    text(`จัดทำ ${new Date().toLocaleString('th-TH')}`, 235, 240, 19, muted);
+    line(90, 275, 1150, 275, green, 6);
+
+    const totals = summarize(transactions);
+    const cards = [
+      ['จำนวนบิล', totals.count.toLocaleString('th-TH')],
+      ['รายได้รวม', `฿ ${totals.total.toLocaleString('th-TH', {minimumFractionDigits: 2})}`],
+      ['เงินสด + พร้อมเพย์', `฿ ${(totals.cash + totals.qr).toLocaleString('th-TH', {minimumFractionDigits: 2})}`],
+    ];
+    cards.forEach(([label, value], i) => {
+      const x = 90 + i * 360;
+      box(x, 315, 330, 142, '#f8fcf9');
+      text(label, x + 22, 365, 22, muted, 600);
+      text(value, x + 22, 420, 30, green, 700);
+    });
+
+    text('กราฟรายได้รายวัน', 90, 530, 30, ink, 700);
+    box(90, 555, 1060, 355, '#ffffff');
+    const dayMap = new Map<string, number>();
+    transactions.forEach((tx) => dayMap.set(localDate(tx.createdAt), (dayMap.get(localDate(tx.createdAt)) || 0) + tx.totalAmount));
+    const days = [...dayMap.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-14);
+    const maxValue = Math.max(1, ...days.map(([, amount]) => amount));
+    const plotBottom = 835;
+    const slot = days.length ? 1000 / days.length : 1000;
+    days.forEach(([date, amount], i) => {
+      const barHeight = Math.max(8, amount / maxValue * 220);
+      const x = 120 + i * slot + slot * 0.25;
+      ctx.fillStyle = green;
+      ctx.fillRect(x, plotBottom - barHeight, Math.max(18, slot * 0.5), barHeight);
+      text(amount.toLocaleString('th-TH', {maximumFractionDigits: 0}), x - 8, plotBottom - barHeight - 12, 15, muted);
+      text(date.slice(5), x - 5, 870, 15, muted);
+    });
+
+    text('สรุปยอดตามช่องทางชำระเงิน', 90, 985, 30, ink, 700);
+    const paymentRows = (['cash', 'promptpay', 'split'] as const).map((method) => {
+      const subset = transactions.filter((tx) => tx.method === method);
+      return [getPaymentMethodLabel(method), subset.length, subset.reduce((sum, tx) => sum + tx.totalAmount, 0)];
+    });
+    const colX = [110, 600, 800];
+    text('ช่องทางชำระเงิน', colX[0], 1040, 21, green, 700);
+    text('จำนวนบิล', colX[1], 1040, 21, green, 700);
+    text('ยอดรับชำระ (บาท)', colX[2], 1040, 21, green, 700);
+    line(90, 1055, 1150, 1055);
+    paymentRows.forEach((row, i) => {
+      const y = 1105 + i * 58;
+      text(row[0], colX[0], y, 22);
+      text(row[1], colX[1], y, 22);
+      text(Number(row[2]).toLocaleString('th-TH', {minimumFractionDigits: 2}), colX[2], y, 22);
+      line(90, y + 20, 1150, y + 20);
+    });
+    text(settings.footerText || 'ขอบคุณที่ใช้บริการ', 620, 1630, 20, muted);
+  } else {
+    text('รายละเอียดประวัติบิล POS-7', 90, 112, 38, green, 700);
+    text(shopName, 90, 160, 25, ink, 700);
+    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate} · หน้า ${pageNumber}`, 90, 205, 20, muted);
+    line(90, 245, 1150, 245, green, 5);
+    const cols = [90, 300, 565, 830, 1030];
+    text('เลขที่บิล', cols[0], 305, 19, green, 700);
+    text('วันที่และเวลา', cols[1], 305, 19, green, 700);
+    text('ช่องทาง', cols[2], 305, 19, green, 700);
+    text('ยอดชำระ (บาท)', cols[3], 305, 19, green, 700);
+    line(90, 325, 1150, 325, green, 3);
+    detailRows.forEach((tx, i) => {
+      const y = 375 + i * 45;
+      text(tx.receiptNo, cols[0], y, 17);
+      text(formatThaiDateTime(tx.createdAt), cols[1], y, 16);
+      text(getPaymentMethodLabel(tx.method), cols[2], y, 17);
+      text(tx.totalAmount.toLocaleString('th-TH', {minimumFractionDigits: 2}), cols[3], y, 17);
+      line(90, y + 13, 1150, y + 13, '#e2e8f0', 1);
+    });
+    text(`จำนวนรายการในหน้านี้ ${detailRows.length}`, 90, 1640, 18, muted);
+  }
+  return canvas;
+}
+
+export async function openTransactionsPdf(
   transactions: Transaction[],
   settings: StoreSettings,
   fromDate: string,
   toDate: string,
   scope: ReportScope,
-): boolean {
-  const popup = window.open('', '_blank');
-  if (!popup) return false;
-  const summary = summarize(transactions);
-  const paymentRows = (['cash', 'promptpay', 'split'] as const).map((method) => {
-    const list = transactions.filter((tx) => tx.method === method);
-    return `<tr><td>${escapeHtml(getPaymentMethodLabel(method))}</td><td>${list.length}</td><td>${list.reduce((sum, tx) => sum + tx.totalAmount, 0).toLocaleString('th-TH', {minimumFractionDigits: 2})}</td></tr>`;
-  }).join('');
-  const detailRows = scope === 'all' ? transactions.map((tx) => `<tr><td>${escapeHtml(tx.receiptNo)}</td><td>${escapeHtml(formatThaiDateTime(tx.createdAt))}</td><td>${escapeHtml(getPaymentMethodLabel(tx.method))}</td><td class="num">${tx.totalAmount.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td></tr>`).join('') : '';
-  const logo = settings.headerLogoDataUrl ? `<img class="logo" src="${settings.headerLogoDataUrl}" />` : '';
-  const reportStoreName = (settings.storeName || '').trim();
-  const shopLine = reportStoreName && !/^ยินดีต้อนรับ/.test(reportStoreName) ? `<div><b>${escapeHtml(reportStoreName)}</b></div>` : '';
-  const dailyMap = new Map<string, number>();
-  transactions.forEach((tx) => dailyMap.set(localDate(tx.createdAt), (dailyMap.get(localDate(tx.createdAt)) || 0) + tx.totalAmount));
-  const dailyEntries = [...dailyMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  const maxDaily = Math.max(1, ...dailyEntries.map(([, value]) => value));
-  const chartBars = dailyEntries.map(([date, value]) => {
-    const height = Math.max(5, Math.round((value / maxDaily) * 150));
-    return `<div class="bar-wrap"><span class="bar-value">฿${value.toLocaleString('th-TH', {maximumFractionDigits: 0})}</span><div class="bar" style="height:${height}px"></div><span class="bar-label">${escapeHtml(date.slice(5))}</span></div>`;
-  }).join('');
-  popup.document.open();
-  popup.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>รายงาน POS-7</title>
-  <style>
-  @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Prompt,"Noto Sans Thai",Tahoma,sans-serif;color:#17202a;font-size:12px;margin:0}
-  header{display:flex;align-items:center;gap:14px;border-bottom:3px solid #00883d;padding-bottom:12px;margin-bottom:18px}.logo{width:64px;height:64px;object-fit:contain}
-  h1{font-size:22px;margin:0;color:#00883d}h2{font-size:15px;margin:22px 0 8px}.muted{color:#64748b}.meta{margin-top:5px}
-  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.card{border:1px solid #dbe4e8;border-radius:10px;padding:12px}.card b{display:block;font-size:18px;color:#00883d;margin-top:5px}.chart{display:flex;align-items:flex-end;gap:8px;min-height:205px;padding:18px 8px 4px;border:1px solid #dbe4e8;border-radius:10px;overflow-x:auto}.bar-wrap{min-width:42px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:180px}.bar{width:24px;max-width:80%;background:linear-gradient(180deg,#45d483,#00883d);border-radius:5px 5px 0 0;min-height:5px}.bar-value{font-size:9px;color:#475569;white-space:nowrap}.bar-label{font-size:9px;color:#64748b;white-space:nowrap}
-  table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #dbe4e8;padding:7px;text-align:left}th{background:#eaf7ef;color:#14532d}.num{text-align:right}
-  footer{margin-top:28px;text-align:center;color:#64748b;border-top:1px solid #dbe4e8;padding-top:10px}
-  @media print{button{display:none}}
-  </style></head><body>
-  <header>${logo}<div><h1>รายงานรายได้ POS-7</h1>${shopLine}<div class="meta muted">ช่วงวันที่ ${escapeHtml(fromDate)} ถึง ${escapeHtml(toDate)} · จัดทำ ${escapeHtml(new Date().toLocaleString('th-TH'))}</div></div></header>
-  <div class="cards"><div class="card">จำนวนบิล<b>${summary.count.toLocaleString('th-TH')}</b></div><div class="card">รายได้รวม<b>฿ ${summary.total.toLocaleString('th-TH',{minimumFractionDigits:2})}</b></div><div class="card">ยอดเงินสด + พร้อมเพย์<b>฿ ${(summary.cash + summary.qr).toLocaleString('th-TH',{minimumFractionDigits:2})}</b></div></div>
-  <h2>กราฟรายได้รายวัน</h2><div class="chart">${chartBars}</div>
-  <h2>สรุปยอดตามช่องทางชำระเงิน</h2><table><thead><tr><th>ช่องทาง</th><th>จำนวนบิล</th><th>ยอดรับชำระ (บาท)</th></tr></thead><tbody>${paymentRows}</tbody></table>
-  ${scope === 'all' ? `<h2>รายละเอียดประวัติบิล</h2><table><thead><tr><th>เลขที่บิล</th><th>วันที่และเวลา</th><th>ช่องทางชำระเงิน</th><th class="num">ยอดชำระ (บาท)</th></tr></thead><tbody>${detailRows}</tbody></table>` : ''}
-  <footer>${escapeHtml(settings.footerText || 'ขอบคุณที่ใช้บริการ')}</footer>
-  <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));</script></body></html>`);
-  popup.document.close();
-  return true;
+): Promise<boolean> {
+  try {
+    const sorted = [...transactions].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    const pdf = new jsPDF({orientation: 'portrait', unit: 'mm', format: 'a4', compress: true});
+    const pages: Array<() => Promise<HTMLCanvasElement>> = [
+      () => drawReportPage(sorted, settings, fromDate, toDate, 'summary'),
+    ];
+    if (scope === 'all') {
+      const pageSize = 28;
+      for (let i = 0; i < sorted.length; i += pageSize) {
+        const pageRows = sorted.slice(i, i + pageSize);
+        const pageNo = Math.floor(i / pageSize) + 1;
+        pages.push(() => drawReportPage(sorted, settings, fromDate, toDate, 'details', pageRows, pageNo));
+      }
+    }
+    for (let i = 0; i < pages.length; i++) {
+      if (i > 0) pdf.addPage('a4', 'portrait');
+      const pageCanvas = await pages[i]();
+      pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.88), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+    }
+    const dataUrl = pdf.output('datauristring');
+    const fileName = `POS-7-รายงานรายได้-${fromDate}-ถึง-${toDate}.pdf`;
+    return saveDataUrl(dataUrl, fileName, 'application/pdf');
+  } catch { return false; }
 }
