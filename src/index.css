@@ -912,3 +912,53 @@ body,
     min-height: 85px !important;
   }
 }
+
+
+/* Round 13: slightly taller compact payment shortcuts and keypad keys.
+   Keep the five shortcuts in one compact row; increase touch height only. */
+.app-shell-home .pos-payment-actions {
+  min-height: 54px !important;
+}
+.app-shell-home .pos-payment-actions > button {
+  min-height: 54px !important;
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+}
+.app-shell-home .pos-keypad {
+  grid-template-rows: repeat(4, minmax(54px, auto)) !important;
+  grid-auto-rows: minmax(54px, auto);
+}
+.app-shell-home .pos-keypad button {
+  min-height: 54px !important;
+}
+.app-shell-home .pos-keypad > div {
+  grid-template-rows: repeat(2, minmax(54px, auto));
+}
+.app-shell-home .pos-key-grab {
+  min-height: 112px !important;
+}
+
+/* Preserve compact proportions in a short split-screen pane. */
+@media (max-height: 460px) {
+  .app-shell-home .pos-payment-actions {
+    min-height: 44px !important;
+  }
+  .app-shell-home .pos-payment-actions > button {
+    min-height: 44px !important;
+    padding-top: 5px !important;
+    padding-bottom: 5px !important;
+  }
+  .app-shell-home .pos-keypad {
+    grid-template-rows: repeat(4, minmax(44px, auto)) !important;
+    grid-auto-rows: minmax(44px, auto);
+  }
+  .app-shell-home .pos-keypad button {
+    min-height: 44px !important;
+  }
+  .app-shell-home .pos-keypad > div {
+    grid-template-rows: repeat(2, minmax(44px, auto));
+  }
+  .app-shell-home .pos-key-grab {
+    min-height: 92px !important;
+  }
+}
