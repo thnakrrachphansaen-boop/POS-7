@@ -24,6 +24,7 @@ on:
       - fix/pos7-amount-frame-keypad-qr-safe-area-round21
       - fix/pos7-amount-menu-driver-safe-area-round22
       - feat/pos7-launch-icon-animation-round23
+      - fix/pos7-home-video-fill-frame-round24
   workflow_dispatch:
 
 permissions:
@@ -261,3 +262,5 @@ jobs:
 # Round 22 workflow trigger refresh
 
 # Round 23 launch animation build trigger
+
+# Round 24: trigger build for full-frame home video player fix
