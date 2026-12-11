@@ -95,11 +95,17 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const cashShort = isCashEmpty || cashReceived < currentTotal;
   const changeAmount = cashShort ? 0 : Math.round((cashReceived - currentTotal) * 100) / 100;
 
+  const isSplitCashEmpty = splitCashInput.trim() === '';
   const splitCashVal = Math.max(0, parseFloat(splitCashInput) || 0);
-  const splitCashValid = splitCashVal > 0 && splitCashVal < currentTotal;
+  const splitCashApplied = Math.min(splitCashVal, currentTotal);
+  const splitCashValid = !isSplitCashEmpty && splitCashVal > 0;
   const splitQrRemaining = Math.max(
     0,
-    Math.round((currentTotal - Math.min(splitCashVal, currentTotal)) * 100) / 100,
+    Math.round((currentTotal - splitCashApplied) * 100) / 100,
+  );
+  const splitChangeAmount = Math.max(
+    0,
+    Math.round((splitCashVal - currentTotal) * 100) / 100,
   );
 
   const showFeedback = (msg: string) => {
@@ -145,9 +151,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     const tx = onComplete({
       method: 'split',
       cashReceived: splitCashVal,
-      changeAmount: 0,
+      changeAmount: splitChangeAmount,
       qrAmount: splitQrRemaining,
-      cashPart: splitCashVal,
+      cashPart: splitCashApplied,
       note: note.trim() || undefined,
     });
     setCompletedTx(tx);
@@ -525,7 +531,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                     </span>
                   </div>
                 )}
-                {completedTx.method === 'cash' && (
+                {(completedTx.method === 'cash' || completedTx.method === 'split') && (
                   <>
                     <div className="flex justify-between text-xs">
                       <span className="text-slate-500">รับเงินสดมา</span>
@@ -874,17 +880,74 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               {/* Method 3: Split (Cash + PromptPay QR) */}
               {method === 'split' && (
                 <div className="space-y-4">
+                  {/* Split Cash Verification: mirrors the Cash method summary frame */}
+                  <div
+                    className={`rounded-2xl border-2 p-3.5 sm:p-4 space-y-3 ${
+                      isSplitCashEmpty
+                        ? 'bg-slate-50 border-slate-200'
+                        : splitQrRemaining > 0
+                          ? 'bg-violet-50/70 border-violet-300'
+                          : 'bg-[#EAFBF1]/80 border-[#00B14F]/45'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs sm:text-sm font-display font-bold text-slate-600 border-b border-slate-200/80 pb-2">
+                      <span>ตรวจสอบยอดรับเงินสดและยอดชำระ</span>
+                      <span className="font-mono-tabular text-slate-900 whitespace-nowrap">
+                        ยอดชำระ {formatBaht(totalAmount)}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                      <div className="rounded-xl bg-white border border-slate-200 p-3 flex flex-col justify-between shadow-2xs">
+                        <span className="text-xs sm:text-sm font-display font-bold text-slate-600">
+                          จำนวนเงินสดที่รับมา
+                        </span>
+                        <span className="font-mono-tabular font-black text-2xl sm:text-3xl text-[#1A1D1F] tabular-nums mt-1 text-right truncate">
+                          {isSplitCashEmpty ? '—' : formatBaht(splitCashVal)}
+                        </span>
+                      </div>
+                      <div
+                        className={`rounded-xl border p-3 flex flex-col justify-between shadow-2xs ${
+                          isSplitCashEmpty
+                            ? 'bg-white border-slate-200 text-slate-500'
+                            : splitQrRemaining > 0
+                              ? 'bg-violet-100 border-violet-300 text-violet-800'
+                              : 'bg-emerald-600 border-emerald-700 text-white'
+                        }`}
+                      >
+                        <span className={`text-xs sm:text-sm font-display font-bold ${
+                          isSplitCashEmpty
+                            ? 'text-slate-600'
+                            : splitQrRemaining > 0
+                              ? 'text-violet-800'
+                              : 'text-emerald-50'
+                        }`}>
+                          {isSplitCashEmpty ? 'ยอดคงเหลือ QR / เงินทอน' : splitQrRemaining > 0 ? 'ยอดคงเหลือสแกน QR' : 'เงินทอนลูกค้า'}
+                        </span>
+                        <span className="font-mono-tabular font-black text-2xl sm:text-3xl tabular-nums mt-1 text-right truncate">
+                          {isSplitCashEmpty ? '—' : splitQrRemaining > 0 ? formatBaht(splitQrRemaining) : formatBaht(splitChangeAmount)}
+                        </span>
+                      </div>
+                    </div>
+                    {!isSplitCashEmpty && (
+                      <p className={`text-xs sm:text-sm font-display font-bold text-center ${
+                        splitQrRemaining > 0 ? 'text-violet-800' : 'text-[#00883D]'
+                      }`}>
+                        {splitQrRemaining > 0
+                          ? `เงินสด ${formatBaht(splitCashApplied)} + QR ${formatBaht(splitQrRemaining)} = ยอดชำระ ${formatBaht(totalAmount)}`
+                          : `รับเงินสด ${formatBaht(splitCashVal)} − ยอดชำระ ${formatBaht(totalAmount)} = ทอน ${formatBaht(splitChangeAmount)}`}
+                      </p>
+                    )}
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
                       <label className="block text-sm font-display font-bold text-slate-800 mb-1.5">
-                        1. จ่ายด้วยเงินสด (บาท)
+                        1. จ่ายด้วยเงินสด (บาท) — จำนวนเงินที่รับมา
                       </label>
                       <input
                         type="number"
                         inputMode="decimal"
                         step="0.01"
                         min="0"
-                        max={totalAmount}
                         value={splitCashInput}
                         onChange={(e) => setSplitCashInput(e.target.value)}
                         className="w-full h-13 px-3 rounded-xl bg-white border border-slate-300 font-mono-tabular font-black text-2xl text-right text-[#1A1D1F] focus:outline-none focus:border-[#00B14F]"
@@ -927,9 +990,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
                   {!splitCashValid ? (
                     <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 text-center">
-                      กรุณาระบุยอดเงินสดมากกว่า 0 และน้อยกว่ายอดรวม ({formatBaht(totalAmount)}) เพื่อสร้าง QR สำหรับยอดที่เหลือ
+                      กรุณากรอกจำนวนเงินสดที่รับมา เพื่อคำนวณยอดคงเหลือ QR พร้อมเพย์
                     </div>
-                  ) : (
+                  ) : splitQrRemaining > 0 ? (
                     <div className="flex flex-col items-center pt-1 space-y-2">
                       <PromptPayQr
                         promptPayId={settings.promptPayId}
@@ -970,6 +1033,11 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                           <span>แชร์ QR</span>
                         </button>
                       </div>
+                    </div>
+                  ) : (
+                    <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-800 text-center font-bold">
+                      รับเงินสดครบยอดแล้ว ไม่ต้องสแกน QR พร้อมเพย์
+                      {splitChangeAmount > 0 && <div className="mt-1">กรุณาทอนเงิน {formatBaht(splitChangeAmount)}</div>}
                     </div>
                   )}
 
