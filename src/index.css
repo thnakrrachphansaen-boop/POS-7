@@ -1171,3 +1171,32 @@ html { font-size: calc(16px * var(--app-font-scale, 1)); }
   }
   .app-shell-home .pos-key-grab { min-height: 96px !important; }
 }
+
+
+/* Round 22: a small additional reduction to the home payment menu height. */
+.app-shell-home .pos-payment-actions > button {
+  min-height: 32px !important;
+  padding-top: 1px !important;
+  padding-bottom: 1px !important;
+}
+@media (max-height: 460px) {
+  .app-shell-home .pos-payment-actions > button {
+    min-height: 30px !important;
+    padding-top: 1px !important;
+    padding-bottom: 1px !important;
+  }
+}
+
+/* Reserve Android status-bar space for every payment method, including cash. */
+.payment-modal-safe-area {
+  padding-top: max(24px, env(safe-area-inset-top, 24px)) !important;
+}
+.payment-modal-safe-area-panel {
+  height: calc(100dvh - max(24px, env(safe-area-inset-top, 24px))) !important;
+}
+@media (min-width: 640px) {
+  .payment-modal-safe-area-panel {
+    height: auto !important;
+    max-height: 96vh;
+  }
+}
