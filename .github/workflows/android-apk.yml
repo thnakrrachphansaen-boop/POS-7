@@ -22,6 +22,7 @@ on:
       - fix/pos7-balanced-amount-keypad-payment-themes-round19
       - fix/pos7-driver-bar-keypad-theme-round20
       - fix/pos7-amount-frame-keypad-qr-safe-area-round21
+      - fix/pos7-amount-menu-driver-safe-area-round22
   workflow_dispatch:
 
 permissions:
