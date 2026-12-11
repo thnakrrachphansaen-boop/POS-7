@@ -319,9 +319,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     >
       <div
         ref={modalRef}
-        className={`w-full sm:max-w-xl bg-white ${isQrShowing ? "h-[calc(100dvh-max(24px,env(safe-area-inset-top,24px)))]" : "h-dvh"} sm:h-auto sm:max-h-[96vh] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col relative transition-all ${
+        className={`w-full sm:max-w-xl bg-white h-dvh sm:h-auto sm:max-h-[96vh] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col relative transition-all ${
           isClosingEffect ? 'animate-modal-exit' : ''
         }`}
+        style={isQrShowing ? { height: "calc(100dvh - max(24px, env(safe-area-inset-top, 24px)))" } : undefined}
       >
         {/* Top Brand Green Bar */}
         <div className="h-1.5 w-full bg-[#00B14F] shrink-0" />
