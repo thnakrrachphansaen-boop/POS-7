@@ -12,6 +12,7 @@ on:
       - fix/pos7-back-exit-split-ui-round9
       - fix/pos7-split-screen-fixed-full-ui-round10
       - fix/pos7-split-screen-flex-scroll-round11
+      - fix/pos7-fullscreen-html-layout-round12
   workflow_dispatch:
 
 permissions:
