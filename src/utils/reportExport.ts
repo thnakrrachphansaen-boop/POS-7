@@ -226,7 +226,10 @@ async function drawReportPage(
       text(Number(row[2]).toLocaleString('th-TH', {minimumFractionDigits: 2}), colX[2], y, 22);
       line(90, y + 20, 1150, y + 20);
     });
-    text(settings.footerText || 'ขอบคุณที่ใช้บริการ', 620, 1630, 20, muted);
+    ctx.save();
+    ctx.textAlign = 'center';
+    text('#POS-7', canvas.width / 2, 1630, 22, muted, 700);
+    ctx.restore();
   } else {
     const driverName = settings.driverName?.trim() || '';
     text('รายละเอียดประวัติบิล POS-7', 90, 112, 38, green, 700);

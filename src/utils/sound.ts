@@ -62,20 +62,19 @@ export function playSuccessChime(enabled: boolean): void {
   if (!ctx) return;
 
   try {
-    // Two warm, separated notes distinguish a completed save from the short action/keypad beeps.
-    const notes = [{frequency: 660, offset: 0}, {frequency: 880, offset: 0.16}];
-    notes.forEach(({frequency, offset}) => {
+    const notes = [880, 1174.66, 1567.98];
+    notes.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      const start = ctx.currentTime + offset;
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(frequency, start);
-      gain.gain.setValueAtTime(0.07, start);
-      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+      const start = ctx.currentTime + idx * 0.07;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.08, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + 0.22);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(start);
-      osc.stop(start + 0.3);
+      osc.stop(start + 0.24);
     });
   } catch {
     // Ignore audio context errors
