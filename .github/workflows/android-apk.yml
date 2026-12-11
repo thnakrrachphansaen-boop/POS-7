@@ -10,6 +10,7 @@ on:
       - fix/pos7-round8-home-viewport-label-margins
       - fix/pos7-final-fit-portrait-label-scale
       - fix/pos7-back-exit-split-ui-round9
+      - fix/pos7-split-screen-fixed-full-ui-round10
   workflow_dispatch:
 
 permissions:
