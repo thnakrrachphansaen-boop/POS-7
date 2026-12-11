@@ -272,3 +272,5 @@ jobs:
 # Round 24 white-edge removal build refresh
 
 # Round 28: trigger Android APK build for full-height video frame fix.
+
+# Trigger Android APK build for marquee bottom alignment fix.
