@@ -767,25 +767,25 @@ body,
 
 .app-shell-home .home-workspace {
   display: flex;
-  flex: 1 0 auto !important;
+  flex: 1 1 0% !important;
   width: 100%;
   min-width: 0;
-  min-height: 100%;
-  height: auto !important;
-  overflow: visible !important;
+  min-height: 0;
+  height: 100% !important;
+  overflow: hidden !important;
 }
 
 .app-shell-home .pos-home-grid {
   display: grid;
-  flex: 1 0 auto;
+  flex: 1 1 0%;
   width: 100%;
   min-width: 0;
-  min-height: 100%;
-  height: auto !important;
+  min-height: 0;
+  height: 100% !important;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto !important;
+  grid-template-rows: minmax(110px, 0.72fr) minmax(0, 1.28fr) !important;
   align-content: stretch;
-  gap: 10px;
+  gap: 8px;
 }
 
 .app-shell-home .pos-banner-column,
@@ -836,16 +836,16 @@ body,
 
 .app-shell-home .pos-keypad {
   display: grid;
-  flex: 0 0 auto !important;
+  flex: 1 1 0% !important;
   min-height: 0;
-  grid-template-rows: repeat(4, minmax(48px, auto)) !important;
-  grid-auto-rows: minmax(48px, auto);
-  gap: 8px !important;
+  grid-template-rows: repeat(4, minmax(0, 1fr)) !important;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 6px !important;
 }
 
 .app-shell-home .pos-keypad button {
-  height: auto !important;
-  min-height: 48px !important;
+  height: 100% !important;
+  min-height: 0 !important;
   max-height: none !important;
 }
 
