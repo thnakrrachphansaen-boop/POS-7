@@ -393,7 +393,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
 
     return (
       <div
-        className={`w-full overflow-hidden select-none ${marqueePaddingClass} ${marqueeBgClass} ${positionClass}`}
+        className={`w-full overflow-hidden select-none ${marqueePaddingClass} ${marqueeBgClass} ${positionClass} ${positionClass ? "video-overlay" : ""}`}
         aria-live="off"
       >
         {media.marqueeStyle === 'scroll' || media.marqueeStyle === 'scroll-right' ? (
@@ -475,7 +475,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
       {media.marqueePosition === 'top' && renderMarqueeBar()}
 
       <div
-        className={`relative isolate w-full overflow-hidden bg-slate-900 ${
+        className={`video-frame relative isolate w-full overflow-hidden bg-slate-900 ${
           compact ? 'aspect-[21/9] min-h-[155px]' : 'aspect-[16/8.2] min-h-[168px]'
         }`}
       >
