@@ -20,6 +20,7 @@ import type {
   VideoSourceType,
 } from './types/pos';
 import {formatThaiDateTime, generateReceiptNo} from './utils/format';
+import {downloadCanvasImage, generatePromptPayCardCanvas} from './utils/slipGenerator';
 import {
   clearUploadedVideo,
   getUploadedVideo,
@@ -452,19 +453,17 @@ export default function App() {
     });
   };
 
-  const handleSaveQuickQr = () => {
-    const canvas = document.querySelector('[aria-label="QR พร้อมเพย์"] canvas') as HTMLCanvasElement | null;
-    if (!canvas) return;
+  const handleSaveQuickQr = async () => {
     try {
-      const dataUrl = canvas.toDataURL('image/png');
-      const bridge = (window as any).POS7FileBridge;
-      if (typeof bridge?.savePng === 'function' && bridge.savePng(dataUrl, 'POS-7-PromptPay-QR.png')) return;
-      const link = document.createElement('a');
-      link.href = dataUrl;
-      link.download = 'POS-7-PromptPay-QR.png';
-      link.click();
+      const card = await generatePromptPayCardCanvas(settings.promptPayId, 0, settings);
+      if (!card) {
+        setTopNotice('ไม่สามารถสร้างภาพ QR พร้อมข้อมูลการตั้งค่าได้');
+        return;
+      }
+      const saved = await downloadCanvasImage(card, 'POS-7-PromptPay-Display.png');
+      setTopNotice(saved ? 'บันทึกภาพ QR พร้อมข้อมูลการตั้งค่าเรียบร้อยแล้ว' : 'บันทึกภาพ QR ไม่สำเร็จ กรุณาลองใหม่');
     } catch {
-      // Leave the QR visible if this device does not allow image export.
+      setTopNotice('เกิดข้อผิดพลาดในการบันทึกภาพ QR');
     }
   };
 
@@ -710,7 +709,7 @@ export default function App() {
               </div>
             </div>
             <button type="button" onClick={handleSaveQuickQr} className="w-full h-12 rounded-xl bg-gradient-to-r from-[#00883D] to-[#00B14F] text-white font-display font-bold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.99]">
-              <Download className="w-4 h-4" /> บันทึกภาพ QR ลงใน Downloads
+              <Download className="w-4 h-4" /> บันทึกภาพ QR
             </button>
           </div>
         </div>
