@@ -163,20 +163,20 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
 
       {/* Right / Main Register Column: Amount Display + Swapped Ergonomic Keypad + Direct Pay Actions */}
       <div className="pos-main-column lg:col-span-6 flex flex-col gap-2.5 min-h-0">
-        <div className="w-full min-h-[124px] sm:min-h-[148px] rounded-2xl overflow-hidden border-2 border-[#00B14F] bg-white shadow-sm flex flex-col justify-center">
-          <div className="bg-[#00B14F] px-4 py-2 sm:py-2.5 flex items-center justify-center">
+        <div className="w-full rounded-2xl overflow-hidden border-2 border-[#00B14F] bg-white shadow-xs">
+          <div className="bg-[#00B14F] px-4 py-1.5 flex items-center justify-center">
             <h2 className="font-display font-extrabold text-base sm:text-lg text-white tracking-wide text-center">
               ยอดที่ต้องชำระ
             </h2>
           </div>
 
-          <div className="flex-1 px-4 py-4 sm:py-5 flex flex-col items-center justify-center bg-white">
+          <div className="px-4 py-2 sm:py-3 flex flex-col items-center justify-center bg-white">
             <div className="flex items-baseline justify-center gap-1.5 sm:gap-2 w-full min-w-0 overflow-hidden">
-              <span className="font-display font-black text-[clamp(1.5rem,6vw,3rem)] text-[#00B14F] select-none shrink-0">
+              <span className="font-display font-black text-[clamp(1.8rem,6.8vw,3.4rem)] text-[#00B14F] select-none shrink-0">
                 ฿
               </span>
               <span
-                className="flex-1 min-w-0 font-display font-black text-[clamp(1.55rem,7.8vw,3.5rem)] text-[#1A1D1F] tabular-nums tracking-tight text-center whitespace-nowrap"
+                className="flex-1 min-w-0 font-display font-black text-[clamp(1.8rem,8.6vw,3.9rem)] text-[#1A1D1F] tabular-nums tracking-tight text-center whitespace-nowrap"
                 data-testid="amount-display"
               >
                 {formatBaht(totalDue, false)}
