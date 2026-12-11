@@ -114,19 +114,30 @@ export function openTransactionsPdf(
   }).join('');
   const detailRows = scope === 'all' ? transactions.map((tx) => `<tr><td>${escapeHtml(tx.receiptNo)}</td><td>${escapeHtml(formatThaiDateTime(tx.createdAt))}</td><td>${escapeHtml(getPaymentMethodLabel(tx.method))}</td><td class="num">${tx.totalAmount.toLocaleString('th-TH', {minimumFractionDigits: 2})}</td></tr>`).join('') : '';
   const logo = settings.headerLogoDataUrl ? `<img class="logo" src="${settings.headerLogoDataUrl}" />` : '';
+  const reportStoreName = (settings.storeName || '').trim();
+  const shopLine = reportStoreName && !/^ยินดีต้อนรับ/.test(reportStoreName) ? `<div><b>${escapeHtml(reportStoreName)}</b></div>` : '';
+  const dailyMap = new Map<string, number>();
+  transactions.forEach((tx) => dailyMap.set(localDate(tx.createdAt), (dailyMap.get(localDate(tx.createdAt)) || 0) + tx.totalAmount));
+  const dailyEntries = [...dailyMap.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  const maxDaily = Math.max(1, ...dailyEntries.map(([, value]) => value));
+  const chartBars = dailyEntries.map(([date, value]) => {
+    const height = Math.max(5, Math.round((value / maxDaily) * 150));
+    return `<div class="bar-wrap"><span class="bar-value">฿${value.toLocaleString('th-TH', {maximumFractionDigits: 0})}</span><div class="bar" style="height:${height}px"></div><span class="bar-label">${escapeHtml(date.slice(5))}</span></div>`;
+  }).join('');
   popup.document.open();
   popup.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>รายงาน POS-7</title>
   <style>
   @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Prompt,"Noto Sans Thai",Tahoma,sans-serif;color:#17202a;font-size:12px;margin:0}
   header{display:flex;align-items:center;gap:14px;border-bottom:3px solid #00883d;padding-bottom:12px;margin-bottom:18px}.logo{width:64px;height:64px;object-fit:contain}
   h1{font-size:22px;margin:0;color:#00883d}h2{font-size:15px;margin:22px 0 8px}.muted{color:#64748b}.meta{margin-top:5px}
-  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.card{border:1px solid #dbe4e8;border-radius:10px;padding:12px}.card b{display:block;font-size:18px;color:#00883d;margin-top:5px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.card{border:1px solid #dbe4e8;border-radius:10px;padding:12px}.card b{display:block;font-size:18px;color:#00883d;margin-top:5px}.chart{display:flex;align-items:flex-end;gap:8px;min-height:205px;padding:18px 8px 4px;border:1px solid #dbe4e8;border-radius:10px;overflow-x:auto}.bar-wrap{min-width:42px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:180px}.bar{width:24px;max-width:80%;background:linear-gradient(180deg,#45d483,#00883d);border-radius:5px 5px 0 0;min-height:5px}.bar-value{font-size:9px;color:#475569;white-space:nowrap}.bar-label{font-size:9px;color:#64748b;white-space:nowrap}
   table{width:100%;border-collapse:collapse;margin-top:8px}th,td{border:1px solid #dbe4e8;padding:7px;text-align:left}th{background:#eaf7ef;color:#14532d}.num{text-align:right}
   footer{margin-top:28px;text-align:center;color:#64748b;border-top:1px solid #dbe4e8;padding-top:10px}
   @media print{button{display:none}}
   </style></head><body>
-  <header>${logo}<div><h1>รายงานรายได้ POS-7</h1><div><b>${escapeHtml(settings.storeName)}</b></div><div class="meta muted">ช่วงวันที่ ${escapeHtml(fromDate)} ถึง ${escapeHtml(toDate)} · จัดทำ ${escapeHtml(new Date().toLocaleString('th-TH'))}</div></div></header>
+  <header>${logo}<div><h1>รายงานรายได้ POS-7</h1>${shopLine}<div class="meta muted">ช่วงวันที่ ${escapeHtml(fromDate)} ถึง ${escapeHtml(toDate)} · จัดทำ ${escapeHtml(new Date().toLocaleString('th-TH'))}</div></div></header>
   <div class="cards"><div class="card">จำนวนบิล<b>${summary.count.toLocaleString('th-TH')}</b></div><div class="card">รายได้รวม<b>฿ ${summary.total.toLocaleString('th-TH',{minimumFractionDigits:2})}</b></div><div class="card">ยอดเงินสด + พร้อมเพย์<b>฿ ${(summary.cash + summary.qr).toLocaleString('th-TH',{minimumFractionDigits:2})}</b></div></div>
+  <h2>กราฟรายได้รายวัน</h2><div class="chart">${chartBars}</div>
   <h2>สรุปยอดตามช่องทางชำระเงิน</h2><table><thead><tr><th>ช่องทาง</th><th>จำนวนบิล</th><th>ยอดรับชำระ (บาท)</th></tr></thead><tbody>${paymentRows}</tbody></table>
   ${scope === 'all' ? `<h2>รายละเอียดประวัติบิล</h2><table><thead><tr><th>เลขที่บิล</th><th>วันที่และเวลา</th><th>ช่องทางชำระเงิน</th><th class="num">ยอดชำระ (บาท)</th></tr></thead><tbody>${detailRows}</tbody></table>` : ''}
   <footer>${escapeHtml(settings.footerText || 'ขอบคุณที่ใช้บริการ')}</footer>
