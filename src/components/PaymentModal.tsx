@@ -350,7 +350,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             </div>
 
             <div className="flex flex-col items-start justify-center min-w-0">
-              <p className="font-display font-extrabold text-sm sm:text-base text-[#1A1D1F] leading-snug truncate max-w-full">
+              <p className="font-display font-extrabold text-sm sm:text-base text-[#1A1D1F] leading-snug max-w-full whitespace-normal break-words">
                 {driverName}
               </p>
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -365,17 +365,21 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                   {formatThaiDateTime(now)}
                 </time>
               </div>
+              <div className="mt-1 max-w-full text-left">
+                <p className="font-display font-black text-xs sm:text-sm text-[#00883D] leading-tight whitespace-normal break-words">{welcomeText}</p>
+                <p className="font-display text-[10px] sm:text-xs text-slate-500 leading-tight whitespace-normal break-words">{welcomeSub}</p>
+              </div>
             </div>
           </div>
 
-          {/* Right: Total Amount Badge + Welcome Greeting + Close Button */}
+          {/* Right: Total Amount Badge + Close Button */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {!completedTx && (
               <div className="flex flex-col items-end text-right">
                 <span className="text-[10px] font-display font-semibold text-slate-500 leading-none">
                   ยอดชำระ
                 </span>
-                <span className="font-mono-tabular font-black text-lg sm:text-xl text-[#00883D] leading-tight whitespace-nowrap tabular-nums min-w-max">
+                <span className="font-mono-tabular font-black text-lg sm:text-xl text-[#00883D] leading-tight whitespace-nowrap tabular-nums" style={Math.floor(Math.abs(totalAmount)).toString().length > 3 ? {fontSize: "clamp(0.85rem, 3.8vw, 1.1rem)"} : undefined}>
                   {formatBaht(totalAmount)}
                 </span>
               </div>
