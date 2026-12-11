@@ -403,12 +403,12 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
             }`}
           >
             <span
-              className={`font-display tracking-wide pr-12 ${marqueeTextSizeClass} ${blinkActiveClass}`}
+              className={`video-overlay-text font-display tracking-wide pr-12 ${marqueeTextSizeClass} ${blinkActiveClass}`}
             >
               {text}
             </span>
             <span
-              className={`font-display tracking-wide pr-12 ${marqueeTextSizeClass} ${blinkActiveClass}`}
+              className={`video-overlay-text font-display tracking-wide pr-12 ${marqueeTextSizeClass} ${blinkActiveClass}`}
               aria-hidden="true"
             >
               {text}
@@ -442,7 +442,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
           </div>
         ) : media.marqueeStyle === 'blink' ? (
           <div
-            className={`text-center font-display truncate ${marqueeTextSizeClass} ${
+            className={`video-overlay-text text-center font-display truncate ${marqueeTextSizeClass} ${
               isPlaying ? `animate-marquee-blink-${marqueeSpeedKey}` : ''
             }`}
           >
@@ -450,7 +450,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
           </div>
         ) : media.marqueeStyle === 'fade' ? (
           <div
-            className={`text-center font-display truncate ${marqueeTextSizeClass} ${
+            className={`video-overlay-text text-center font-display truncate ${marqueeTextSizeClass} ${
               isPlaying ? 'animate-fade-cycle' : ''
             } ${blinkActiveClass}`}
           >
@@ -458,7 +458,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
           </div>
         ) : (
           <div
-            className={`text-center font-display truncate ${marqueeTextSizeClass} ${blinkActiveClass}`}
+            className={`video-overlay-text text-center font-display truncate ${marqueeTextSizeClass} ${blinkActiveClass}`}
           >
             {text}
           </div>
