@@ -33,21 +33,12 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
   onOpenHistory,
 }) => {
   const [inputStr, setInputStr] = useState<string>('0');
-  const themeColors: Record<AppThemeId, {start: string; end: string}> = {
-    green: {start: '#006B35', end: '#45D483'},
-    blue: {start: '#064A91', end: '#49B9E8'},
-    orange: {start: '#A94312', end: '#FFB45C'},
-    purple: {start: '#5830A0', end: '#B98AF5'},
-    teal: {start: '#006D77', end: '#48C6C2'},
-    red: {start: '#9B1C31', end: '#F26A78'},
-    gold: {start: '#8C5A00', end: '#F5C451'},
-    graphite: {start: '#263238', end: '#78909C'},
-  };
-  const activeTheme = themeColors[themeId] || themeColors.green;
-  const paymentActionStyle: React.CSSProperties = {
-    background: `linear-gradient(135deg, ${activeTheme.start}, ${activeTheme.end})`,
-    borderColor: activeTheme.start,
-  };
+  // Keep each action's original identity color, independent of the selected app theme.
+  const cashActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #047857 0%, #34D399 100%)', borderColor: '#047857'};
+  const qrActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #0052A5 0%, #3B82F6 100%)', borderColor: '#003F80'};
+  const splitActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #6D28D9 0%, #A78BFA 100%)', borderColor: '#5B21B6'};
+  const calculatorActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #7C3AED 0%, #C4B5FD 100%)', borderColor: '#6D28D9'};
+  const printerActionStyle: React.CSSProperties = {background: 'linear-gradient(135deg, #EA580C 0%, #FDBA74 100%)', borderColor: '#C2410C'};
 
   useEffect(() => {
     if (resetSignal > 0) {
@@ -128,7 +119,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
   }, [handleDigit, handleBackspace, handleClear, onCheckout, totalDue]);
 
   return (
-    <div className="pos-home-grid w-full grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-stretch">
+    <div data-selected-theme={themeId} className="pos-home-grid w-full grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-5 items-stretch">
       {/* Left / Top Column: Video Banner + Desktop Recent Transactions */}
       <div className="pos-banner-column lg:col-span-6 flex flex-col gap-3 lg:gap-4 min-h-0">
         <div className="pos-media-banner min-h-0">
@@ -208,7 +199,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             type="button"
             disabled={totalDue <= 0}
             onClick={() => { playKeypadBeep(soundEnabled); onCheckout(totalDue, 'cash'); }}
-            style={paymentActionStyle}
+            style={cashActionStyle}
             className="h-full min-h-[clamp(40px,5dvh,50px)] w-full min-w-0 rounded-xl border text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-all hover:brightness-105 active:brightness-95"
           >
             <Banknote className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
@@ -220,7 +211,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             type="button"
             disabled={totalDue <= 0}
             onClick={() => { playKeypadBeep(soundEnabled); onCheckout(totalDue, 'promptpay'); }}
-            style={paymentActionStyle}
+            style={qrActionStyle}
             className="h-full min-h-[clamp(40px,5dvh,50px)] w-full min-w-0 rounded-xl border text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-all hover:brightness-105 active:brightness-95"
           >
             <QrCode className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
@@ -232,7 +223,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
             type="button"
             disabled={totalDue <= 0}
             onClick={() => { playKeypadBeep(soundEnabled); onCheckout(totalDue, 'split'); }}
-            style={paymentActionStyle}
+            style={splitActionStyle}
             className="h-full min-h-[clamp(40px,5dvh,50px)] w-full min-w-0 rounded-xl border text-white flex flex-col items-center justify-center gap-0.5 disabled:opacity-45 shadow-xs pos-key cursor-pointer px-1 transition-all hover:brightness-105 active:brightness-95"
           >
             <Split className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
@@ -243,7 +234,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
           <button
             type="button"
             onClick={() => { playKeypadBeep(soundEnabled); onOpenCalculator(); }}
-            style={paymentActionStyle}
+            style={calculatorActionStyle}
             className="h-full min-h-[clamp(40px,5dvh,50px)] w-full min-w-0 rounded-xl border text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-all hover:brightness-105 active:brightness-95"
           >
             <CalculatorIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
@@ -254,7 +245,7 @@ export const PosTerminal: React.FC<PosTerminalProps> = ({
           <button
             type="button"
             onClick={() => { playKeypadBeep(soundEnabled); onOpenOrderLabel(); }}
-            style={paymentActionStyle}
+            style={printerActionStyle}
             className="h-full min-h-[clamp(40px,5dvh,50px)] w-full min-w-0 rounded-xl border text-white flex flex-col items-center justify-center gap-0.5 shadow-xs pos-key cursor-pointer px-1 transition-all hover:brightness-105 active:brightness-95"
           >
             <Printer className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white shrink-0" />
