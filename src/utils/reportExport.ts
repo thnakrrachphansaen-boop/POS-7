@@ -32,6 +32,7 @@ export function exportTransactionsXlsx(
   scope: ReportScope,
 ): void {
   const wb = XLSX.utils.book_new();
+  wb.Props = {Title: 'รายงานบัญชี POS-7', Subject: 'รายได้และประวัติบิล', Author: settings.storeName || 'POS-7'};
   const rows = [...transactions].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   const details = [
     ['เลขที่บิล', 'วันที่', 'เวลา', 'วันที่และเวลา', 'ช่องทางชำระเงิน', 'ยอดชำระรวม (บาท)', 'เงินสด (บาท)', 'พร้อมเพย์ (บาท)', 'รับเงินสด (บาท)', 'เงินทอน (บาท)', 'หมายเหตุ'],
@@ -64,7 +65,7 @@ export function exportTransactionsXlsx(
       const subset = rows.filter((tx) => tx.method === method);
       return [getPaymentMethodLabel(method), subset.length, money(subset.reduce((sum, tx) => sum + tx.totalAmount, 0))];
     })];
-  const addTotalFormula = (data: (string | number)[][], sheet: XLSX.WorkSheet, totalRow: number) => {
+  const addTotalFormula = (data: (string | number)[][], sheet: XLSX.WorkSheet) => {
     if (data.length <= 1) return;
     const last = data.length;
     for (const col of ['B', 'C', 'D', 'E']) {
@@ -72,14 +73,15 @@ export function exportTransactionsXlsx(
       sheet[cell] = {t: col === 'B' ? 'n' : 'n', f: `SUM(${col}2:${col}${last})`};
     }
     data.push(['รวมทั้งหมด']);
+    sheet[`A${last + 1}`] = {t: 's', v: 'รวมทั้งหมด'};
     sheet['!ref'] = XLSX.utils.encode_range({s: {r: 0, c: 0}, e: {r: last, c: data[0].length - 1}});
   };
   const dailySheet = XLSX.utils.aoa_to_sheet(daily);
-  addTotalFormula(daily, dailySheet, daily.length);
+  addTotalFormula(daily, dailySheet);
   dailySheet['!cols'] = [{wch: 16}, {wch: 14}, {wch: 20}, {wch: 18}, {wch: 20}];
   XLSX.utils.book_append_sheet(wb, dailySheet, 'สรุปรายวัน');
   const monthlySheet = XLSX.utils.aoa_to_sheet(monthly);
-  addTotalFormula(monthly, monthlySheet, monthly.length);
+  addTotalFormula(monthly, monthlySheet);
   monthlySheet['!cols'] = [{wch: 14}, {wch: 14}, {wch: 20}, {wch: 18}, {wch: 20}];
   XLSX.utils.book_append_sheet(wb, monthlySheet, 'สรุปรายเดือน');
   const paymentSheet = XLSX.utils.aoa_to_sheet(payment);
