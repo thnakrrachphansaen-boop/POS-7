@@ -202,6 +202,37 @@ export default function App() {
     const timer = window.setTimeout(() => setTopNotice(null), 2600);
     return () => window.clearTimeout(timer);
   }, [topNotice]);
+  // Read incoming K PLUS notification events from the Android native bridge.
+  // A matching amount is reported for manual verification; notifications never auto-complete a sale.
+  useEffect(() => {
+    const bridge = (window as any).POS7FileBridge;
+    if (typeof bridge?.consumeKPlusPaymentEvent !== 'function') return;
+    const pollKPlus = () => {
+      try {
+        const raw = bridge.consumeKPlusPaymentEvent();
+        if (!raw) return;
+        const event = JSON.parse(raw) as {amount?: number; account?: string; rawText?: string};
+        const amount = Number(event.amount);
+        if (!Number.isFinite(amount) || amount <= 0) return;
+        const received = amount.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        const expected = Math.round(checkoutState.amount * 100);
+        const actual = Math.round(amount * 100);
+        if (checkoutState.isOpen && expected === actual) {
+          setTopNotice(`K PLUS ตรวจพบเงินเข้า ฿${received} ยอดตรงกับรายการ กรุณาตรวจสอบใน K PLUS ก่อนยืนยัน`);
+        } else if (checkoutState.isOpen) {
+          setTopNotice(`K PLUS พบเงินเข้า ฿${received} แต่ไม่ตรงกับยอดที่เรียกเก็บ`);
+        } else {
+          setTopNotice(`K PLUS ตรวจพบเงินเข้า ฿${received} · ไม่มีรายการชำระที่เปิดอยู่`);
+        }
+      } catch {
+        // Ignore malformed or incomplete notification events.
+      }
+    };
+    pollKPlus();
+    const timer = window.setInterval(pollKPlus, 1500);
+    return () => window.clearInterval(timer);
+  }, [checkoutState.isOpen, checkoutState.amount]);
+
 
   useEffect(() => {
     const splashTimer = window.setTimeout(() => setShowLaunchSplash(false), 1500);
@@ -571,6 +602,11 @@ export default function App() {
             settings={settings}
             onUpdate={setSettings}
             onResetDefaults={() => setSettings(DEFAULT_SETTINGS)}
+            onOpenKPlusSettings={() => {
+              const bridge = (window as any).POS7FileBridge;
+              if (typeof bridge?.openKPlusNotificationSettings === 'function') bridge.openKPlusNotificationSettings();
+              else setTopNotice('ระบบแจ้งเตือน K PLUS ใช้ได้เฉพาะแอป Android ที่ติดตั้งแล้ว');
+            }}
           />
         )}
 
