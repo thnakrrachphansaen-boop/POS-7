@@ -156,6 +156,45 @@ jobs:
                       return true;
                   }
 
+                  @JavascriptInterface
+                  public boolean saveFile(String dataUrl, String requestedName, String mimeType) {
+                      return writeFile(dataUrl, requestedName, mimeType) != null;
+                  }
+
+                  @JavascriptInterface
+                  public boolean shareFile(String dataUrl, String requestedName, String mimeType) {
+                      Uri uri = writeFile(dataUrl, requestedName, mimeType);
+                      if (uri == null) return false;
+                      Intent send = new Intent(Intent.ACTION_SEND);
+                      send.setType(mimeType == null ? "application/octet-stream" : mimeType);
+                      send.putExtra(Intent.EXTRA_STREAM, uri);
+                      send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                      runOnUiThread(() -> startActivity(Intent.createChooser(send, "แชร์ไฟล์")));
+                      return true;
+                  }
+
+                  private Uri writeFile(String dataUrl, String requestedName, String mimeType) {
+                      try {
+                          String encoded = dataUrl.substring(dataUrl.indexOf(',') + 1);
+                          byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+                          String safeName = requestedName == null ? "pos7-export.bin" : requestedName.replaceAll("[^a-zA-Z0-9._-]", "_");
+                          ContentValues values = new ContentValues();
+                          values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
+                          values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType == null ? "application/octet-stream" : mimeType);
+                          values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/POS-7");
+                          Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                          if (uri == null) return null;
+                          try (OutputStream output = getContentResolver().openOutputStream(uri)) {
+                              if (output == null) return null;
+                              output.write(bytes);
+                              output.flush();
+                          }
+                          return uri;
+                      } catch (Exception error) {
+                          return null;
+                      }
+                  }
+
                   private Uri writePng(String dataUrl, String requestedName) {
                       try {
                           String encoded = dataUrl.substring(dataUrl.indexOf(',') + 1);
