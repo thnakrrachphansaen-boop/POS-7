@@ -386,7 +386,7 @@ export default function App() {
             <div className="max-w-7xl mx-auto pl-2.5 sm:pl-5 pr-0 py-1.5 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3.5">
               {/* Left Side: Logo in Defined Frame + Driver & Vehicle Info */}
               <div className="flex items-center gap-2 sm:gap-3 min-w-0 max-w-[50%] sm:max-w-md shrink">
-                <div className="w-16 h-16 sm:w-16 sm:h-16 md:w-16 md:h-16 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-slate-50 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
+                <div className="w-14 h-14 sm:w-14 sm:h-14 md:w-14 md:h-14 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-slate-50 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
                   {settings.headerLogoDataUrl ? (
                     <img
                       src={settings.headerLogoDataUrl}
