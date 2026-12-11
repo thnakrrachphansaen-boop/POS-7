@@ -776,7 +776,7 @@ body {
 .pos-keypad {
   flex: 1 1 0;
   min-height: 0;
-  grid-template-rows: repeat(2, minmax(0, 1fr)) minmax(0, 2fr);
+  grid-template-rows: repeat(4, minmax(0, 1fr));
 }
 
 .pos-keypad > button, .pos-keypad > div > button, .pos-keypad > button.row-span-2 {
@@ -788,6 +788,7 @@ body {
 
 .pos-keypad > div {
   min-height: 0;
+  gap: inherit;
   grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 
