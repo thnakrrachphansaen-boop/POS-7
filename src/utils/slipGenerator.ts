@@ -227,6 +227,7 @@ export async function generatePromptPayCardCanvas(
   promptPayId: string,
   amount: number,
   settings: StoreSettings,
+  showAmount = true,
 ): Promise<HTMLCanvasElement | null> {
   const validation = validatePromptPayId(promptPayId);
   if (!validation.valid) return null;
@@ -293,7 +294,7 @@ export async function generatePromptPayCardCanvas(
   ctx.font = 'bold 27px "JetBrains Mono", monospace';
   ctx.fillText(formatPromptPayMasked(promptPayId), width / 2, 765);
 
-  if (amount > 0) {
+  if (amount > 0 && showAmount) {
     ctx.fillStyle = '#EAFBF1';
     ctx.beginPath();
     ctx.roundRect(70, 795, width - 140, 58, 14);
