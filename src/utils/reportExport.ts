@@ -127,6 +127,15 @@ export async function exportTransactionsXlsx(
     paymentSheet['!cols'] = [{wch: 26}, {wch: 14}, {wch: 22}];
     XLSX.utils.book_append_sheet(wb, paymentSheet, 'สรุปช่องทางชำระเงิน');
 
+    // Print footer branding for the income-summary worksheets (centered on each printed page).
+    [dailySheet, monthlySheet, paymentSheet].forEach((sheet) => {
+      sheet['!headerFooter'] = {
+        oddFooter: '&C#POS-7',
+        evenFooter: '&C#POS-7',
+        firstFooter: '&C#POS-7',
+      };
+    });
+
     const fileName = `POS-7-รายงานบัญชี-${fromDate}-ถึง-${toDate}.xlsx`;
     const mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     const base64 = XLSX.write(wb, {bookType: 'xlsx', type: 'base64', compression: true});
