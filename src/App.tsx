@@ -640,11 +640,11 @@ export default function App() {
       {isQuickQrOpen && (
         <div className="fixed inset-0 z-[85] bg-white flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="QR พร้อมเพย์">
           <div className="w-full max-w-md flex items-center justify-between mb-5">
-            <div><h2 className="text-xl font-extrabold text-slate-900">QR พร้อมเพย์</h2><p className="text-sm text-slate-500">สแกนเพื่อชำระเงิน · ไม่ระบุยอดเงิน</p></div>
+            <div><h2 className="text-xl font-extrabold text-slate-900">QR พร้อมเพย์</h2><p className="text-sm text-slate-500">สแกนเพื่อชำระเงิน</p></div>
             <button type="button" onClick={() => { const bridge = (window as any).POS7FileBridge; if (typeof bridge?.exitApp === 'function') bridge.exitApp(); else setIsQuickQrOpen(false); }} className="w-10 h-10 rounded-full bg-slate-100 text-slate-700 text-xl" aria-label="ปิด QR และออกจากแอป">×</button>
           </div>
           <div className="rounded-3xl border border-slate-200 p-4 shadow-sm"><PromptPayQr promptPayId={settings.promptPayId} amount={0} size={260} /></div>
-          <p className="mt-4 text-sm font-semibold text-slate-500 text-center">{settings.promptPayAccountName || 'บัญชีรับเงินพร้อมเพย์'}</p>
+          <p className="mt-4 text-sm font-semibold text-slate-500 text-center">บัญชีรับเงินพร้อมเพย์</p>
           <p className="mt-1 text-lg font-extrabold text-slate-900 text-center">{settings.driverName || 'ธนากร ราชพันแสน'}</p>
           <p className="mt-5 text-sm font-semibold text-emerald-700">ขอบคุณที่ใช้บริการ</p>
         </div>
