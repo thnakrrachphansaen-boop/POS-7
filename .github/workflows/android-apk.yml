@@ -417,7 +417,6 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
 
           root = Path('android/app/src/main')
           java_dir = root / 'java/com/thanakorn/pos7/release2'
@@ -436,13 +435,13 @@ jobs:
                 </intent-filter>
               </service>
               '''
-              xml = xml.replace('</application>', service + '\\n</application>')
+              xml = xml.replace('</application>', service + '\n</application>')
               manifest.write_text(xml, encoding='utf-8')
 
           main = java_dir / 'MainActivity.java'
           source = main.read_text(encoding='utf-8')
           if 'import android.provider.Settings;' not in source:
-              source = source.replace('import android.provider.MediaStore;', 'import android.provider.MediaStore;\\nimport android.provider.Settings;')
+              source = source.replace('import android.provider.MediaStore;', 'import android.provider.MediaStore;\nimport android.provider.Settings;')
           bridge_anchor = '''                  public void updateWidgetData(String driverName, String vehicleInfo) {
                       getSharedPreferences("pos7_widget_data", MODE_PRIVATE).edit()
                           .putString("driver_name", driverName == null || driverName.trim().isEmpty() ? "ข้อมูลผู้ขับขี่" : driverName)
@@ -471,7 +470,7 @@ jobs:
               source = source.replace(bridge_anchor, bridge_anchor + bridge_extra)
           main.write_text(source, encoding='utf-8')
 
-          listener = r\'''package com.thanakorn.pos7.release2;
+          listener = r'''package com.thanakorn.pos7.release2;
 
           import android.app.Notification;
           import android.os.Bundle;
@@ -485,9 +484,9 @@ jobs:
           public class KPlusNotificationListener extends NotificationListenerService {
               private static final String PREFS = "pos7_kplus_events";
               private static final Pattern AMOUNT_WITH_CURRENCY =
-                  Pattern.compile("([0-9][0-9,]*(?:\\\\.[0-9]{1,2})?)\\\\s*(?:บาท|THB)", Pattern.CASE_INSENSITIVE);
+                  Pattern.compile("([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:บาท|THB)", Pattern.CASE_INSENSITIVE);
               private static final Pattern AMOUNT_AFTER_LABEL =
-                  Pattern.compile("(?:จำนวนเงิน|จำนวน|เงินเข้า|เงินโอนเข้า|amount|received)[^0-9]{0,30}([0-9][0-9,]*(?:\\\\.[0-9]{1,2})?)", Pattern.CASE_INSENSITIVE);
+                  Pattern.compile("(?:จำนวนเงิน|จำนวน|เงินเข้า|เงินโอนเข้า|amount|received)[^0-9]{0,30}([0-9][0-9,]*(?:\\.[0-9]{1,2})?)", Pattern.CASE_INSENSITIVE);
 
               @Override
               public void onNotificationPosted(StatusBarNotification sbn) {
@@ -515,8 +514,13 @@ jobs:
                   if (!normalized.matches("(?s).*(เงินเข้า|ได้รับเงิน|รับเงิน|รับโอน|โอนเงินเข้า|incoming|received|credited|credit to).*")) return;
 
                   Matcher matcher = AMOUNT_WITH_CURRENCY.matcher(text);
-                  if (!matcher.find()) matcher = AMOUNT_AFTER_LABEL.matcher(text);
-                  if (!matcher.find()) return;
+                  boolean found = matcher.find();
+                  if (!found) {
+                      matcher = AMOUNT_AFTER_LABEL.matcher(text);
+                      found = matcher.find();
+                  }
+                  if (!found) return;
+
                   double amount;
                   try { amount = Double.parseDouble(matcher.group(1).replace(",", "")); }
                   catch (Exception ignored) { return; }
@@ -539,7 +543,7 @@ jobs:
                   if (value != null && value.length() > 0) target.append(value).append(' ');
               }
           }
-          \\' ''
+          '''
           (java_dir / 'KPlusNotificationListener.java').write_text(listener, encoding='utf-8')
           print('K PLUS notification listener, manifest registration and WebView bridge generated.')
           PY
