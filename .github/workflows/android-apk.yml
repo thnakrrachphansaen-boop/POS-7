@@ -29,6 +29,7 @@ on:
       - fix/video-frame-fill-round26
       - fix/video-frame-contain-caption-round27
       - fix/video-box-full-height-round28
+      - fix/pos7-kplus-listener-default-logo-round29
   workflow_dispatch:
 
 permissions:
@@ -412,6 +413,141 @@ jobs:
           test -s android/app/src/main/res/layout/pos7_widget.xml
           test -s android/app/src/main/java/com/thanakorn/pos7/release2/POS7WidgetProvider.java
           echo "POS-7 native widget and shortcut source files verified."
+      - name: Configure K PLUS Android notification listener
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path('android/app/src/main')
+          java_dir = root / 'java/com/thanakorn/pos7/release2'
+          java_dir.mkdir(parents=True, exist_ok=True)
+          manifest = root / 'AndroidManifest.xml'
+          xml = manifest.read_text(encoding='utf-8')
+          if 'KPlusNotificationListener' not in xml:
+              service = '''
+              <service
+                  android:name=".KPlusNotificationListener"
+                  android:label="POS-7 K PLUS Listener"
+                  android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+                  android:exported="true">
+                <intent-filter>
+                  <action android:name="android.service.notification.NotificationListenerService" />
+                </intent-filter>
+              </service>
+              '''
+              xml = xml.replace('</application>', service + '\\n</application>')
+              manifest.write_text(xml, encoding='utf-8')
+
+          main = java_dir / 'MainActivity.java'
+          source = main.read_text(encoding='utf-8')
+          if 'import android.provider.Settings;' not in source:
+              source = source.replace('import android.provider.MediaStore;', 'import android.provider.MediaStore;\\nimport android.provider.Settings;')
+          bridge_anchor = '''                  public void updateWidgetData(String driverName, String vehicleInfo) {
+                      getSharedPreferences("pos7_widget_data", MODE_PRIVATE).edit()
+                          .putString("driver_name", driverName == null || driverName.trim().isEmpty() ? "ข้อมูลผู้ขับขี่" : driverName)
+                          .putString("vehicle_info", vehicleInfo == null || vehicleInfo.trim().isEmpty() ? "ยังไม่ได้ตั้งค่ารถ" : vehicleInfo)
+                          .apply();
+                      runOnUiThread(() -> POS7WidgetProvider.updateAll(MainActivity.this));
+                  }
+          '''
+          bridge_extra = '''
+                  @JavascriptInterface
+                  public String consumeKPlusPaymentEvent() {
+                      SharedPreferences prefs = getSharedPreferences("pos7_kplus_events", MODE_PRIVATE);
+                      String value = prefs.getString("pending_event", "");
+                      if (value != null && !value.isEmpty()) prefs.edit().remove("pending_event").apply();
+                      return value == null ? "" : value;
+                  }
+
+                  @JavascriptInterface
+                  public void openKPlusNotificationSettings() {
+                      runOnUiThread(() -> startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)));
+                  }
+          '''
+          if 'consumeKPlusPaymentEvent()' not in source:
+              if bridge_anchor not in source:
+                  raise SystemExit('Widget FileBridge anchor not found; refusing to patch the wrong MainActivity')
+              source = source.replace(bridge_anchor, bridge_anchor + bridge_extra)
+          main.write_text(source, encoding='utf-8')
+
+          listener = r\'''package com.thanakorn.pos7.release2;
+
+          import android.app.Notification;
+          import android.os.Bundle;
+          import android.service.notification.NotificationListenerService;
+          import android.service.notification.StatusBarNotification;
+          import org.json.JSONObject;
+          import java.util.Locale;
+          import java.util.regex.Matcher;
+          import java.util.regex.Pattern;
+
+          public class KPlusNotificationListener extends NotificationListenerService {
+              private static final String PREFS = "pos7_kplus_events";
+              private static final Pattern AMOUNT_WITH_CURRENCY =
+                  Pattern.compile("([0-9][0-9,]*(?:\\\\.[0-9]{1,2})?)\\\\s*(?:บาท|THB)", Pattern.CASE_INSENSITIVE);
+              private static final Pattern AMOUNT_AFTER_LABEL =
+                  Pattern.compile("(?:จำนวนเงิน|จำนวน|เงินเข้า|เงินโอนเข้า|amount|received)[^0-9]{0,30}([0-9][0-9,]*(?:\\\\.[0-9]{1,2})?)", Pattern.CASE_INSENSITIVE);
+
+              @Override
+              public void onNotificationPosted(StatusBarNotification sbn) {
+                  if (sbn == null) return;
+                  String packageName = sbn.getPackageName();
+                  if (!"com.kasikorn.retail.mbanking.wap".equals(packageName)
+                      && !"com.kasikorn.retail.mbanking".equals(packageName)) return;
+
+                  Notification notification = sbn.getNotification();
+                  if (notification == null || notification.extras == null) return;
+                  Bundle extras = notification.extras;
+                  StringBuilder body = new StringBuilder();
+                  append(body, extras.getCharSequence(Notification.EXTRA_TITLE));
+                  append(body, extras.getCharSequence(Notification.EXTRA_TEXT));
+                  append(body, extras.getCharSequence(Notification.EXTRA_BIG_TEXT));
+                  append(body, extras.getCharSequence(Notification.EXTRA_SUB_TEXT));
+                  CharSequence[] lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES);
+                  if (lines != null) for (CharSequence line : lines) append(body, line);
+                  append(body, notification.tickerText);
+
+                  String text = body.toString().trim();
+                  if (text.isEmpty()) return;
+                  String normalized = text.toLowerCase(Locale.ROOT);
+                  if (normalized.matches("(?s).*(โอนเงินออก|เงินออก|จ่าย|ชำระ|ถอน|หักบัญชี|debit|debited|payment|paid|withdraw|sent).*")) return;
+                  if (!normalized.matches("(?s).*(เงินเข้า|ได้รับเงิน|รับเงิน|รับโอน|โอนเงินเข้า|incoming|received|credited|credit to).*")) return;
+
+                  Matcher matcher = AMOUNT_WITH_CURRENCY.matcher(text);
+                  if (!matcher.find()) matcher = AMOUNT_AFTER_LABEL.matcher(text);
+                  if (!matcher.find()) return;
+                  double amount;
+                  try { amount = Double.parseDouble(matcher.group(1).replace(",", "")); }
+                  catch (Exception ignored) { return; }
+                  if (amount <= 0 || Double.isNaN(amount) || Double.isInfinite(amount)) return;
+
+                  try {
+                      JSONObject event = new JSONObject();
+                      event.put("amount", amount);
+                      event.put("rawText", text);
+                      event.put("packageName", packageName);
+                      event.put("postedAt", sbn.getPostTime());
+                      getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                          .putString("pending_event", event.toString()).apply();
+                  } catch (Exception ignored) {
+                      // Ignore malformed notification payloads.
+                  }
+              }
+
+              private void append(StringBuilder target, CharSequence value) {
+                  if (value != null && value.length() > 0) target.append(value).append(' ');
+              }
+          }
+          \\' ''
+          (java_dir / 'KPlusNotificationListener.java').write_text(listener, encoding='utf-8')
+          print('K PLUS notification listener, manifest registration and WebView bridge generated.')
+          PY
+          grep -q 'KPlusNotificationListener' android/app/src/main/AndroidManifest.xml
+          grep -q 'consumeKPlusPaymentEvent' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
+          grep -q 'openKPlusNotificationSettings' android/app/src/main/java/com/thanakorn/pos7/release2/MainActivity.java
+          test -s android/app/src/main/java/com/thanakorn/pos7/release2/KPlusNotificationListener.java
+          echo "K PLUS notification listener source verified."
       - name: Generate and verify Android launcher icons
         run: |
           sudo apt-get update
