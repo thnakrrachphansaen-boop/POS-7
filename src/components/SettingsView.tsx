@@ -142,7 +142,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       <div className="flex items-center gap-2">
                         <QrCode className="w-5 h-5 text-[#00883D]" />
                         <div>
-                          <h3 className="font-display font-bold text-sm text-slate-800">QR รับเงินส่วนตัว</h3>
+                          <h3 className="font-display font-bold text-sm text-slate-800">QR รับด่วน!</h3>
                           <p className="text-[11px] text-slate-500">ใช้บัญชีส่วนตัวแยกจากบัญชีรับเงินของร้านค้า</p>
                         </div>
                       </div>
@@ -176,7 +176,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                         </label>
                       )}
                       <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex flex-col items-center gap-2">
-                        <p className="text-xs font-semibold text-slate-700">ตัวอย่าง QR รับเงินส่วนตัว</p>
+                        <p className="text-xs font-semibold text-slate-700">ตัวอย่าง QR รับด่วน!</p>
                         <PromptPayQr promptPayId={(settings.personalQrPromptPayId ?? '')}
                           amount={personalQrMode === 'fixed' ? Math.max(0, Number(personalQrAmount) || 0) : 0}
                           size={180} />
