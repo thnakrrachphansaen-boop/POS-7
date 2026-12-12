@@ -44,6 +44,8 @@ const DEFAULT_SETTINGS: StoreSettings = {
   footerText: '',
   promptPayId: '',
   promptPayAccountName: '',
+  personalQrPromptPayId: '',
+  personalQrAccountName: '',
   soundEnabled: true,
   keepScreenOn: false,
   autoRotateScreen: false,
@@ -281,9 +283,22 @@ export default function App() {
   useEffect(() => {
     const bridge = (window as any).POS7FileBridge;
     if (typeof bridge?.updateWidgetData === 'function') {
-      bridge.updateWidgetData(settings.driverName || '', settings.driverSubInfo || '');
+      bridge.updateWidgetData(settings.storeName || settings.driverName || '', settings.driverSubInfo || '');
     }
-  }, [settings.driverName, settings.driverSubInfo]);
+  }, [settings.storeName, settings.driverName, settings.driverSubInfo]);
+
+  useEffect(() => {
+    const orientation = window.screen?.orientation;
+    if (!orientation) return;
+    try {
+      if (settings.autoRotateScreen) orientation.unlock();
+      else if (typeof orientation.lock === 'function') {
+        orientation.lock('portrait').catch(() => undefined);
+      }
+    } catch {
+      // Orientation lock is device/browser dependent; the setting remains saved.
+    }
+  }, [settings.autoRotateScreen]);
 
   useEffect(() => {
     const palettes = {
@@ -503,14 +518,14 @@ export default function App() {
                     <p className="font-display font-extrabold text-[clamp(11px,3.1vw,18px)] sm:text-lg md:text-xl text-[#1A1D1F] leading-snug max-w-full whitespace-normal break-words">
                       {settings.storeName.trim() || 'รายการชำระเงิน'}
                     </p>
-                  ) : settings.driverName.trim() ? (
+                  ) : (settings.storeName.trim() || settings.driverName.trim()) ? (
                     <p className="font-display font-extrabold text-[clamp(11px,3.1vw,18px)] sm:text-lg md:text-xl text-[#1A1D1F] leading-snug max-w-full whitespace-normal break-words">
-                      {settings.driverName.trim()}
+                      {settings.storeName.trim() || settings.driverName.trim()}
                     </p>
                   ) : null}
-                  {activeTab !== 'history' && (settings.driverSubInfo?.trim() || settings.storeName.trim()) && (
+                  {activeTab !== 'history' && settings.driverSubInfo?.trim() && (
                     <p className="font-display font-bold text-[clamp(11px,2.8vw,14px)] sm:text-sm md:text-base text-[#00883D] leading-tight mt-0.5 max-w-full whitespace-normal break-words">
-                      {settings.driverSubInfo?.trim() || settings.storeName.trim()}
+                      {settings.driverSubInfo?.trim()}
                     </p>
                   )}
                   {settings.showHeaderDateTime !== false && (
