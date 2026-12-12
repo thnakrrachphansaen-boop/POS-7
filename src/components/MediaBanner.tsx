@@ -88,6 +88,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
     return configuredSources.filter((src) => {
       if (src === 'preset') return true;
       if (src === 'uploaded') return Boolean(uploadedVideoUrl);
+      if (src === 'url') return Boolean(media.videoUrl.trim());
       return false;
     });
   }, [configuredSources, uploadedVideoUrl, media.videoUrl]);
@@ -125,7 +126,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
     ? playableSources.length > 0
       ? playableSources[rotationIndex % playableSources.length]
       : configuredSources[0] ?? 'preset'
-    : media.sourceType === 'url' ? 'preset' : media.sourceType;
+    : media.sourceType;
 
   // Cycle multiple selected presets smoothly when preset mode is showing
   useEffect(() => {
@@ -478,7 +479,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
               src={activeIframeSrc}
               title="วิดีโอแนะนำร้าน"
               referrerPolicy="strict-origin-when-cross-origin"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+              allow="autoplay; encrypted-media; picture-in-picture"
               allowFullScreen
               className="absolute inset-0 block w-full h-full border-0"
             />
