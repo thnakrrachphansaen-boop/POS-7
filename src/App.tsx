@@ -48,7 +48,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   personalQrAccountName: '',
   soundEnabled: true,
   keepScreenOn: false,
-  autoRotateScreen: false,
+  autoRotateScreen: true,
   showHeaderDateTime: true,
   fontScale: 100,
   themeId: 'green',
