@@ -643,7 +643,7 @@ jobs:
           test -s public/icon.png
           cp public/icon.png dist/icon.png
           cmp -s public/icon.png dist/icon.png
-          grep -q 'settings.headerLogoDataUrl || \'/icon.png\'' src/App.tsx
+          grep -q "settings.headerLogoDataUrl || '/icon.png'" src/App.tsx
           grep -q 'src="/icon.png"' src/App.tsx
           grep -q 'href="/icon.png"' index.html
           grep -q "src: '/icon.png'" vite.config.ts
