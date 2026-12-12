@@ -223,6 +223,7 @@ export async function generatePromptPayCardCanvas(
   amount: number,
   settings: StoreSettings,
   showAmount = true,
+  accountNameOverride?: string,
 ): Promise<HTMLCanvasElement | null> {
   const validation = validatePromptPayId(promptPayId);
   if (!validation.valid) return null;
@@ -273,7 +274,7 @@ export async function generatePromptPayCardCanvas(
     return null;
   }
 
-  const accountName = (settings.promptPayAccountName || 'บัญชีรับเงินพร้อมเพย์').trim();
+  const accountName = (accountNameOverride || settings.promptPayAccountName || 'บัญชีรับเงินพร้อมเพย์').trim();
   ctx.fillStyle = '#64748B';
   ctx.font = '500 17px "Prompt", sans-serif';
   ctx.textAlign = 'center';
