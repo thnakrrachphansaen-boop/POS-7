@@ -637,13 +637,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
-          # Restore the original POS-7 logo as the single source for app UI and APK.
-          test -s public/pos7-logo.svg
-          grep -q "settings.headerLogoDataUrl || '/pos7-logo.svg'" src/App.tsx
-          grep -q 'src="/pos7-logo.svg"' src/App.tsx
-          grep -q 'href="/pos7-logo.svg"' index.html
-          grep -q "src: '/pos7-logo.svg'" vite.config.ts
-          convert -background '#07162B' public/pos7-logo.svg -resize 512x512 -gravity center -extent 512x512 /tmp/pos7-launcher-icon.png
+          # Use the dedicated app icon artwork uploaded for the launcher.
+          # Do not substitute the in-app POS-7 logo (public/pos7-logo.svg).
+          test -s public/icon.svg
+          grep -q '<svg' public/icon.svg
+          convert -background none public/icon.svg -resize 512x512 -gravity center -extent 512x512 /tmp/pos7-launcher-icon.png
           convert /tmp/pos7-launcher-icon.png -strip public/icon.png
           cp public/icon.png dist/icon.png
           cmp -s public/icon.png dist/icon.png
@@ -690,16 +688,16 @@ jobs:
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             cmp -s android/app/src/main/res/mipmap-$density/ic_launcher.png android/app/src/main/res/mipmap-$density/ic_launcher_round.png
           done
-          identify -format '%wx%h %m\\n' public/pos7-logo.svg public/icon.png /tmp/pos7-launcher-icon.png
+          identify -format '%wx%h %m\\n' public/icon.svg public/icon.png /tmp/pos7-launcher-icon.png
           test "$(identify -format '%wx%h' /tmp/pos7-launcher-icon.png)" = "512x512"
-          sha256sum public/pos7-logo.svg public/icon.png /tmp/pos7-launcher-icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          sha256sum public/icon.svg public/icon.png /tmp/pos7-launcher-icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           test -s android/app/src/main/res/drawable/ic_launcher_foreground.png
           grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
           grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' android/app/src/main/AndroidManifest.xml
           identify android/app/src/main/res/mipmap-mdpi/ic_launcher.png
-          echo "Android launcher icon resources verified."
+          echo "Android launcher icon resources generated from public/icon.svg and verified."
 
       - name: Build APK
         working-directory: android
