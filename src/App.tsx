@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ArrowLeft, CheckCircle2, ChevronLeft, Download, Settings, User, X} from 'lucide-react';
+import {ArrowLeft, CheckCircle2, ChevronLeft, Download, QrCode, Settings, User, X} from 'lucide-react';
 import {BlankLabelStudio} from './components/BlankLabelStudio';
 import {CalculatorView} from './components/CalculatorView';
 import {HistoryView} from './components/HistoryView';
