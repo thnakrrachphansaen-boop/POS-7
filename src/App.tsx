@@ -124,7 +124,10 @@ function loadInitialMedia(): MediaSettings {
 }
 
 function loadInitialSettings(): StoreSettings {
-  return loadFromStorage(SETTINGS_STORAGE_KEY, DEFAULT_SETTINGS);
+  const loaded = loadFromStorage(SETTINGS_STORAGE_KEY, DEFAULT_SETTINGS);
+  // New installs show the header clock by default; an explicit saved OFF choice is preserved.
+  if (typeof loaded.showHeaderDateTime !== 'boolean') loaded.showHeaderDateTime = true;
+  return loaded;
 }
 
 const TAB_TITLES: Record<TabId, string> = {
@@ -529,7 +532,7 @@ export default function App() {
                     </p>
                   )}
                   {settings.showHeaderDateTime !== false && (
-                    <time dateTime={now.toISOString()} className="text-[clamp(9px,2.4vw,12px)] font-mono-tabular font-semibold text-slate-600 leading-tight mt-1 max-w-full whitespace-nowrap tabular-nums">
+                    <time dateTime={now.toISOString()} className="text-[clamp(8px,2.2vw,11px)] font-mono-tabular font-semibold text-slate-600 leading-tight mt-1 max-w-full whitespace-nowrap tabular-nums shrink-0">
                       {formatThaiDateTime(now)} น.
                     </time>
                   )}
