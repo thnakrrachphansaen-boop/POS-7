@@ -113,10 +113,6 @@ export const MotionPresetVisual: React.FC<MotionPresetVisualProps> = ({
   presetId,
   isPlaying = true,
   size = 'banner',
-  customImageSrc,
-  customAccentLine,
-  customHeadline,
-  customSubline,
 }) => {
   const preset = getMotionPresetMeta(presetId);
   const isThumb = size === 'thumb';
