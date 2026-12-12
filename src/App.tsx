@@ -547,7 +547,7 @@ export default function App() {
               <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-[1.15] basis-0">
                 <div className="w-14 h-14 sm:w-14 sm:h-14 md:w-14 md:h-14 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-slate-50 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
                   <img
-                    src={settings.headerLogoDataUrl || '/icon.png'}
+                    src={settings.headerLogoDataUrl || '/pos7-logo.svg'}
                     alt="โลโก้ POS-7"
                     className="w-full h-full object-contain"
                   />
@@ -767,7 +767,7 @@ export default function App() {
       {showLaunchSplash && (
         <div className="pos7-launch-splash" role="status" aria-label="กำลังเปิดแอป POS-7">
           <div className="pos7-launch-mark"><span className="pos7-launch-ring" /><img
-            src="/icon.png"
+            src="/pos7-logo.svg"
             alt="POS-7"
             className="pos7-launch-icon"
             draggable={false}
