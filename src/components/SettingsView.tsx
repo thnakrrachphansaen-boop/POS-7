@@ -11,7 +11,6 @@ interface SettingsViewProps {
   onUpdate: (next: StoreSettings) => void;
   onResetDefaults: () => void;
   onOpenKPlusSettings: () => void;
-  onOpenQuickQr: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -19,7 +18,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdate,
   onResetDefaults,
   onOpenKPlusSettings,
-  onOpenQuickQr,
 }) => {
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [printerDevice, setPrinterDevice] = useState<any>(null);
@@ -108,21 +106,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </span>
           )}
         </div>
-
-        <details className="rounded-xl border border-slate-200 overflow-hidden">
-          <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer">
-            <span className="inline-flex items-center gap-2"><QrCode className="w-4 h-4 text-[#00883D]" />เมนูหน้าจอหลัก</span>
-          </summary>
-          <div className="px-4 pb-4 space-y-3">
-            <div className="rounded-xl border border-slate-200 p-3 space-y-2">
-              <div>
-                <p className="font-display font-bold text-sm text-slate-900">รับ QR เงินด่วน</p>
-                <p className="text-xs text-slate-500 mt-1">สร้าง QR พร้อมเพย์จากข้อมูลบัญชีร้านค้า เลือกได้ทั้งไม่กำหนดยอดและกำหนดยอด พร้อมบันทึกหรือแชร์ QR โดยไม่บันทึกเป็นรายได้ร้าน</p>
-              </div>
-              <button type="button" onClick={onOpenQuickQr} className="w-full h-11 rounded-xl bg-[#00883D] text-white text-sm font-bold">เปิดรับ QR เงินด่วน</button>
-            </div>
-          </div>
-        </details>
 
         <details className="rounded-xl border border-slate-200 overflow-hidden">
           <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer"><span className="inline-flex items-center gap-2"><BellRing className="w-4 h-4 text-[#00883D]" />การแจ้งเตือนและ K PLUS</span></summary>
