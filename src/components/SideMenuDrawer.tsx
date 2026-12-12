@@ -273,7 +273,7 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
           <span className="font-display font-semibold text-[#00883D] truncate">
             {settings.footerText.trim()}
           </span>
-          <span className="whitespace-nowrap shrink-0">Driver POS</span>
+          <span className="whitespace-nowrap shrink-0">POS-7</span>
         </div>
       </aside>
     </div>
