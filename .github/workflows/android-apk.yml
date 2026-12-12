@@ -637,10 +637,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
-          # Use the exact launcher artwork supplied in public/icon.png.
-          # Never replace it with the unrelated POS-7 header/brand SVG.
+          # Single source of truth: public/icon.png is used by the in-app logo,
+          # browser/PWA icon, Android launcher icon, shortcuts, and widget.
+          # Do not substitute a separate SVG or independently designed artwork.
           test -s public/icon.png
           cp public/icon.png dist/icon.png
+          cmp -s public/icon.png dist/icon.png
+          grep -q 'settings.headerLogoDataUrl || \'/icon.png\'' src/App.tsx
+          grep -q 'src="/icon.png"' src/App.tsx
+          grep -q 'href="/icon.png"' index.html
+          grep -q "src: '/icon.png'" vite.config.ts
           convert public/icon.png -resize 512x512 -gravity center -background '#064B38' -extent 512x512 -alpha remove -alpha off /tmp/pos7-launcher-icon.png
           convert /tmp/pos7-launcher-icon.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
           convert /tmp/pos7-launcher-icon.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
