@@ -490,17 +490,11 @@ export default function App() {
               {/* Left Side: Logo in Defined Frame + Driver & Vehicle Info */}
               <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-[1.15] basis-0">
                 <div className="w-14 h-14 sm:w-14 sm:h-14 md:w-14 md:h-14 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-slate-50 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
-                  {settings.headerLogoDataUrl ? (
-                    <img
-                      src={settings.headerLogoDataUrl}
-                      alt="โลโก้ร้าน"
-                      className="w-full h-full object-contain"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 text-[#00B14F]">
-                      <User className="w-5 h-5 sm:w-6 sm:h-6" />
-                    </div>
-                  )}
+                  <img
+                    src={settings.headerLogoDataUrl || '/pos7-logo.svg'}
+                    alt="โลโก้ POS-7"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
 
                 <div className="flex flex-col items-start justify-center min-w-0">
@@ -710,7 +704,7 @@ export default function App() {
       {showLaunchSplash && (
         <div className="pos7-launch-splash" role="status" aria-label="กำลังเปิดแอป POS-7">
           <img
-            src="/smart-pos-icon.svg"
+            src="/pos7-logo.svg"
             alt="POS-7"
             className="pos7-launch-icon"
             draggable={false}
