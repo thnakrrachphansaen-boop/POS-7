@@ -35,18 +35,19 @@ const MEDIA_STORAGE_KEY = 'pos7_clean_media_v1';
 const HISTORY_STORAGE_KEY = 'pos7_clean_history_v1';
 
 const DEFAULT_SETTINGS: StoreSettings = {
-  storeName: 'ยินดีต้อนรับ',
-  welcomeTitle: 'ยินดีต้อนรับ',
-  welcomeSubtitle: 'ขอบคุณที่ใช้บริการ',
+  storeName: '',
+  welcomeTitle: '',
+  welcomeSubtitle: '',
   headerLogoDataUrl: '',
   driverName: '',
   driverSubInfo: '',
-  footerText: 'ขอบคุณที่ใช้บริการ',
+  footerText: '',
   promptPayId: '',
   promptPayAccountName: '',
   soundEnabled: true,
   keepScreenOn: false,
   autoRotateScreen: false,
+  showHeaderDateTime: true,
   fontScale: 100,
   themeId: 'green',
   colorMode: 'light',
@@ -498,22 +499,25 @@ export default function App() {
                 </div>
 
                 <div className="flex flex-col items-start justify-center min-w-0">
-                  {settings.driverName.trim() && (
+                  {activeTab === 'history' ? (
+                    <p className="font-display font-extrabold text-[clamp(11px,3.1vw,18px)] sm:text-lg md:text-xl text-[#1A1D1F] leading-snug max-w-full whitespace-normal break-words">
+                      {settings.storeName.trim() || 'รายการชำระเงิน'}
+                    </p>
+                  ) : settings.driverName.trim() ? (
                     <p className="font-display font-extrabold text-[clamp(11px,3.1vw,18px)] sm:text-lg md:text-xl text-[#1A1D1F] leading-snug max-w-full whitespace-normal break-words">
                       {settings.driverName.trim()}
                     </p>
-                  )}
-                  {settings.driverSubInfo?.trim() && (
+                  ) : null}
+                  {activeTab !== 'history' && (settings.driverSubInfo?.trim() || settings.storeName.trim()) && (
                     <p className="font-display font-bold text-[clamp(11px,2.8vw,14px)] sm:text-sm md:text-base text-[#00883D] leading-tight mt-0.5 max-w-full whitespace-normal break-words">
-                      {settings.driverSubInfo.trim()}
+                      {settings.driverSubInfo?.trim() || settings.storeName.trim()}
                     </p>
                   )}
-                  <time
-                    dateTime={now.toISOString()}
-                    className="text-[clamp(9px,2.4vw,12px)] font-mono-tabular font-semibold text-slate-600 leading-tight mt-1 max-w-full whitespace-nowrap tabular-nums"
-                  >
-                    {formatThaiDateTime(now)} น.
-                  </time>
+                  {settings.showHeaderDateTime !== false && (
+                    <time dateTime={now.toISOString()} className="text-[clamp(9px,2.4vw,12px)] font-mono-tabular font-semibold text-slate-600 leading-tight mt-1 max-w-full whitespace-nowrap tabular-nums">
+                      {formatThaiDateTime(now)} น.
+                    </time>
+                  )}
                 </div>
               </div>
 
@@ -703,12 +707,14 @@ export default function App() {
       />
       {showLaunchSplash && (
         <div className="pos7-launch-splash" role="status" aria-label="กำลังเปิดแอป POS-7">
-          <img
+          <div className="pos7-launch-mark"><span className="pos7-launch-ring" /><img
             src="/pos7-logo.svg"
             alt="POS-7"
             className="pos7-launch-icon"
             draggable={false}
-          />
+          /></div>
+          <p className="pos7-launch-title">POS-7</p>
+          <p className="pos7-launch-subtitle">SMART PAYMENT · SIMPLE CONTROL</p>
         </div>
       )}
     </div>
