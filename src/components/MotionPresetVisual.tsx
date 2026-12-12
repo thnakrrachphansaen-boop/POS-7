@@ -93,16 +93,6 @@ export const MOTION_PRESETS: MotionPresetMeta[] = [
     accentColorClass: 'text-[#67E8F9]',
     bgClass: 'from-[#091C28] via-[#0B3B49] to-[#00796B]',
   },
-  {
-    id: 'grab-sticker-sheet',
-    title: 'ไรเดอร์ Grab พร้อมรถ Scoopy-i',
-    desc: 'ภาพตัวละครไรเดอร์ Grab พร้อมรถจักรยานยนต์คู่ใจ',
-    headline: 'ไรเดอร์ Grab พร้อมให้บริการทุกออเดอร์',
-    subline: 'รับงานไว ส่งไว ยิ้มสู้ทุกสถานการณ์ พร้อมสแกนจ่ายสะดวกปลอดภัย',
-    accentLine: 'GRAB RIDER SCOOPY-I',
-    accentColorClass: 'text-[#C6F6D5]',
-    bgClass: 'from-[#006837] via-[#009E47] to-[#00B14F]',
-  },
 ];
 
 export function getMotionPresetMeta(presetId: MotionPresetId): MotionPresetMeta {
