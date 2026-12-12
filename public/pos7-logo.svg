@@ -7,7 +7,7 @@
       <stop stop-color="#F8E5A4"/><stop offset=".55" stop-color="#D5AD58"/><stop offset="1" stop-color="#A9792F"/>
     </linearGradient>
   </defs>
-  <rect x="16" y="16" width="480" height="480" rx="104" fill="url(#navy)" stroke="url(#gold)" stroke-width="8"/>
+  <rect width="512" height="512" fill="url(#navy)"/><rect x="28" y="28" width="456" height="456" rx="72" fill="none" stroke="url(#gold)" stroke-width="8"/>
   <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
     <rect x="104" y="86" width="270" height="194" rx="24" stroke-width="16"/>
     <path d="M150 280v25m178-25v25M126 305h226" stroke-width="14"/>
