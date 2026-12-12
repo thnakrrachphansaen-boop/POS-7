@@ -1,5 +1,5 @@
 import React, {useRef, useState} from 'react';
-import {BellRing, Bluetooth, Check, Download, ImagePlus, Palette, RotateCcw, SlidersHorizontal, Smartphone, Store, Trash2, Volume2, VolumeX, WalletCards, X} from 'lucide-react';
+import {BellRing, Bluetooth, Check, Download, ImagePlus, Palette, SlidersHorizontal, Smartphone, Store, Trash2, WalletCards, X} from 'lucide-react';
 import type {StoreSettings} from '../types/pos';
 import {formatPromptPayDisplay, validatePromptPayId} from '../utils/promptpay';
 import {PromptPayQr} from './PromptPayQr';
@@ -411,25 +411,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <p className="text-[11px] text-amber-700">ข้อจำกัด: ใช้ได้เฉพาะอุปกรณ์ที่รองรับ BLE และ Android WebView ที่อนุญาต Web Bluetooth เท่านั้น เครื่องพิมพ์ Bluetooth Classic (SPP) และรุ่นที่ใช้ SDK เฉพาะยังไม่รองรับในส่วนนี้</p>
         </div>
 
-        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EAFBF1] flex items-center justify-center text-[#00B14F]">
-              {settings.soundEnabled ? (
-                <Volume2 className="w-5 h-5" />
-              ) : (
-                <VolumeX className="w-5 h-5 text-slate-400" />
-              )}
-            </div>
-            <div>
-              <p className="font-display font-semibold text-sm text-slate-800">
-                เสียงปุ่มกดและเสียงแจ้งเตือนรับเงิน
-              </p>
-              <p className="text-xs text-slate-500">
-                เปิดเสียงติ๊ดเวลาสัมผัสปุ่มตัวเลขและเสียงเมื่อชำระเงินสำเร็จ
-              </p>
-            </div>
-          </div>
-
           <button
             type="button"
             role="switch"
@@ -447,30 +428,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </button>
         </div>
 
-        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EAFBF1] flex items-center justify-center text-[#00883D]"><Smartphone className="w-5 h-5" /></div>
-            <div>
-              <p className="font-display font-semibold text-sm text-slate-800">ไม่ปิดหน้าจอขณะใช้งาน</p>
-              <p className="text-xs text-slate-500">ป้องกันหน้าจอดับระหว่างเปิดแอป (ขึ้นอยู่กับการรองรับของอุปกรณ์)</p>
-            </div>
-          </div>
-          <button type="button" role="switch" aria-checked={!!settings.keepScreenOn}
-            onClick={() => handleFieldChange('keepScreenOn', !settings.keepScreenOn)}
-            className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${settings.keepScreenOn ? 'bg-[#00B14F]' : 'bg-slate-300'}`}>
-            <div className={`w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${settings.keepScreenOn ? 'translate-x-5' : 'translate-x-0'}`} />
-          </button>
-        </div>
-
-        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EAFBF1] flex items-center justify-center text-[#00883D]"><RotateCcw className="w-5 h-5" /></div>
-            <div><p className="font-display font-semibold text-sm text-slate-800">โหมดหมุนหน้าจออัตโนมัติ</p><p className="text-xs text-slate-500">อนุญาตให้หน้าจอ POS-7 เปลี่ยนแนวตั้ง / แนวนอนตามอุปกรณ์</p></div>
-          </div>
-          <button type="button" role="switch" aria-checked={!!settings.autoRotateScreen} onClick={() => handleFieldChange('autoRotateScreen', !settings.autoRotateScreen)} className={"w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 " + (settings.autoRotateScreen ? "bg-[#00B14F]" : "bg-slate-300")}>
-            <div className={"w-5 h-5 rounded-full bg-white shadow-xs transition-transform " + (settings.autoRotateScreen ? "translate-x-5" : "translate-x-0")} />
-          </button>
-        </div><div className="pt-3 border-t border-slate-100 flex justify-end">
+        <div className="pt-3 border-t border-slate-100 flex justify-end">
           <button
             type="button"
             onClick={onResetDefaults}
