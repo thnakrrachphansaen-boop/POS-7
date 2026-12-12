@@ -27,6 +27,8 @@ export interface StoreSettings {
   footerText: string;
   promptPayId: string;
   promptPayAccountName: string;
+  personalQrPromptPayId?: string;
+  personalQrAccountName?: string;
   soundEnabled: boolean;
   keepScreenOn?: boolean;
   autoRotateScreen?: boolean;
