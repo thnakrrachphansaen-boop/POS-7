@@ -182,7 +182,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 setPersonalQrBusy(true); setPersonalQrFeedback('');
                 try {
                   const amount = personalQrMode === 'fixed' ? Number(personalQrAmount) : 0;
-                  const canvas = await generatePromptPayCardCanvas(settings.personalQrPromptPayId ?? '', amount, settings, true);
+                  const canvas = await generatePromptPayCardCanvas(settings.personalQrPromptPayId ?? '', amount, settings, true, settings.personalQrAccountName);
                   if (!canvas) throw new Error('สร้าง QR ไม่สำเร็จ');
                   const ok = await downloadCanvasImage(canvas, `POS-7-QR-ส่วนตัว-${personalQrMode}.png`);
                   setPersonalQrFeedback(ok ? '' : 'บันทึกภาพ QR ไม่สำเร็จ');
