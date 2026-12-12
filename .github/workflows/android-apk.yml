@@ -460,7 +460,7 @@ jobs:
           if 'consumeKPlusPaymentEvent()' not in source:
               if bridge_marker not in source:
                   raise SystemExit('FileBridge class not found; refusing to patch the wrong MainActivity')
-              source = source.replace(bridge_marker, bridge_marker + '\\n' + bridge_extra)
+              source = source.replace(bridge_marker, bridge_marker + bridge_extra)
           main.write_text(source, encoding='utf-8')
 
           listener = r'''package com.thanakorn.pos7.release2;
