@@ -44,6 +44,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   footerText: '',
   promptPayId: '',
   promptPayAccountName: '',
+  showQuickQrMenu: true,
   soundEnabled: true,
   keepScreenOn: false,
   showHeaderDateTime: true,
@@ -441,7 +442,7 @@ export default function App() {
       quickQrAmountValue,
       settings,
       quickQrMode === 'fixed',
-      quickQrAccountName || 'บัญชีพร้อมเพย์ร้านค้า',
+      quickQrAccountName || 'บัญชีพร้อมเพย์',
     );
   };
 
@@ -449,12 +450,12 @@ export default function App() {
     try {
       const card = await createQuickQrCard();
       if (!card) {
-        setQrSaveNotice('กรุณาตั้งค่าบัญชี QR รับด่วน! และตรวจสอบยอดเงิน');
+        setQrSaveNotice('กรุณาตั้งค่าบัญชี QR รับด่วน และตรวจสอบยอดเงิน');
         return;
       }
       const saved = await downloadCanvasImage(card, `POS-7-QR-รับด่วน-${quickQrMode}.png`);
       if (saved) playSuccessChime(settings.soundEnabled);
-      setQrSaveNotice(saved ? 'บันทึกภาพ QR รับด่วน!เรียบร้อยแล้ว' : 'บันทึกภาพ QR ไม่สำเร็จ กรุณาลองใหม่');
+      setQrSaveNotice(saved ? 'บันทึกภาพ QR รับด่วนเรียบร้อยแล้ว' : 'บันทึกภาพ QR ไม่สำเร็จ กรุณาลองใหม่');
     } catch {
       setQrSaveNotice('เกิดข้อผิดพลาดในการบันทึกภาพ QR');
     }
@@ -464,19 +465,19 @@ export default function App() {
     try {
       const card = await createQuickQrCard();
       if (!card) {
-        setQrSaveNotice('กรุณาตั้งค่าบัญชี QR รับด่วน! และตรวจสอบยอดเงิน');
+        setQrSaveNotice('กรุณาตั้งค่าบัญชี QR รับด่วน และตรวจสอบยอดเงิน');
         return;
       }
       const result = await shareCanvasImage(
         card,
         `POS-7-QR-รับด่วน-${quickQrMode}.png`,
-        'QR รับด่วน!',
-        'สแกนเพื่อชำระเงินให้ร้านค้า',
+        'QR รับด่วน',
+        'สแกนเพื่อโอนเงินเข้าบัญชีพร้อมเพย์',
       );
       if (result.shared) playSuccessChime(settings.soundEnabled);
       setQrSaveNotice(result.message);
     } catch {
-      setQrSaveNotice('ไม่สามารถแชร์ QR รับด่วน!ได้');
+      setQrSaveNotice('ไม่สามารถแชร์ QR รับด่วนได้');
     }
   };
 
@@ -710,17 +711,17 @@ export default function App() {
       />
 
       {isQuickQrOpen && (
-        <div className="fixed inset-0 z-[85] bg-white flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="QR รับด่วน!">
+        <div className="fixed inset-0 z-[85] bg-white flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="QR รับด่วน">
           <div className="w-full max-w-md flex items-center justify-center mb-3 relative">
             <div className="text-center">
-              <h2 className="text-xl font-extrabold text-slate-900">QR รับด่วน!</h2>
-              <p className="text-sm text-slate-500 mt-1">สแกนเพื่อชำระเงินให้ร้านค้า</p>
+              <h2 className="text-xl font-extrabold text-slate-900">QR รับด่วน</h2>
+              <p className="text-sm text-slate-500 mt-1">สแกนเพื่อโอนเงินเข้าบัญชีพร้อมเพย์</p>
             </div>
             <button type="button" onClick={() => setIsQuickQrOpen(false)} className="absolute right-0 w-10 h-10 rounded-full bg-slate-100 text-slate-700 text-xl" aria-label="ปิด QR">×</button>
           </div>
           <div className="w-full max-w-sm flex flex-col items-center gap-3">
             <div className="text-center">
-              <p className="text-base font-bold text-slate-900">{quickQrAccountName || 'บัญชีรับเงินร้านค้า'}</p>
+              <p className="text-base font-bold text-slate-900">{quickQrAccountName || 'บัญชีพร้อมเพย์'}</p>
               <p className="text-xs text-slate-500 mt-1">{quickQrPromptPayId ? formatPromptPayDisplay(quickQrPromptPayId) : 'ยังไม่ได้ตั้งค่าหมายเลขพร้อมเพย์ร้านค้า'}</p>
             </div>
             <div className="grid grid-cols-2 gap-2 w-full">
@@ -729,7 +730,7 @@ export default function App() {
             </div>
             {quickQrMode === 'fixed' && <label className="w-full text-xs font-semibold text-slate-700">จำนวนเงิน (บาท)<input type="number" min="0.01" step="0.01" inputMode="decimal" value={quickQrAmount} onChange={(e) => setQuickQrAmount(e.target.value)} placeholder="กรอกจำนวนเงิน" className="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200 text-base" /></label>}
             <div className="rounded-3xl border border-slate-200 p-3 shadow-sm bg-white">
-              {quickQrPromptPayId ? <PromptPayQr promptPayId={quickQrPromptPayId} amount={quickQrAmountValue} size={250} /> : <div className="w-[250px] h-[250px] flex flex-col items-center justify-center text-center text-slate-500 gap-2"><QrCode className="w-12 h-12 text-slate-300" /><p className="text-sm font-semibold">ยังไม่ได้ตั้งค่าบัญชี QR รับด่วน!</p><p className="text-xs">กรุณาตั้งค่าหมายเลขพร้อมเพย์ร้านค้าก่อนใช้งาน</p></div>}
+              {quickQrPromptPayId ? <PromptPayQr promptPayId={quickQrPromptPayId} amount={quickQrAmountValue} size={250} /> : <div className="w-[250px] h-[250px] flex flex-col items-center justify-center text-center text-slate-500 gap-2"><QrCode className="w-12 h-12 text-slate-300" /><p className="text-sm font-semibold">ยังไม่ได้ตั้งค่าบัญชี QR รับด่วน</p><p className="text-xs">กรุณาตั้งค่าหมายเลขพร้อมเพย์ร้านค้าก่อนใช้งาน</p></div>}
             </div>
             {quickQrMode === 'fixed' && <p className="text-lg font-extrabold text-emerald-700">฿{Number(quickQrAmount || 0).toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>}
             <div className="grid grid-cols-2 gap-2 w-full">

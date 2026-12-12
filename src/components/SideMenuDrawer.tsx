@@ -65,8 +65,8 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
     },
     {
       id: 'quick-qr',
-      label: 'QR รับด่วน!',
-      desc: 'แสดง QR พร้อมเพย์ส่วนตัวเพื่อรับเงิน',
+      label: 'QR รับด่วน',
+      desc: 'สร้าง QR เพื่อส่งให้ผู้อื่นสแกน · ไม่บันทึกรายได้ร้านค้า',
       icon: QrCode,
     },
     {
@@ -159,7 +159,7 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
               เมนูหน้าจอหลัก
             </p>
             <div className="space-y-1.5">
-              {menuItems.map((item) => {
+              {menuItems.filter((item) => item.id !== 'quick-qr' || settings.showQuickQrMenu !== false).map((item) => {
                 const Icon = item.icon;
                 const isActive = item.id !== 'quick-qr' && activeTab === item.id;
                 return (

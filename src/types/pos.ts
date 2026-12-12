@@ -29,6 +29,7 @@ export interface StoreSettings {
   promptPayAccountName: string;
   personalQrPromptPayId?: string;
   personalQrAccountName?: string;
+  showQuickQrMenu?: boolean;
   soundEnabled: boolean;
   keepScreenOn?: boolean;
   showHeaderDateTime?: boolean;

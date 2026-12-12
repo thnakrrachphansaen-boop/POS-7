@@ -1,5 +1,5 @@
 import React, {useRef, useState} from 'react';
-import {BellRing, Bluetooth, Check, Download, ImagePlus, Palette, RotateCcw, SlidersHorizontal, Smartphone, Store, Trash2, WalletCards, X} from 'lucide-react';
+import {BellRing, Bluetooth, Check, Download, ImagePlus, Palette, QrCode, RotateCcw, SlidersHorizontal, Smartphone, Store, Trash2, WalletCards, X} from 'lucide-react';
 import type {StoreSettings} from '../types/pos';
 import {formatPromptPayDisplay, validatePromptPayId} from '../utils/promptpay';
 import {PromptPayQr} from './PromptPayQr';
@@ -106,6 +106,31 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </span>
           )}
         </div>
+
+        <details className="rounded-xl border border-slate-200 overflow-hidden">
+          <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer">
+            <span className="inline-flex items-center gap-2"><QrCode className="w-4 h-4 text-[#00883D]" />เมนูหน้าจอหลัก</span>
+          </summary>
+          <div className="px-4 pb-4 space-y-3">
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
+              <div className="min-w-0">
+                <p className="font-display font-bold text-sm text-slate-900">แสดงเมนู QR รับด่วน</p>
+                <p className="text-xs text-slate-500 mt-1">เปิดเพื่อให้ QR รับด่วนแสดงในเมนูหน้าจอหลัก</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-label="แสดงเมนู QR รับด่วน"
+                aria-checked={settings.showQuickQrMenu !== false}
+                onClick={() => handleFieldChange('showQuickQrMenu', settings.showQuickQrMenu === false)}
+                className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${settings.showQuickQrMenu !== false ? 'bg-[#00B14F]' : 'bg-slate-300'}`}
+              >
+                <span className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${settings.showQuickQrMenu !== false ? 'translate-x-5' : 'translate-x-0'}`} />
+              </button>
+            </div>
+            <p className="text-[11px] text-slate-500">QR รับด่วนใช้ข้อมูลพร้อมเพย์จากโปรไฟล์ร้านค้า สร้าง QR เพื่อส่งให้ผู้อื่นสแกน และไม่สร้างรายการรายได้หรือประวัติการขาย</p>
+          </div>
+        </details>
 
         <details className="rounded-xl border border-slate-200 overflow-hidden">
           <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer"><span className="inline-flex items-center gap-2"><BellRing className="w-4 h-4 text-[#00883D]" />การแจ้งเตือนและ K PLUS</span></summary>
