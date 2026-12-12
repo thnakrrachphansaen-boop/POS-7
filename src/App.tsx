@@ -446,7 +446,8 @@ export default function App() {
 
   const handleSaveQuickQr = async () => {
     try {
-      const card = await generatePromptPayCardCanvas(settings.promptPayId, 0, settings);
+      const personalQrSettings = {...settings, promptPayId: settings.personalQrPromptPayId || '', promptPayAccountName: settings.personalQrAccountName || ''};
+      const card = await generatePromptPayCardCanvas(personalQrSettings.promptPayId, 0, personalQrSettings);
       if (!card) {
         setQrSaveNotice('ไม่สามารถสร้างภาพ QR พร้อมข้อมูลการตั้งค่าได้');
         return;
@@ -673,6 +674,7 @@ export default function App() {
         media={media}
         onUpdateMedia={setMedia}
         transactionCount={transactions.length}
+        onOpenQuickQr={() => setIsQuickQrOpen(true)}
       />
 
       <PaymentModal
@@ -688,27 +690,27 @@ export default function App() {
       />
 
       {isQuickQrOpen && (
-        <div className="fixed inset-0 z-[85] bg-white flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="QR พร้อมเพย์">
+        <div className="fixed inset-0 z-[85] bg-white flex flex-col items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="QR รับด่วน!">
           <div className="w-full max-w-md flex items-center justify-center mb-4 relative">
             <div className="text-center">
-              <h2 className="text-xl font-extrabold text-slate-900">QR พร้อมเพย์</h2>
-              <p className="text-sm text-slate-500 mt-1">สแกนเพื่อรับเงิน</p>
+              <h2 className="text-xl font-extrabold text-slate-900">QR รับด่วน!</h2>
+              <p className="text-sm text-slate-500 mt-1">สแกนเพื่อรับเงินเข้าบัญชีส่วนตัว</p>
             </div>
             <button type="button" onClick={() => { const bridge = (window as any).POS7FileBridge; if (typeof bridge?.exitApp === 'function') bridge.exitApp(); else setIsQuickQrOpen(false); }} className="absolute right-0 w-10 h-10 rounded-full bg-slate-100 text-slate-700 text-xl" aria-label="ปิด QR และออกจากแอป">×</button>
           </div>
           <div className="w-full max-w-sm flex flex-col items-center gap-3">
-            <div className="rounded-3xl border border-slate-200 p-3 shadow-sm bg-white"><PromptPayQr promptPayId={settings.promptPayId} amount={0} size={230} /></div>
+            <div className="rounded-3xl border border-slate-200 p-3 shadow-sm bg-white">{settings.personalQrPromptPayId ? <PromptPayQr promptPayId={settings.personalQrPromptPayId} amount={0} size={230} /> : <div className="w-[230px] h-[230px] flex flex-col items-center justify-center text-center text-slate-500 gap-2"><QrCode className="w-12 h-12 text-slate-300" /><p className="text-sm font-semibold">ยังไม่ได้ตั้งค่า QR รับด่วน!</p><p className="text-xs">กรอกพร้อมเพย์ส่วนตัวใน ตั้งค่าทั้งหมด → หน้าจอหลัก</p></div>}</div>
             <div className="w-full rounded-2xl bg-gradient-to-b from-[#EAFBF1] to-white border-2 border-[#00B14F]/40 p-4 text-center shadow-xs space-y-3">
               <div className="space-y-1">
                 <span className="block text-xs font-display font-bold text-slate-500">ชื่อบัญชีผู้รับเงิน</span>
-                <p className="font-display font-black text-xl text-slate-900 leading-tight">{settings.promptPayAccountName || settings.storeName || 'บัญชีรับเงินพร้อมเพย์'}</p>
+                <p className="font-display font-black text-xl text-slate-900 leading-tight">{settings.personalQrAccountName || 'บัญชีรับเงินส่วนตัว'}</p>
               </div>
               <div className="border-t border-[#00B14F]/20 pt-3 space-y-1">
                 <span className="block text-xs font-semibold text-slate-500">หมายเลขพร้อมเพย์</span>
-                <span className="block font-bold text-base text-slate-800 tracking-wider font-mono-tabular">{formatPromptPayMasked(settings.promptPayId)}</span>
+                <span className="block font-bold text-base text-slate-800 tracking-wider font-mono-tabular">{formatPromptPayMasked(settings.personalQrPromptPayId || '')}</span>
               </div>
             </div>
-            <button type="button" onClick={handleSaveQuickQr} className="w-full h-12 rounded-xl bg-gradient-to-r from-[#00883D] to-[#00B14F] text-white font-display font-bold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.99]">
+            <button type="button" disabled={!settings.personalQrPromptPayId} onClick={handleSaveQuickQr} className="w-full h-12 rounded-xl bg-gradient-to-r from-[#00883D] to-[#00B14F] text-white font-display font-bold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed">
               <Download className="w-4 h-4" /> บันทึกภาพ QR
             </button>
           </div>
