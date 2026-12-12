@@ -1,5 +1,5 @@
 import React, {useRef, useState} from 'react';
-import {BellRing, Bluetooth, Check, Download, ImagePlus, Palette, SlidersHorizontal, Smartphone, Store, Trash2, WalletCards, X} from 'lucide-react';
+import {BellRing, Bluetooth, Check, Download, ImagePlus, Palette, RotateCcw, SlidersHorizontal, Smartphone, Store, Trash2, WalletCards, X} from 'lucide-react';
 import type {StoreSettings} from '../types/pos';
 import {formatPromptPayDisplay, validatePromptPayId} from '../utils/promptpay';
 import {PromptPayQr} from './PromptPayQr';
@@ -409,23 +409,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <button type="button" disabled={!printerDevice} onClick={disconnectBlePrinter} className="h-10 px-4 rounded-xl border border-slate-200 text-slate-700 text-sm font-bold disabled:opacity-50">ตัดการเชื่อมต่อ</button>
           </div>
           <p className="text-[11px] text-amber-700">ข้อจำกัด: ใช้ได้เฉพาะอุปกรณ์ที่รองรับ BLE และ Android WebView ที่อนุญาต Web Bluetooth เท่านั้น เครื่องพิมพ์ Bluetooth Classic (SPP) และรุ่นที่ใช้ SDK เฉพาะยังไม่รองรับในส่วนนี้</p>
-        </div>
-
-          <button
-            type="button"
-            role="switch"
-            aria-checked={settings.soundEnabled}
-            onClick={() => handleFieldChange('soundEnabled', !settings.soundEnabled)}
-            className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
-              settings.soundEnabled ? 'bg-[#00B14F]' : 'bg-slate-300'
-            }`}
-          >
-            <div
-              className={`w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
-                settings.soundEnabled ? 'translate-x-5' : 'translate-x-0'
-              }`}
-            />
-          </button>
         </div>
 
         <div className="pt-3 border-t border-slate-100 flex justify-end">
