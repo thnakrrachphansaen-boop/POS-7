@@ -121,13 +121,15 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
             <h2 className="font-display font-bold text-lg text-[#1A1D1F] truncate">
               เมนูและการตั้งค่า
             </h2>
-            {(settings.driverName.trim() || settings.driverSubInfo?.trim()) && (
+            {activeTab === 'history' ? (
+              <p className="text-xs text-slate-500 truncate mt-0.5">{settings.storeName.trim() || 'ข้อมูลร้านค้า'}</p>
+            ) : (settings.driverName.trim() || settings.driverSubInfo?.trim()) ? (
               <p className="text-xs text-slate-500 truncate mt-0.5">
                 {settings.driverName.trim()}
                 {settings.driverName.trim() && settings.driverSubInfo?.trim() ? ' · ' : ''}
                 {settings.driverSubInfo?.trim() ?? ''}
               </p>
-            )}
+            ) : null}
           </div>
           <button
             type="button"
