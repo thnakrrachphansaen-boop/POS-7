@@ -169,7 +169,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
       : selectedTransition;
   const activeTransitionClass = TRANSITION_CLASS_MAP[resolvedTransitionEffect];
 
-  const rawVideoUrl = effectiveSourceType === 'uploaded' ? uploadedVideoUrl : null;
+  const rawVideoUrl = effectiveSourceType === 'uploaded' ? uploadedVideoUrl : effectiveSourceType === 'url' ? media.videoUrl : null;
 
   const resolvedSource = useMemo(() => {
     const isUploadedGif =
