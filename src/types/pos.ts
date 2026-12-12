@@ -31,7 +31,6 @@ export interface StoreSettings {
   personalQrAccountName?: string;
   soundEnabled: boolean;
   keepScreenOn?: boolean;
-  autoRotateScreen?: boolean;
   showHeaderDateTime?: boolean;
   fontScale?: number;
   themeId?: AppThemeId;
