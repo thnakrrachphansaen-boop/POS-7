@@ -30,6 +30,7 @@ export interface StoreSettings {
   soundEnabled: boolean;
   keepScreenOn?: boolean;
   autoRotateScreen?: boolean;
+  showHeaderDateTime?: boolean;
   fontScale?: number;
   themeId?: AppThemeId;
   colorMode?: 'light' | 'dark';
