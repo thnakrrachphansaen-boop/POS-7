@@ -442,14 +442,7 @@ jobs:
           source = main.read_text(encoding='utf-8')
           if 'import android.provider.Settings;' not in source:
               source = source.replace('import android.provider.MediaStore;', 'import android.provider.MediaStore;\nimport android.provider.Settings;')
-          bridge_anchor = '''                  public void updateWidgetData(String driverName, String vehicleInfo) {
-                      getSharedPreferences("pos7_widget_data", MODE_PRIVATE).edit()
-                          .putString("driver_name", driverName == null || driverName.trim().isEmpty() ? "ข้อมูลผู้ขับขี่" : driverName)
-                          .putString("vehicle_info", vehicleInfo == null || vehicleInfo.trim().isEmpty() ? "ยังไม่ได้ตั้งค่ารถ" : vehicleInfo)
-                          .apply();
-                      runOnUiThread(() -> POS7WidgetProvider.updateAll(MainActivity.this));
-                  }
-          '''
+          bridge_marker = '    private class FileBridge {'
           bridge_extra = '''
                   @JavascriptInterface
                   public String consumeKPlusPaymentEvent() {
@@ -465,9 +458,9 @@ jobs:
                   }
           '''
           if 'consumeKPlusPaymentEvent()' not in source:
-              if bridge_anchor not in source:
-                  raise SystemExit('Widget FileBridge anchor not found; refusing to patch the wrong MainActivity')
-              source = source.replace(bridge_anchor, bridge_anchor + bridge_extra)
+              if bridge_marker not in source:
+                  raise SystemExit('FileBridge class not found; refusing to patch the wrong MainActivity')
+              source = source.replace(bridge_marker, bridge_marker + '\\n' + bridge_extra)
           main.write_text(source, encoding='utf-8')
 
           listener = r'''package com.thanakorn.pos7.release2;
