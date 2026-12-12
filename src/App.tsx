@@ -27,7 +27,6 @@ import {
   saveUploadedVideo,
 } from './utils/mediaDb';
 import {inferVideoMimeType} from './utils/videoSource';
-import {formatPromptPayMasked} from './utils/promptpay';
 import {playSuccessChime} from './utils/sound';
 
 const SETTINGS_STORAGE_KEY = 'pos7_clean_settings_v1';
