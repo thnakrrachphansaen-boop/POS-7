@@ -11,7 +11,7 @@ export default defineConfig(() => ({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.png'],
+      includeAssets: ['pos7-logo.svg'],
       manifest: {
         id: '/',
         name: 'SMART POS',
@@ -23,7 +23,7 @@ export default defineConfig(() => ({
         orientation: 'any',
         start_url: '/',
         scope: '/',
-        icons: [{src: '/icon.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable'}],
+        icons: [{src: '/pos7-logo.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any'}],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
