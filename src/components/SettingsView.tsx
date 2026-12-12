@@ -8,12 +8,14 @@ interface SettingsViewProps {
   settings: StoreSettings;
   onUpdate: (next: StoreSettings) => void;
   onResetDefaults: () => void;
+  onOpenKPlusSettings: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
   settings,
   onUpdate,
   onResetDefaults,
+  onOpenKPlusSettings,
 }) => {
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [printerDevice, setPrinterDevice] = useState<any>(null);
@@ -95,6 +97,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               บันทึกแล้ว
             </span>
           )}
+        </div>
+
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="font-display font-bold text-sm text-slate-900">ตรวจจับแจ้งเตือนเงินเข้าจาก K PLUS</h3>
+            <p className="text-xs text-slate-600 mt-1">POS-7 อ่านเฉพาะการแจ้งเตือนจาก K PLUS ที่เข้าข่ายเงินเข้า และแจ้งยอดให้ตรวจสอบในแอปธนาคารก่อนยืนยันรายการ</p>
+          </div>
+          <button type="button" onClick={onOpenKPlusSettings} className="shrink-0 h-10 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">เปิดสิทธิ์แจ้งเตือน</button>
         </div>
 
         <div className="pt-3 border-t border-slate-100 space-y-3">
