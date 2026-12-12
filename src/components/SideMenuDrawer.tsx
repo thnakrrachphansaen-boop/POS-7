@@ -81,7 +81,7 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
     {
       id: 'settings',
       label: 'ตั้งค่าทั้งหมด',
-      desc: 'โลโก้ ชื่อไดรเวอร์ และเลขพร้อมเพย์',
+      desc: 'โลโก้ร้านค้า QR รับเงิน และอุปกรณ์',
       icon: Settings,
     },
   ];
@@ -123,10 +123,10 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
             </h2>
             {activeTab === 'history' ? (
               <p className="text-xs text-slate-500 truncate mt-0.5">{settings.storeName.trim() || 'ข้อมูลร้านค้า'}</p>
-            ) : (settings.driverName.trim() || settings.driverSubInfo?.trim()) ? (
+            ) : (settings.storeName.trim() || settings.driverName.trim() || settings.driverSubInfo?.trim()) ? (
               <p className="text-xs text-slate-500 truncate mt-0.5">
-                {settings.driverName.trim()}
-                {settings.driverName.trim() && settings.driverSubInfo?.trim() ? ' · ' : ''}
+                {settings.storeName.trim() || settings.driverName.trim()}
+                {(settings.storeName.trim() || settings.driverName.trim()) && settings.driverSubInfo?.trim() ? ' · ' : ''}
                 {settings.driverSubInfo?.trim() ?? ''}
               </p>
             ) : null}
