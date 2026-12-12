@@ -30,22 +30,20 @@ import {inferVideoMimeType} from './utils/videoSource';
 import {formatPromptPayMasked} from './utils/promptpay';
 import {playSuccessChime} from './utils/sound';
 
-const SETTINGS_STORAGE_KEY = 'grab_driver_pos_settings_v4';
-const SCOOPY_PREFILL_FLAG_KEY = 'grab_driver_pos_scoopy_prefill_v1';
-const MEDIA_STORAGE_KEY = 'grab_driver_pos_media_v3';
-const MEDIA_MULTIPRESET_MIGRATION_KEY = 'grab_driver_pos_multipreset_init_v1';
-const HISTORY_STORAGE_KEY = 'smart_pos_history_v1';
+const SETTINGS_STORAGE_KEY = 'pos7_clean_settings_v1';
+const MEDIA_STORAGE_KEY = 'pos7_clean_media_v1';
+const HISTORY_STORAGE_KEY = 'pos7_clean_history_v1';
 
 const DEFAULT_SETTINGS: StoreSettings = {
   storeName: 'ยินดีต้อนรับ',
   welcomeTitle: 'ยินดีต้อนรับ',
   welcomeSubtitle: 'ขอบคุณที่ใช้บริการ',
   headerLogoDataUrl: '',
-  driverName: 'ธนากร ราชพันแสน',
-  driverSubInfo: 'Scoopy-i ● 1 กธ 591',
+  driverName: '',
+  driverSubInfo: '',
   footerText: 'ขอบคุณที่ใช้บริการ',
-  promptPayId: '0812345678',
-  promptPayAccountName: 'บัญชีรับเงินพร้อมเพย์',
+  promptPayId: '',
+  promptPayAccountName: '',
   soundEnabled: true,
   keepScreenOn: false,
   autoRotateScreen: false,
@@ -57,7 +55,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
 const DEFAULT_MEDIA: MediaSettings = {
   sourceType: 'preset',
   presetId: 'convenience-promo',
-  selectedPresets: ['convenience-promo', 'promptpay-guide', 'express-ride', 'grab-sticker-sheet'],
+  selectedPresets: ['convenience-promo', 'promptpay-guide', 'express-ride'],
   presetMultiPlay: true,
   presetIntervalSec: 6,
   transitionEffect: 'random',
@@ -108,57 +106,22 @@ function loadHistoryFromStorage(): Transaction[] {
 function loadInitialMedia(): MediaSettings {
   const loaded = loadFromStorage(MEDIA_STORAGE_KEY, DEFAULT_MEDIA);
   if (loaded.sourceType === 'url') loaded.sourceType = 'preset';
-  if (Array.isArray(loaded.rotationSources)) loaded.rotationSources = loaded.rotationSources.filter((source) => source !== 'url');
-  if (!loaded.rotationSources?.length) loaded.rotationSources = ['preset'];
-  try {
-    const migrated = localStorage.getItem(MEDIA_MULTIPRESET_MIGRATION_KEY);
-    if (!migrated) {
-      localStorage.setItem(MEDIA_MULTIPRESET_MIGRATION_KEY, '1');
-      const currentSelected: MotionPresetId[] = Array.isArray(loaded.selectedPresets)
-        ? loaded.selectedPresets
-        : [];
-      const defaultRotationPresets: MotionPresetId[] = [
-        'convenience-promo',
-        'promptpay-guide',
-        'express-ride',
-        'grab-sticker-sheet',
-      ];
-      const mergedSelected: MotionPresetId[] =
-        currentSelected.length > 1
-          ? currentSelected
-          : Array.from(new Set<MotionPresetId>([loaded.presetId, ...defaultRotationPresets]));
-      return {
-        ...loaded,
-        presetMultiPlay: true,
-        selectedPresets: mergedSelected,
-        presetIntervalSec: loaded.presetIntervalSec || 6,
-        transitionEffect: loaded.transitionEffect || 'random',
-      };
-    }
-  } catch {
-    // Ignore storage errors
+  if (loaded.presetId === 'grab-sticker-sheet') loaded.presetId = 'convenience-promo';
+  const safePresets = Array.isArray(loaded.selectedPresets)
+    ? loaded.selectedPresets.filter((preset) => preset !== 'grab-sticker-sheet')
+    : [];
+  loaded.selectedPresets = safePresets.length
+    ? safePresets
+    : ['convenience-promo', 'promptpay-guide', 'express-ride'];
+  if (Array.isArray(loaded.rotationSources)) {
+    loaded.rotationSources = loaded.rotationSources.filter((source) => source !== 'url');
   }
+  if (!loaded.rotationSources?.length) loaded.rotationSources = ['preset'];
   return loaded;
 }
 
 function loadInitialSettings(): StoreSettings {
-  const loaded = loadFromStorage(SETTINGS_STORAGE_KEY, DEFAULT_SETTINGS);
-  // Complete the existing default vehicle label with the rider-provided plate number.
-  if (loaded.driverSubInfo?.trim() === 'Scoopy-i') {
-    loaded.driverSubInfo = 'Scoopy-i ● 1 กธ 591';
-  }
-  try {
-    const prefilled = localStorage.getItem(SCOOPY_PREFILL_FLAG_KEY);
-    if (!prefilled) {
-      localStorage.setItem(SCOOPY_PREFILL_FLAG_KEY, '1');
-      if (!loaded.driverSubInfo?.trim()) {
-        return {...loaded, driverSubInfo: 'Scoopy-i'};
-      }
-    }
-  } catch {
-    // Ignore storage errors
-  }
-  return loaded;
+  return loadFromStorage(SETTINGS_STORAGE_KEY, DEFAULT_SETTINGS);
 }
 
 const TAB_TITLES: Record<TabId, string> = {
