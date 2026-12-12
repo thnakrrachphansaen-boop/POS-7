@@ -637,7 +637,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
-          convert -background none public/pos7-logo.svg -resize 512x512 public/icon.png
+          convert -background '#07162B' public/pos7-logo.svg -resize 512x512 -gravity center -extent 512x512 -alpha remove -alpha off public/icon.png
           cp public/icon.png dist/icon.png
           convert public/icon.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
           convert public/icon.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
@@ -665,6 +665,12 @@ jobs:
           PY
           test -s android/app/src/main/res/mipmap-mdpi/ic_launcher.png
           test -s android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cmp -s android/app/src/main/res/mipmap-$density/ic_launcher.png android/app/src/main/res/mipmap-$density/ic_launcher_round.png
+          done
+          identify -format '%wx%h %m\\n' public/icon.png
+          test "$(identify -format '%wx%h' public/icon.png)" = "512x512"
+          sha256sum public/icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           test ! -e android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
           identify android/app/src/main/res/mipmap-mdpi/ic_launcher.png
