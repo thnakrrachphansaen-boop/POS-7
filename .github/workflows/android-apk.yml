@@ -637,17 +637,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
-          # Single source of truth: public/icon.png is used by the in-app logo,
-          # browser/PWA icon, Android launcher icon, shortcuts, and widget.
-          # Do not substitute a separate SVG or independently designed artwork.
-          test -s public/icon.png
+          # Restore the original POS-7 logo as the single source for app UI and APK.
+          test -s public/pos7-logo.svg
+          grep -q "settings.headerLogoDataUrl || '/pos7-logo.svg'" src/App.tsx
+          grep -q 'src="/pos7-logo.svg"' src/App.tsx
+          grep -q 'href="/pos7-logo.svg"' index.html
+          grep -q "src: '/pos7-logo.svg'" vite.config.ts
+          convert -background '#07162B' public/pos7-logo.svg -resize 512x512 -gravity center -extent 512x512 /tmp/pos7-launcher-icon.png
+          convert /tmp/pos7-launcher-icon.png -strip public/icon.png
           cp public/icon.png dist/icon.png
           cmp -s public/icon.png dist/icon.png
-          grep -q "settings.headerLogoDataUrl || '/icon.png'" src/App.tsx
-          grep -q 'src="/icon.png"' src/App.tsx
-          grep -q 'href="/icon.png"' index.html
-          grep -q "src: '/icon.png'" vite.config.ts
-          convert public/icon.png -resize 512x512 -gravity center -background '#064B38' -extent 512x512 -alpha remove -alpha off /tmp/pos7-launcher-icon.png
           convert /tmp/pos7-launcher-icon.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
           convert /tmp/pos7-launcher-icon.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
           convert /tmp/pos7-launcher-icon.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
@@ -691,9 +690,9 @@ jobs:
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             cmp -s android/app/src/main/res/mipmap-$density/ic_launcher.png android/app/src/main/res/mipmap-$density/ic_launcher_round.png
           done
-          identify -format '%wx%h %m\\n' public/icon.png /tmp/pos7-launcher-icon.png
+          identify -format '%wx%h %m\\n' public/pos7-logo.svg public/icon.png /tmp/pos7-launcher-icon.png
           test "$(identify -format '%wx%h' /tmp/pos7-launcher-icon.png)" = "512x512"
-          sha256sum public/icon.png /tmp/pos7-launcher-icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          sha256sum public/pos7-logo.svg public/icon.png /tmp/pos7-launcher-icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           test -s android/app/src/main/res/drawable/ic_launcher_foreground.png
