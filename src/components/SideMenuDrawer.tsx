@@ -64,12 +64,6 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
       icon: Home,
     },
     {
-      id: 'quick-qr',
-      label: 'QR รับด่วน',
-      desc: 'สร้าง QR เพื่อส่งให้ผู้อื่นสแกน · ไม่บันทึกรายได้ร้านค้า',
-      icon: QrCode,
-    },
-    {
       id: 'history',
       label: 'รายได้',
       desc: `ประวัติการรับชำระ · ${transactionCount} รายการ`,

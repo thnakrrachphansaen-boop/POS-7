@@ -647,6 +647,7 @@ export default function App() {
             settings={settings}
             onUpdate={setSettings}
             onResetDefaults={() => setSettings(DEFAULT_SETTINGS)}
+            onOpenQuickQr={() => setIsQuickQrOpen(true)}
             onOpenKPlusSettings={() => {
               const bridge = (window as any).POS7FileBridge;
               if (typeof bridge?.openKPlusNotificationSettings === 'function') bridge.openKPlusNotificationSettings();

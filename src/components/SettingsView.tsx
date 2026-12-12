@@ -11,6 +11,7 @@ interface SettingsViewProps {
   onUpdate: (next: StoreSettings) => void;
   onResetDefaults: () => void;
   onOpenKPlusSettings: () => void;
+  onOpenQuickQr: () => void;
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -18,6 +19,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdate,
   onResetDefaults,
   onOpenKPlusSettings,
+  onOpenQuickQr,
 }) => {
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [printerDevice, setPrinterDevice] = useState<any>(null);
@@ -112,23 +114,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <span className="inline-flex items-center gap-2"><QrCode className="w-4 h-4 text-[#00883D]" />เมนูหน้าจอหลัก</span>
           </summary>
           <div className="px-4 pb-4 space-y-3">
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
-              <div className="min-w-0">
-                <p className="font-display font-bold text-sm text-slate-900">แสดงเมนู QR รับด่วน</p>
-                <p className="text-xs text-slate-500 mt-1">เปิดเพื่อให้ QR รับด่วนแสดงในเมนูหน้าจอหลัก</p>
+            <div className="rounded-xl border border-slate-200 p-3 space-y-2">
+              <div>
+                <p className="font-display font-bold text-sm text-slate-900">รับ QR เงินด่วน</p>
+                <p className="text-xs text-slate-500 mt-1">สร้าง QR พร้อมเพย์จากข้อมูลบัญชีร้านค้า เลือกได้ทั้งไม่กำหนดยอดและกำหนดยอด พร้อมบันทึกหรือแชร์ QR โดยไม่บันทึกเป็นรายได้ร้าน</p>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-label="แสดงเมนู QR รับด่วน"
-                aria-checked={settings.showQuickQrMenu !== false}
-                onClick={() => handleFieldChange('showQuickQrMenu', settings.showQuickQrMenu === false)}
-                className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${settings.showQuickQrMenu !== false ? 'bg-[#00B14F]' : 'bg-slate-300'}`}
-              >
-                <span className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${settings.showQuickQrMenu !== false ? 'translate-x-5' : 'translate-x-0'}`} />
-              </button>
+              <button type="button" onClick={onOpenQuickQr} className="w-full h-11 rounded-xl bg-[#00883D] text-white text-sm font-bold">เปิดรับ QR เงินด่วน</button>
             </div>
-            <p className="text-[11px] text-slate-500">QR รับด่วนใช้ข้อมูลพร้อมเพย์จากโปรไฟล์ร้านค้า สร้าง QR เพื่อส่งให้ผู้อื่นสแกน และไม่สร้างรายการรายได้หรือประวัติการขาย</p>
           </div>
         </details>
 
