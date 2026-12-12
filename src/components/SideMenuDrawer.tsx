@@ -11,6 +11,7 @@ import {
   Film,
   Moon,
   Sun,
+  QrCode,
 } from 'lucide-react';
 import type {MediaSettings, StoreSettings, TabId} from '../types/pos';
 
@@ -19,6 +20,7 @@ interface SideMenuDrawerProps {
   onClose: () => void;
   activeTab: TabId;
   onSelectTab: (tab: TabId) => void;
+  onOpenQuickQr: () => void;
   settings: StoreSettings;
   onUpdateSettings: (next: StoreSettings) => void;
   media: MediaSettings;
@@ -31,6 +33,7 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
   onClose,
   activeTab,
   onSelectTab,
+  onOpenQuickQr,
   settings,
   onUpdateSettings,
   media,
@@ -49,7 +52,7 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
   }, [isOpen, onClose]);
 
   const menuItems: {
-    id: TabId;
+    id: TabId | 'quick-qr';
     label: string;
     desc: string;
     icon: React.ComponentType<{className?: string}>;
@@ -59,6 +62,12 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
       label: 'หน้าแรก',
       desc: 'เครื่องคิดเงินและรับชำระลูกค้า',
       icon: Home,
+    },
+    {
+      id: 'quick-qr',
+      label: 'QR รับด่วน!',
+      desc: 'แสดง QR พร้อมเพย์ส่วนตัวเพื่อรับเงิน',
+      icon: QrCode,
     },
     {
       id: 'history',
@@ -152,12 +161,15 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
             <div className="space-y-1.5">
               {menuItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = activeTab === item.id;
+                const isActive = item.id !== 'quick-qr' && activeTab === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => handleNavigate(item.id)}
+                    onClick={() => {
+                      if (item.id === 'quick-qr') { onOpenQuickQr(); onClose(); }
+                      else handleNavigate(item.id);
+                    }}
                     className={`w-full px-3.5 py-3 rounded-2xl border flex items-center gap-3.5 text-left transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-[#EAFBF1] border-[#00B14F]/40 text-[#00883D]'
