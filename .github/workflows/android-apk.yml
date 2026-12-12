@@ -647,8 +647,22 @@ jobs:
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             cp android/app/src/main/res/mipmap-$density/ic_launcher.png android/app/src/main/res/mipmap-$density/ic_launcher_round.png
           done
-          # Remove generated adaptive-icon resources so Android uses the same PNG for all launcher variants.
-          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          # Android 8+ requires adaptive icons. Keep the complete POS-7 artwork inside
+          # the launcher safe zone so circle/squircle masks do not crop the logo or text.
+          mkdir -p android/app/src/main/res/drawable
+          convert public/icon.png -resize 300x300 -gravity center -background none -extent 432x432 android/app/src/main/res/drawable/ic_launcher_foreground.png
+          cat > android/app/src/main/res/values/ic_launcher_background.xml <<'EOF'
+          <resources>
+            <color name="ic_launcher_background">#07162B</color>
+          </resources>
+          EOF
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/ic_launcher_background"/>
+            <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -659,7 +673,7 @@ jobs:
               raise SystemExit("AndroidManifest.xml has no application element")
           tag = m.group(0)
           tag = re.sub(r'\s+android:(?:roundIcon|icon)="[^"]*"', '', tag)
-          tag = tag[:-1] + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher">'
+          tag = tag[:-1] + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">'
           p.write_text(s[:m.start()] + tag + s[m.end():])
           print(tag)
           PY
@@ -671,8 +685,11 @@ jobs:
           identify -format '%wx%h %m\\n' public/icon.png
           test "$(identify -format '%wx%h' public/icon.png)" = "512x512"
           sha256sum public/icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-          test ! -e android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          test -s android/app/src/main/res/drawable/ic_launcher_foreground.png
           grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' android/app/src/main/AndroidManifest.xml
           identify android/app/src/main/res/mipmap-mdpi/ic_launcher.png
           echo "Android launcher icon resources verified."
 
