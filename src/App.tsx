@@ -1,11 +1,11 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {ArrowLeft, CheckCircle2, ChevronLeft, Download, QrCode, Settings, User, X} from 'lucide-react';
+import {ArrowLeft, ChevronLeft, Settings, User} from 'lucide-react';
 import {BlankLabelStudio} from './components/BlankLabelStudio';
 import {CalculatorView} from './components/CalculatorView';
 import {HistoryView} from './components/HistoryView';
 import {OrderLabelModal} from './components/OrderLabelModal';
+import {PersonalQrView} from './components/PersonalQrView';
 import {PaymentModal} from './components/PaymentModal';
-import {PromptPayQr} from './components/PromptPayQr';
 import {PosTerminal} from './components/PosTerminal';
 import {SettingsView} from './components/SettingsView';
 import {SideMenuDrawer} from './components/SideMenuDrawer';
@@ -20,8 +20,6 @@ import type {
   VideoSourceType,
 } from './types/pos';
 import {formatThaiDateTime, generateReceiptNo} from './utils/format';
-import {downloadCanvasImage, generatePromptPayCardCanvas, shareCanvasImage} from './utils/slipGenerator';
-import {formatPromptPayDisplay} from './utils/promptpay';
 import {
   clearUploadedVideo,
   getUploadedVideo,
@@ -165,10 +163,7 @@ export default function App() {
   const [isOrderLabelOpen, setIsOrderLabelOpen] = useState<boolean>(false);
   const [isCalculatorOpen, setIsCalculatorOpen] = useState<boolean>(false);
   const [isQuickQrOpen, setIsQuickQrOpen] = useState(false);
-  const [quickQrMode, setQuickQrMode] = useState<'open' | 'fixed'>('open');
-  const [quickQrAmount, setQuickQrAmount] = useState('');
   const [topNotice, setTopNotice] = useState<string | null>(null);
-  const [qrSaveNotice, setQrSaveNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!topNotice) return;
@@ -176,11 +171,6 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [topNotice]);
 
-  useEffect(() => {
-    if (!qrSaveNotice) return;
-    const timer = window.setTimeout(() => setQrSaveNotice(null), 2800);
-    return () => window.clearTimeout(timer);
-  }, [qrSaveNotice]);
   // Read incoming K PLUS notification events from the Android native bridge.
   // A matching amount is reported for manual verification; notifications never auto-complete a sale.
   useEffect(() => {
@@ -431,56 +421,6 @@ export default function App() {
     });
   };
 
-  const quickQrPromptPayId = settings.promptPayId || '';
-  const quickQrAccountName = settings.promptPayAccountName || settings.storeName || '';
-  const quickQrAmountValue = quickQrMode === 'fixed' ? Number(quickQrAmount) : 0;
-
-  const createQuickQrCard = async () => {
-    if (!quickQrPromptPayId || (quickQrMode === 'fixed' && !(quickQrAmountValue > 0))) return null;
-    return generatePromptPayCardCanvas(
-      quickQrPromptPayId,
-      quickQrAmountValue,
-      settings,
-      quickQrMode === 'fixed',
-      quickQrAccountName || 'บัญชีพร้อมเพย์',
-    );
-  };
-
-  const handleSaveQuickQr = async () => {
-    try {
-      const card = await createQuickQrCard();
-      if (!card) {
-        setQrSaveNotice('กรุณาตั้งค่าบัญชี QR รับด่วน และตรวจสอบยอดเงิน');
-        return;
-      }
-      const saved = await downloadCanvasImage(card, `POS-7-QR-รับด่วน-${quickQrMode}.png`);
-      if (saved) playSuccessChime(settings.soundEnabled);
-      setQrSaveNotice(saved ? 'บันทึกภาพ QR รับด่วนเรียบร้อยแล้ว' : 'บันทึกภาพ QR ไม่สำเร็จ กรุณาลองใหม่');
-    } catch {
-      setQrSaveNotice('เกิดข้อผิดพลาดในการบันทึกภาพ QR');
-    }
-  };
-
-  const handleShareQuickQr = async () => {
-    try {
-      const card = await createQuickQrCard();
-      if (!card) {
-        setQrSaveNotice('กรุณาตั้งค่าบัญชี QR รับด่วน และตรวจสอบยอดเงิน');
-        return;
-      }
-      const result = await shareCanvasImage(
-        card,
-        `POS-7-QR-รับด่วน-${quickQrMode}.png`,
-        'QR รับด่วน',
-        'สแกนเพื่อโอนเงินเข้าบัญชีพร้อมเพย์',
-      );
-      if (result.shared) playSuccessChime(settings.soundEnabled);
-      setQrSaveNotice(result.message);
-    } catch {
-      setQrSaveNotice('ไม่สามารถแชร์ QR รับด่วนได้');
-    }
-  };
-
   const handleCompletePayment = (payload: {
     method: PaymentMethod;
     cashReceived: number;
@@ -506,17 +446,6 @@ export default function App() {
     <div className={`app-shell h-dvh flex flex-col bg-[#F3F5F7] text-[#1A1D1F] ${settings.colorMode === 'dark' ? 'pos7-dark-mode' : ''} ${activeTab === 'home' ? 'app-shell-home' : ''}`}>
       {topNotice && (
         <div role="status" aria-live="polite" className="fixed top-[max(4.5rem,env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-[100] max-w-[92vw] rounded-xl bg-slate-900 text-white px-4 py-3 shadow-2xl text-sm font-semibold text-center">{topNotice}</div>
-      )}
-      {qrSaveNotice && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/45 backdrop-blur-sm p-5" role="alertdialog" aria-modal="true" aria-live="assertive">
-          <div className="relative w-full max-w-sm rounded-2xl border border-slate-200 bg-white px-6 py-7 text-center shadow-2xl animate-fadeIn">
-            <button type="button" onClick={() => setQrSaveNotice(null)} aria-label="ปิดการแจ้งเตือน" className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500"><X className="h-4 w-4" /></button>
-            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#EAFBF1] text-[#00883D]"><CheckCircle2 className="h-10 w-10" /></div>
-            <h2 className="mb-2 text-lg font-extrabold text-slate-900">{qrSaveNotice.includes('เรียบร้อยแล้ว') ? 'บันทึกสำเร็จ' : 'แจ้งเตือน'}</h2>
-            <p className="text-sm font-semibold leading-relaxed text-slate-600">{qrSaveNotice}</p>
-            <button type="button" onClick={() => setQrSaveNotice(null)} className="mt-5 h-11 w-full rounded-xl bg-gradient-to-r from-[#00883D] to-[#00B14F] font-bold text-white shadow-sm">ตกลง</button>
-          </div>
-        </div>
       )}
       {activeTab === 'label-studio' ? (
         <BlankLabelStudio
@@ -710,44 +639,7 @@ export default function App() {
         onComplete={handleCompletePayment}
       />
 
-      {isQuickQrOpen && (
-        <div className="fixed inset-0 z-[85] bg-white flex flex-col items-center justify-start overflow-y-auto p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]" role="dialog" aria-modal="true" aria-label="QR รับด่วน">
-          <div className="w-full max-w-md flex items-center justify-center mb-3 relative">
-            <div className="text-center">
-              <h2 className="text-xl font-extrabold tracking-wide text-slate-900">POS-7 QR PAYMENT : พร้อมเพย์</h2>
-              <p className="text-sm font-semibold text-slate-600 mt-1">สร้าง QR เพื่อส่งให้เพื่อนสแกน ไม่บันทึกเป็นรายได้ร้าน</p>
-            </div>
-            <button type="button" onClick={() => setIsQuickQrOpen(false)} className="absolute right-0 w-10 h-10 rounded-full bg-slate-100 text-slate-700 text-xl" aria-label="ปิด QR">×</button>
-          </div>
-          <div className="w-full max-w-sm flex flex-col items-center gap-3">
-            <div className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-center">
-              <p className="text-base font-extrabold text-slate-900">{quickQrMode === 'open' ? 'QR ไม่กำหนดยอดเงิน' : 'QR กำหนดยอดเงิน'}</p>
-              <p className="text-xs text-slate-600 mt-1">{quickQrMode === 'open' ? 'ให้ผู้โอนกรอกยอดเอง' : 'ล็อกยอดและแสดงจำนวนเงินใน QR'}</p>
-              {quickQrMode === 'fixed' && quickQrAmountValue > 0 && <p className="text-2xl font-extrabold text-emerald-700 mt-2">฿{quickQrAmountValue.toLocaleString('th-TH', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</p>}
-            </div>
-            <div className="grid grid-cols-2 gap-2 w-full">
-              <button type="button" onClick={() => setQuickQrMode('open')} aria-pressed={quickQrMode === 'open'} className={`min-h-[58px] rounded-xl border px-2 py-2 text-sm font-bold ${quickQrMode === 'open' ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-600'}`}>
-                <span className="block">ไม่กำหนดยอด</span><span className="block text-[11px] font-medium mt-0.5">ให้ผู้โอนกรอกยอดเอง</span>
-              </button>
-              <button type="button" onClick={() => setQuickQrMode('fixed')} aria-pressed={quickQrMode === 'fixed'} className={`min-h-[58px] rounded-xl border px-2 py-2 text-sm font-bold ${quickQrMode === 'fixed' ? 'border-emerald-600 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-600'}`}>
-                <span className="block">กำหนดยอด</span><span className="block text-[11px] font-medium mt-0.5">ล็อกยอดใน QR</span>
-              </button>
-            </div>
-            {quickQrMode === 'fixed' && <label className="w-full text-xs font-semibold text-slate-700">กำหนดยอดเงิน (บาท)<input type="number" min="0.01" step="0.01" inputMode="decimal" value={quickQrAmount} onChange={(e) => setQuickQrAmount(e.target.value)} placeholder="กรอกจำนวนเงินที่ต้องการล็อก" className="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200 text-base" /></label>}
-            <div className="rounded-3xl border border-slate-200 p-3 shadow-sm bg-white">
-              {quickQrPromptPayId ? <PromptPayQr promptPayId={quickQrPromptPayId} amount={quickQrAmountValue} size={250} /> : <div className="w-[250px] h-[250px] flex flex-col items-center justify-center text-center text-slate-500 gap-2"><QrCode className="w-12 h-12 text-slate-300" /><p className="text-sm font-semibold">ยังไม่ได้ตั้งค่าบัญชีพร้อมเพย์</p><p className="text-xs">กรุณาตั้งค่าหมายเลขและชื่อบัญชีในโปรไฟล์ร้านค้า</p></div>}
-            </div>
-            <div className="w-full text-center space-y-1">
-              <p className="text-base font-extrabold text-slate-900">{quickQrAccountName || 'ชื่อบัญชีพร้อมเพย์'}</p>
-              <p className="text-sm font-mono font-semibold tracking-wide text-slate-700">{quickQrPromptPayId ? formatPromptPayDisplay(quickQrPromptPayId) : 'ยังไม่ได้ตั้งค่าหมายเลขพร้อมเพย์'}</p>
-            </div>
-            <div className="grid grid-cols-2 gap-2 w-full">
-              <button type="button" disabled={!quickQrPromptPayId || (quickQrMode === 'fixed' && !(quickQrAmountValue > 0))} onClick={handleSaveQuickQr} className="w-full h-12 rounded-xl bg-gradient-to-r from-[#00883D] to-[#00B14F] text-white font-display font-bold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"><Download className="w-4 h-4" /> บันทึก QR</button>
-              <button type="button" disabled={!quickQrPromptPayId || (quickQrMode === 'fixed' && !(quickQrAmountValue > 0))} onClick={handleShareQuickQr} className="w-full h-12 rounded-xl border border-emerald-600 text-emerald-800 font-display font-bold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"><ArrowLeft className="w-4 h-4 rotate-[-45deg]" /> แชร์ QR</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {isQuickQrOpen && <PersonalQrView settings={settings} onClose={() => setIsQuickQrOpen(false)} />}
       <OrderLabelModal
         isOpen={isOrderLabelOpen}
         soundEnabled={settings.soundEnabled}
