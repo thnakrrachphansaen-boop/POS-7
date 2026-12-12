@@ -31,6 +31,7 @@ on:
       - fix/video-box-full-height-round28
       - feat/pos7-kplus-notification-listener
       - feat/pos7-clean-edition
+      - fix/pos7-clean-kplus-default-logo-round30
   workflow_dispatch:
 
 permissions:
