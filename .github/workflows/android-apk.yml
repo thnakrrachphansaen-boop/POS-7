@@ -637,23 +637,26 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
-          convert -background '#07162B' public/pos7-logo.svg -resize 512x512 -gravity center -extent 512x512 -alpha remove -alpha off public/icon.png
+          # Use the exact launcher artwork supplied in public/icon.png.
+          # Never replace it with the unrelated POS-7 header/brand SVG.
+          test -s public/icon.png
           cp public/icon.png dist/icon.png
-          convert public/icon.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
-          convert public/icon.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
-          convert public/icon.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
-          convert public/icon.png -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-          convert public/icon.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          convert public/icon.png -resize 512x512 -gravity center -background '#064B38' -extent 512x512 -alpha remove -alpha off /tmp/pos7-launcher-icon.png
+          convert /tmp/pos7-launcher-icon.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          convert /tmp/pos7-launcher-icon.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          convert /tmp/pos7-launcher-icon.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          convert /tmp/pos7-launcher-icon.png -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          convert /tmp/pos7-launcher-icon.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             cp android/app/src/main/res/mipmap-$density/ic_launcher.png android/app/src/main/res/mipmap-$density/ic_launcher_round.png
           done
           # Android 8+ requires adaptive icons. Keep the complete POS-7 artwork inside
           # the launcher safe zone so circle/squircle masks do not crop the logo or text.
           mkdir -p android/app/src/main/res/drawable
-          convert public/icon.png -resize 300x300 -gravity center -background none -extent 432x432 android/app/src/main/res/drawable/ic_launcher_foreground.png
+          convert /tmp/pos7-launcher-icon.png -resize 300x300 -gravity center -background none -extent 432x432 android/app/src/main/res/drawable/ic_launcher_foreground.png
           cat > android/app/src/main/res/values/ic_launcher_background.xml <<'EOF'
           <resources>
-            <color name="ic_launcher_background">#07162B</color>
+            <color name="ic_launcher_background">#064B38</color>
           </resources>
           EOF
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
@@ -682,9 +685,9 @@ jobs:
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             cmp -s android/app/src/main/res/mipmap-$density/ic_launcher.png android/app/src/main/res/mipmap-$density/ic_launcher_round.png
           done
-          identify -format '%wx%h %m\\n' public/icon.png
-          test "$(identify -format '%wx%h' public/icon.png)" = "512x512"
-          sha256sum public/icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          identify -format '%wx%h %m\\n' public/icon.png /tmp/pos7-launcher-icon.png
+          test "$(identify -format '%wx%h' /tmp/pos7-launcher-icon.png)" = "512x512"
+          sha256sum public/icon.png /tmp/pos7-launcher-icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           test -s android/app/src/main/res/drawable/ic_launcher_foreground.png
