@@ -87,9 +87,9 @@ jobs:
           source = source[:activity.start()] + tag + source[activity.end():]
           manifest.write_text(source, encoding="utf-8")
 
-          java_file = android / "java/com/thanakorn/pos7/test/MainActivity.java"
+          java_file = android / "java/com/thanakorn/pos7/clean/MainActivity.java"
           java_file.parent.mkdir(parents=True, exist_ok=True)
-          java_file.write_text("""package com.thanakorn.pos7.test;
+          java_file.write_text("""package com.thanakorn.pos7.clean;
 
           import android.content.ContentValues;
           import android.content.Intent;
@@ -252,13 +252,13 @@ jobs:
           PY
           grep -q 'android:resizeableActivity="true"' android/app/src/main/AndroidManifest.xml
           ! grep -q 'android:screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
-          grep -q 'exitApp' android/app/src/main/java/com/thanakorn/pos7/test/MainActivity.java
-          grep -q 'showExitHint' android/app/src/main/java/com/thanakorn/pos7/test/MainActivity.java
-          grep -q 'onBackPressed' android/app/src/main/java/com/thanakorn/pos7/test/MainActivity.java
-          grep -q 'POS7FileBridge' android/app/src/main/java/com/thanakorn/pos7/test/MainActivity.java
-          grep -q 'sharePng' android/app/src/main/java/com/thanakorn/pos7/test/MainActivity.java
-          grep -q 'saveFile' android/app/src/main/java/com/thanakorn/pos7/test/MainActivity.java
-          grep -q 'shareFile' android/app/src/main/java/com/thanakorn/pos7/test/MainActivity.java
+          grep -q 'exitApp' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'showExitHint' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'onBackPressed' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'POS7FileBridge' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'sharePng' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'saveFile' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'shareFile' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
           echo "Resizable split-screen, hardware Back exit, visible system bars, and file sharing verified."
 
       - name: Configure POS-7 Android Widget and App Shortcuts
@@ -268,7 +268,7 @@ jobs:
           import re
 
           root = Path('android/app/src/main')
-          java_dir = root / 'java/com/thanakorn/pos7/test'
+          java_dir = root / 'java/com/thanakorn/pos7/clean'
           res = root / 'res'
           java_dir.mkdir(parents=True, exist_ok=True)
           (res / 'xml').mkdir(parents=True, exist_ok=True)
@@ -396,7 +396,7 @@ jobs:
               source = source.replace(bridge_marker, bridge_marker + bridge_methods + '\n')
           main.write_text(source, encoding='utf-8')
 
-          provider = '''package com.thanakorn.pos7.test;
+          provider = '''package com.thanakorn.pos7.clean;
           import android.app.PendingIntent;
           import android.appwidget.AppWidgetManager;
           import android.appwidget.AppWidgetProvider;
@@ -473,11 +473,11 @@ jobs:
           PY
           grep -q 'POS7WidgetProvider' android/app/src/main/AndroidManifest.xml
           grep -q 'pos7_widget_info' android/app/src/main/AndroidManifest.xml
-          grep -q 'getPendingDestination' android/app/src/main/java/com/thanakorn/pos7/test/MainActivity.java
-          grep -q 'updateWidgetData' android/app/src/main/java/com/thanakorn/pos7/test/MainActivity.java
-          grep -q 'setDynamicShortcuts' android/app/src/main/java/com/thanakorn/pos7/test/MainActivity.java
+          grep -q 'getPendingDestination' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'updateWidgetData' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'setDynamicShortcuts' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
           test -s android/app/src/main/res/layout/pos7_widget.xml
-          test -s android/app/src/main/java/com/thanakorn/pos7/test/POS7WidgetProvider.java
+          test -s android/app/src/main/java/com/thanakorn/pos7/clean/POS7WidgetProvider.java
           echo "POS-7 native widget and shortcut source files verified."
       - name: Configure K PLUS incoming payment notification listener
         run: |
@@ -486,7 +486,7 @@ jobs:
           import re
 
           root = Path('android/app/src/main')
-          java_dir = root / 'java/com/thanakorn/pos7/test'
+          java_dir = root / 'java/com/thanakorn/pos7/clean'
           java_dir.mkdir(parents=True, exist_ok=True)
 
           # Enable Kotlin compilation for the native NotificationListenerService.
@@ -513,7 +513,7 @@ jobs:
               app_text += "\n\nandroid {\n    kotlinOptions { jvmTarget = '21' }\n}\n"
           app_gradle.write_text(app_text, encoding='utf-8')
 
-          listener = r'''package com.thanakorn.pos7.test
+          listener = r'''package com.thanakorn.pos7.clean
 
           import android.app.Notification
           import android.service.notification.NotificationListenerService
@@ -624,10 +624,10 @@ jobs:
 
           print('K PLUS notification listener, manifest service, Kotlin build plugin, and WebView bridge generated.')
           PY
-          test -s android/app/src/main/java/com/thanakorn/pos7/test/KPlusNotificationListener.kt
+          test -s android/app/src/main/java/com/thanakorn/pos7/clean/KPlusNotificationListener.kt
           grep -q 'KPlusNotificationListener' android/app/src/main/AndroidManifest.xml
-          grep -q 'consumeKPlusPaymentEvent' android/app/src/main/java/com/thanakorn/pos7/test/MainActivity.java
-          grep -q 'openKPlusNotificationSettings' android/app/src/main/java/com/thanakorn/pos7/test/MainActivity.java
+          grep -q 'consumeKPlusPaymentEvent' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'openKPlusNotificationSettings' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
           grep -q 'kotlin-android' android/app/build.gradle
           echo "K PLUS notification listener integration verified."
       - name: Generate and verify Android launcher icons
