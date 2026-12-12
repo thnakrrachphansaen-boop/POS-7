@@ -110,7 +110,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
             <h2 className="font-display font-bold text-lg text-[#1A1D1F]">
-              ตั้งค่าโปรไฟล์และพร้อมเพย์
+              ตั้งค่าร้านค้าและอุปกรณ์
             </h2>
             <p className="text-xs text-slate-500">
               ข้อมูลถูกบันทึกอัตโนมัติลงในอุปกรณ์ของคุณ
@@ -126,7 +126,95 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <details className="rounded-xl border border-slate-200 overflow-hidden">
           <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer"><span className="inline-flex items-center gap-2"><BellRing className="w-4 h-4 text-[#00883D]" />การแจ้งเตือนและ K PLUS</span></summary>
-          <div className="px-4 pb-4">        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="px-4 pb-4 space-y-4"><div className="w-full rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 text-left space-y-3">
+          <div className="flex items-center gap-2">
+            <QrCode className="w-5 h-5 text-[#00883D]" />
+            <div>
+              <h3 className="font-display font-bold text-sm text-slate-800">QR รับเงินส่วนตัว</h3>
+              <p className="text-[11px] text-slate-500">ใช้บัญชีส่วนตัวแยกจากบัญชีรับเงินของร้านค้า</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="block text-xs font-semibold text-slate-700">เบอร์มือถือ / เลขพร้อมเพย์ส่วนตัว
+              <input type="text" inputMode="numeric" value={settings.personalQrPromptPayId ?? ''} onChange={(e) => handleFieldChange('personalQrPromptPayId', e.target.value)} placeholder="กรอกเลขพร้อมเพย์ส่วนตัว" className="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200 text-sm font-mono-tabular" />
+            </label>
+            <label className="block text-xs font-semibold text-slate-700">ชื่อบัญชี QR ส่วนตัว
+              <input type="text" value={settings.personalQrAccountName ?? ''} onChange={(e) => handleFieldChange('personalQrAccountName', e.target.value)} placeholder="ชื่อเจ้าของบัญชีส่วนตัว" className="mt-1 w-full h-11 px-3 rounded-xl border border-slate-200 text-sm" />
+            </label>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setPersonalQrMode('open')}
+              className={`rounded-xl border p-3 text-left ${personalQrMode === 'open' ? 'border-[#00B14F] bg-emerald-50 text-[#00883D]' : 'border-slate-200 text-slate-600'}`}>
+              <span className="block text-sm font-bold">ไม่กำหนดยอด</span>
+              <span className="block text-[11px] mt-1">ให้ผู้โอนกรอกยอดเอง</span>
+            </button>
+            <button type="button" onClick={() => setPersonalQrMode('fixed')}
+              className={`rounded-xl border p-3 text-left ${personalQrMode === 'fixed' ? 'border-[#00B14F] bg-emerald-50 text-[#00883D]' : 'border-slate-200 text-slate-600'}`}>
+              <span className="block text-sm font-bold">กำหนดยอด</span>
+              <span className="block text-[11px] mt-1">ล็อกยอดและแสดงจำนวนเงินใน QR</span>
+            </button>
+          </div>
+          {personalQrMode === 'fixed' && (
+            <label className="block text-xs font-semibold text-slate-600 space-y-1">
+              จำนวนเงินที่ต้องการกำหนด (บาท)
+              <input type="number" min="0.01" step="0.01" inputMode="decimal" value={personalQrAmount}
+                onChange={(e) => setPersonalQrAmount(e.target.value)}
+                placeholder="กรอกจำนวนเงิน"
+                className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm text-slate-800" />
+            </label>
+          )}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex flex-col items-center gap-2">
+            <p className="text-xs font-semibold text-slate-700">ตัวอย่าง QR รับเงินส่วนตัว</p>
+            <PromptPayQr promptPayId={(settings.personalQrPromptPayId ?? '')}
+              amount={personalQrMode === 'fixed' ? Math.max(0, Number(personalQrAmount) || 0) : 0}
+              size={180} />
+            <p className="text-[11px] text-slate-500 text-center">
+              {personalQrMode === 'fixed' ? 'QR กำหนดยอดและแสดงจำนวนเงินในภาพ' : 'QR ไม่กำหนดยอดเงิน'}
+            </p>
+            {personalQrMode === 'fixed' && <p className="text-sm font-extrabold text-[#00883D]">ยอดที่กำหนด ฿{Number(personalQrAmount || 0).toLocaleString('th-TH', {minimumFractionDigits: 2})}</p>}
+            <p className="text-xs font-bold text-slate-800">{settings.personalQrAccountName || 'บัญชีรับเงินพร้อมเพย์'}</p>
+            <p className="text-[11px] font-mono text-slate-500">{formatPromptPayDisplay((settings.personalQrPromptPayId ?? ''))}</p>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" disabled={personalQrBusy || !validatePromptPayId(settings.personalQrPromptPayId ?? '').valid || (personalQrMode === 'fixed' && !(Number(personalQrAmount) > 0))}
+              onClick={async () => {
+                if (personalQrBusy) return;
+                setPersonalQrBusy(true); setPersonalQrFeedback('');
+                try {
+                  const amount = personalQrMode === 'fixed' ? Number(personalQrAmount) : 0;
+                  const canvas = await generatePromptPayCardCanvas(settings.personalQrPromptPayId ?? '', amount, settings, true);
+                  if (!canvas) throw new Error('สร้าง QR ไม่สำเร็จ');
+                  const ok = await downloadCanvasImage(canvas, `POS-7-QR-ส่วนตัว-${personalQrMode}.png`);
+                  setPersonalQrFeedback(ok ? '' : 'บันทึกภาพ QR ไม่สำเร็จ');
+                  if (ok) {
+                    playSuccessChime(settings.soundEnabled);
+                    setPersonalQrNotice('บันทึกภาพ QR เรียบร้อยแล้ว');
+                  }
+                } catch (error) { setPersonalQrFeedback(error instanceof Error ? error.message : 'เกิดข้อผิดพลาด'); }
+                finally { setPersonalQrBusy(false); }
+              }}
+              className="h-11 rounded-xl bg-[#00883D] text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50">
+              <Download className="w-4 h-4" /> บันทึก QR
+            </button>
+            <button type="button" disabled={personalQrBusy || !validatePromptPayId(settings.personalQrPromptPayId ?? '').valid || (personalQrMode === 'fixed' && !(Number(personalQrAmount) > 0))}
+              onClick={async () => {
+                if (personalQrBusy) return;
+                setPersonalQrBusy(true); setPersonalQrFeedback('');
+                try {
+                  const amount = personalQrMode === 'fixed' ? Number(personalQrAmount) : 0;
+                  const canvas = await generatePromptPayCardCanvas(settings.personalQrPromptPayId ?? '', amount, settings, true);
+                  if (!canvas) throw new Error('สร้าง QR ไม่สำเร็จ');
+                  const result = await shareCanvasImage(canvas, `POS-7-QR-ส่วนตัว-${personalQrMode}.png`, 'QR รับเงินส่วนตัว POS-7', 'สแกน QR เพื่อโอนเงินผ่านพร้อมเพย์');
+                  setPersonalQrFeedback(result.message);
+                } catch (error) { setPersonalQrFeedback(error instanceof Error ? error.message : 'เกิดข้อผิดพลาด'); }
+                finally { setPersonalQrBusy(false); }
+              }}
+              className="h-11 rounded-xl border border-[#00883D] text-[#00883D] text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50">
+              <Share2 className="w-4 h-4" /> แชร์ QR
+            </button>
+          </div>
+          {personalQrFeedback && <p role="status" className="text-xs text-center font-semibold text-[#00883D]">{personalQrFeedback}</p>}
+        </div>        <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="min-w-0">
             <h3 className="font-display font-bold text-sm text-slate-900">แจ้งเตือนเงินเข้าจาก K PLUS</h3>
             <p className="text-xs text-slate-600 mt-1">เปิดสิทธิ์ Notification Access เพื่อให้ POS-7 ตรวจจับข้อความแจ้งเตือนเงินเข้าและเปรียบเทียบยอดชำระ</p>
@@ -176,7 +264,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 <details className="rounded-xl border border-slate-200 overflow-hidden">
           <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer"><span className="inline-flex items-center gap-2"><Store className="w-4 h-4 text-[#00883D]" />โปรไฟล์ร้านค้าและหน้าจอ</span></summary>
           <div className="px-4 pb-4 space-y-4">        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="sm:col-span-2"><label className="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อร้านค้า / ชื่อกิจการ</label><input type="text" value={settings.storeName} onChange={(e) => handleFieldChange('storeName', e.target.value)} placeholder="กรอกชื่อร้านค้า (ไม่บังคับ)" className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none" /></div>
+          <div className="sm:col-span-2"><label className="block text-xs font-semibold text-slate-700 mb-1.5">ชื่อร้าน / ชื่อกิจการ (แสดงด้านบนซ้าย)</label><input type="text" value={settings.storeName} onChange={(e) => handleFieldChange('storeName', e.target.value)} placeholder="กรอกชื่อร้านค้า (ไม่บังคับ)" className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none" /></div>
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               ข้อความกล่องด้านบน (เช่น ยินดีต้อนรับ)
@@ -229,39 +317,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              ชื่อไดรเวอร์ (แสดงด้านบนซ้าย)
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                value={settings.driverName}
-                onChange={(e) => handleFieldChange('driverName', e.target.value)}
-                placeholder="เว้นว่างได้หากต้องการลบข้อความ"
-                className="w-full h-11 pl-3.5 pr-9 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
-              />
-              {settings.driverName && (
-                <button
-                  type="button"
-                  onClick={() => handleFieldChange('driverName', '')}
-                  aria-label="ลบชื่อไดรเวอร์"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              ข้อมูลรถ / รหัสไดรเวอร์ (ไม่บังคับ)
+              ที่อยู่ร้านค้า (ไม่บังคับ)
             </label>
             <div className="relative">
               <input
                 type="text"
                 value={settings.driverSubInfo ?? ''}
                 onChange={(e) => handleFieldChange('driverSubInfo', e.target.value)}
-                placeholder="เช่น ทะเบียนรถ / รหัสไดรเวอร์ (เว้นว่างเพื่อใช้ชื่อร้าน)"
+                placeholder="เช่น เลขที่บ้าน ถนน แขวง / ตำบล เขต / อำเภอ"
                 className="w-full h-11 pl-3.5 pr-9 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
               />
               {settings.driverSubInfo && (
@@ -373,87 +436,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <details className="rounded-xl border border-slate-200 overflow-hidden">
           <summary className="p-4 text-sm font-bold text-slate-800 cursor-pointer"><span className="inline-flex items-center gap-2"><WalletCards className="w-4 h-4 text-[#00883D]" />บัญชีรับเงินพร้อมเพย์</span></summary>
           <div className="px-4 pb-4">
-      <div className="w-full rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 text-left space-y-3">
-          <div className="flex items-center gap-2">
-            <QrCode className="w-5 h-5 text-[#00883D]" />
-            <div>
-              <h3 className="font-display font-bold text-sm text-slate-800">QR รับเงินส่วนตัว</h3>
-              <p className="text-[11px] text-slate-500">สร้าง QR เพื่อส่งให้เพื่อนสแกน ไม่บันทึกเป็นรายได้ร้าน</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setPersonalQrMode('open')}
-              className={`rounded-xl border p-3 text-left ${personalQrMode === 'open' ? 'border-[#00B14F] bg-emerald-50 text-[#00883D]' : 'border-slate-200 text-slate-600'}`}>
-              <span className="block text-sm font-bold">ไม่กำหนดยอด</span>
-              <span className="block text-[11px] mt-1">ให้ผู้โอนกรอกยอดเอง</span>
-            </button>
-            <button type="button" onClick={() => setPersonalQrMode('fixed')}
-              className={`rounded-xl border p-3 text-left ${personalQrMode === 'fixed' ? 'border-[#00B14F] bg-emerald-50 text-[#00883D]' : 'border-slate-200 text-slate-600'}`}>
-              <span className="block text-sm font-bold">กำหนดยอด</span>
-              <span className="block text-[11px] mt-1">ล็อกยอดและแสดงจำนวนเงินใน QR</span>
-            </button>
-          </div>
-          {personalQrMode === 'fixed' && (
-            <label className="block text-xs font-semibold text-slate-600 space-y-1">
-              จำนวนเงินที่ต้องการกำหนด (บาท)
-              <input type="number" min="0.01" step="0.01" inputMode="decimal" value={personalQrAmount}
-                onChange={(e) => setPersonalQrAmount(e.target.value)}
-                placeholder="กรอกจำนวนเงิน"
-                className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm text-slate-800" />
-            </label>
-          )}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex flex-col items-center gap-2">
-            <p className="text-xs font-semibold text-slate-700">ตัวอย่าง QR รับเงินส่วนตัว</p>
-            <PromptPayQr promptPayId={settings.promptPayId}
-              amount={personalQrMode === 'fixed' ? Math.max(0, Number(personalQrAmount) || 0) : 0}
-              size={180} />
-            <p className="text-[11px] text-slate-500 text-center">
-              {personalQrMode === 'fixed' ? 'QR กำหนดยอดและแสดงจำนวนเงินในภาพ' : 'QR ไม่กำหนดยอดเงิน'}
-            </p>
-            {personalQrMode === 'fixed' && <p className="text-sm font-extrabold text-[#00883D]">ยอดที่กำหนด ฿{Number(personalQrAmount || 0).toLocaleString('th-TH', {minimumFractionDigits: 2})}</p>}
-            <p className="text-xs font-bold text-slate-800">{settings.promptPayAccountName || 'บัญชีรับเงินพร้อมเพย์'}</p>
-            <p className="text-[11px] font-mono text-slate-500">{formatPromptPayDisplay(settings.promptPayId)}</p>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" disabled={personalQrBusy || !validatePromptPayId(settings.promptPayId).valid || (personalQrMode === 'fixed' && !(Number(personalQrAmount) > 0))}
-              onClick={async () => {
-                if (personalQrBusy) return;
-                setPersonalQrBusy(true); setPersonalQrFeedback('');
-                try {
-                  const amount = personalQrMode === 'fixed' ? Number(personalQrAmount) : 0;
-                  const canvas = await generatePromptPayCardCanvas(settings.promptPayId, amount, settings, true);
-                  if (!canvas) throw new Error('สร้าง QR ไม่สำเร็จ');
-                  const ok = await downloadCanvasImage(canvas, `POS-7-QR-ส่วนตัว-${personalQrMode}.png`);
-                  setPersonalQrFeedback(ok ? '' : 'บันทึกภาพ QR ไม่สำเร็จ');
-                  if (ok) {
-                    playSuccessChime(settings.soundEnabled);
-                    setPersonalQrNotice('บันทึกภาพ QR เรียบร้อยแล้ว');
-                  }
-                } catch (error) { setPersonalQrFeedback(error instanceof Error ? error.message : 'เกิดข้อผิดพลาด'); }
-                finally { setPersonalQrBusy(false); }
-              }}
-              className="h-11 rounded-xl bg-[#00883D] text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50">
-              <Download className="w-4 h-4" /> บันทึก QR
-            </button>
-            <button type="button" disabled={personalQrBusy || !validatePromptPayId(settings.promptPayId).valid || (personalQrMode === 'fixed' && !(Number(personalQrAmount) > 0))}
-              onClick={async () => {
-                if (personalQrBusy) return;
-                setPersonalQrBusy(true); setPersonalQrFeedback('');
-                try {
-                  const amount = personalQrMode === 'fixed' ? Number(personalQrAmount) : 0;
-                  const canvas = await generatePromptPayCardCanvas(settings.promptPayId, amount, settings, true);
-                  if (!canvas) throw new Error('สร้าง QR ไม่สำเร็จ');
-                  const result = await shareCanvasImage(canvas, `POS-7-QR-ส่วนตัว-${personalQrMode}.png`, 'QR รับเงินส่วนตัว POS-7', 'สแกน QR เพื่อโอนเงินผ่านพร้อมเพย์');
-                  setPersonalQrFeedback(result.message);
-                } catch (error) { setPersonalQrFeedback(error instanceof Error ? error.message : 'เกิดข้อผิดพลาด'); }
-                finally { setPersonalQrBusy(false); }
-              }}
-              className="h-11 rounded-xl border border-[#00883D] text-[#00883D] text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50">
-              <Share2 className="w-4 h-4" /> แชร์ QR
-            </button>
-          </div>
-          {personalQrFeedback && <p role="status" className="text-xs text-center font-semibold text-[#00883D]">{personalQrFeedback}</p>}
-        </div>        <div className="pt-3 border-t border-slate-100 space-y-4">
+      <div className="pt-3 border-t border-slate-100 space-y-4">
           <h3 className="font-display font-bold text-sm text-[#1A1D1F]">
             บัญชีรับเงิน QR พร้อมเพย์ (PromptPay)
           </h3>
@@ -584,7 +567,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </button>
         </div>
 
-        <div className="pt-3 border-t border-slate-100 flex justify-end">
+        <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[#EAFBF1] flex items-center justify-center text-[#00883D]"><RotateCcw className="w-5 h-5" /></div>
+            <div><p className="font-display font-semibold text-sm text-slate-800">โหมดหมุนหน้าจออัตโนมัติ</p><p className="text-xs text-slate-500">อนุญาตให้หน้าจอ POS-7 เปลี่ยนแนวตั้ง / แนวนอนตามอุปกรณ์</p></div>
+          </div>
+          <button type="button" role="switch" aria-checked={!!settings.autoRotateScreen} onClick={() => handleFieldChange('autoRotateScreen', !settings.autoRotateScreen)} className={"w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 " + (settings.autoRotateScreen ? "bg-[#00B14F]" : "bg-slate-300")}>
+            <div className={"w-5 h-5 rounded-full bg-white shadow-xs transition-transform " + (settings.autoRotateScreen ? "translate-x-5" : "translate-x-0")} />
+          </button>
+        </div><div className="pt-3 border-t border-slate-100 flex justify-end">
           <button
             type="button"
             onClick={onResetDefaults}
