@@ -203,7 +203,7 @@ export function resolveVideoSource(
         options?.loop === false ? '' : `&loop=1&playlist=${encodeURIComponent(ytId)}`;
       const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(
         ytId,
-      )}?autoplay=${autoplay}&mute=${mute}&playsinline=1&rel=0${loopParams}`;
+      )}?autoplay=${autoplay}&mute=${mute}&playsinline=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0${loopParams}`;
       return {kind: 'iframe', embedUrl, provider: 'youtube'};
     }
 
