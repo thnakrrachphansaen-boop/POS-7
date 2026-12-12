@@ -80,7 +80,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
 
   const configuredSources = useMemo<VideoSourceType[]>(() => {
     return Array.isArray(media.rotationSources) && media.rotationSources.length > 0
-      ? media.rotationSources.filter((src) => src !== 'url')
+      ? media.rotationSources
       : (['preset'] as VideoSourceType[]);
   }, [media.rotationSources]);
 
