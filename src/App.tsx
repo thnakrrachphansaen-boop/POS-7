@@ -140,6 +140,10 @@ function loadInitialMedia(): MediaSettings {
 
 function loadInitialSettings(): StoreSettings {
   const loaded = loadFromStorage(SETTINGS_STORAGE_KEY, DEFAULT_SETTINGS);
+  // Use the supplied POS-7 logo whenever no custom driver/store logo has been selected.
+  if (!loaded.headerLogoDataUrl?.trim()) {
+    loaded.headerLogoDataUrl = '/smart-pos-icon.svg';
+  }
   // Complete the existing default vehicle label with the rider-provided plate number.
   if (loaded.driverSubInfo?.trim() === 'Scoopy-i') {
     loaded.driverSubInfo = 'Scoopy-i ● 1 กธ 591';
