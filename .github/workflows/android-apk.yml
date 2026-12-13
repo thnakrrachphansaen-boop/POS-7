@@ -32,6 +32,7 @@ on:
       - feat/pos7-kplus-notification-listener
       - feat/pos7-clean-edition
       - fix/pos7-brand-logo-build208
+      - fix/pos7-quick-qr-design-build274
   workflow_dispatch:
 
 permissions:
