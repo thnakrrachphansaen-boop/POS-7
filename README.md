@@ -18,3 +18,5 @@ View your app in AI Studio: https://ai.studio/apps/595d09f5-c507-4d8f-9d86-576e8
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+<!-- Trigger Android build after Gradle mirror configuration. -->
