@@ -95,9 +95,9 @@ export const PersonalQrView: React.FC<PersonalQrViewProps> = ({settings, onClose
           </div>
         </div>
       )}
-      <div className="fixed inset-0 z-[85] overflow-y-auto bg-[#F2F5F7] pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]" role="dialog" aria-modal="true" aria-label="QR รับเงินด่วน">
-        <div className="mx-auto w-full max-w-md px-4">
-          <div className="mb-4 flex items-center justify-between rounded-2xl bg-[#00883D] px-4 py-3 text-white shadow-sm">
+      <div className="fixed inset-0 z-[85] h-[100dvh] overflow-y-auto overscroll-contain bg-[#F2F5F7] px-0 pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))]" role="dialog" aria-modal="true" aria-label="QR รับเงินด่วน">
+        <div className="mx-auto flex min-h-full w-full max-w-sm flex-col px-3">
+          <div className="mb-2 flex shrink-0 items-center justify-between rounded-2xl bg-[#00883D] px-4 py-3 text-white shadow-sm">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15"><QrCode className="h-5 w-5" /></div>
               <div>
@@ -108,8 +108,8 @@ export const PersonalQrView: React.FC<PersonalQrViewProps> = ({settings, onClose
             <button type="button" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-2xl leading-none text-white" aria-label="ปิด QR">×</button>
           </div>
 
-          <div className="space-y-3">
-            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex flex-1 flex-col gap-2.5">
+            <section className="shrink-0 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
               <p className="mb-3 text-xs font-bold text-slate-700">เลือกรูปแบบยอดเงิน</p>
               <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
                 <button type="button" onClick={() => setPersonalQrMode('open')} aria-pressed={personalQrMode === 'open'}
@@ -134,13 +134,13 @@ export const PersonalQrView: React.FC<PersonalQrViewProps> = ({settings, onClose
               )}
             </section>
 
-            <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <section className="min-h-0 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               <div className="border-b border-slate-100 px-4 py-3 text-center">
                 <p className="text-[11px] font-semibold text-slate-500">บัญชีผู้รับเงิน</p>
                 <p className="mt-1 text-sm font-extrabold text-slate-900">{accountName}</p>
                 <p className="mt-1 text-xs font-semibold text-slate-600">พร้อมเพย์ {settings.maskPromptPayId !== false ? formatPromptPayMasked(settings.promptPayId) : formatPromptPayDisplay(settings.promptPayId)}</p>
               </div>
-              <div className="flex flex-col items-center px-4 pb-4 pt-4 text-center">
+              <div className="flex flex-col items-center px-3 pb-2.5 pt-2.5 text-center">
                 {personalQrMode === 'fixed' && amount > 0 && (
                   <div className="mb-3 w-full rounded-xl bg-emerald-50 px-3 py-2">
                     <p className="text-[11px] font-semibold text-slate-500">ยอดที่ต้องชำระ</p>
@@ -149,7 +149,7 @@ export const PersonalQrView: React.FC<PersonalQrViewProps> = ({settings, onClose
                 )}
                 {promptPayValid ? (
                   <div className="rounded-2xl border border-slate-100 bg-white p-2 shadow-[0_2px_12px_rgba(15,23,42,0.05)]">
-                    <PromptPayQr promptPayId={settings.promptPayId} amount={amount} size={220} />
+                    <PromptPayQr promptPayId={settings.promptPayId} amount={amount} size={190} />
                   </div>
                 ) : (
                   <div className="flex h-[236px] w-[236px] items-center justify-center rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">กรุณาตั้งค่าหมายเลขพร้อมเพย์ให้ถูกต้อง</div>
@@ -161,9 +161,9 @@ export const PersonalQrView: React.FC<PersonalQrViewProps> = ({settings, onClose
 
             <div className="grid grid-cols-2 gap-2">
               <button type="button" disabled={personalQrBusy || !promptPayValid || !amountIsValid} onClick={handleSave}
-                className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#00883D] text-sm font-bold text-white shadow-sm disabled:opacity-50"><Download className="h-4 w-4" /> บันทึก QR</button>
+                className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#00883D] text-sm font-bold text-white shadow-sm disabled:opacity-50"><Download className="h-4 w-4" /> บันทึก QR</button>
               <button type="button" disabled={personalQrBusy || !promptPayValid || !amountIsValid} onClick={handleShare}
-                className="flex h-12 items-center justify-center gap-2 rounded-xl border border-[#00883D] bg-white text-sm font-bold text-[#00883D] disabled:opacity-50"><Share2 className="h-4 w-4" /> แชร์ QR</button>
+                className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#00883D] bg-white text-sm font-bold text-[#00883D] disabled:opacity-50"><Share2 className="h-4 w-4" /> แชร์ QR</button>
             </div>
             {personalQrFeedback && <p role="status" className="rounded-xl bg-white px-3 py-2 text-center text-xs font-semibold text-[#00883D] shadow-sm">{personalQrFeedback}</p>}
           </div>

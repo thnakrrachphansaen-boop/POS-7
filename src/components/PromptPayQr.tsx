@@ -73,11 +73,11 @@ export const PromptPayQr: React.FC<PromptPayQrProps> = ({
 
       <div className="p-2.5 bg-white relative">
         {error ? (
-          <div className="w-[210px] h-[210px] flex items-center justify-center text-xs text-red-600">
+          <div className="flex h-[min(190px,52vw,27dvh)] w-[min(190px,52vw,27dvh)] items-center justify-center text-center text-xs text-red-600">
             {error}
           </div>
         ) : (
-          <canvas ref={canvasRef} className="block rounded-lg" />
+          <canvas ref={canvasRef} className="block h-auto max-w-full rounded-lg" style={{width: `min(${size}px, 52vw, 27dvh)`}} />
         )}
       </div>
     </div>

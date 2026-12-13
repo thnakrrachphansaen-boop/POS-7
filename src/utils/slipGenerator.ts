@@ -316,35 +316,33 @@ export async function generatePromptPayCardCanvas(
     hour12: false, timeZone: 'Asia/Bangkok',
   });
 
+  // Centered transaction information block for the exported quick-QR image.
   ctx.fillStyle = '#F8FAFC';
   ctx.beginPath();
-  ctx.roundRect(32, 900, width - 64, 100, 14);
+  ctx.roundRect(44, 850, width - 88, 150, 18);
   ctx.fill();
   ctx.strokeStyle = '#E2E8F0';
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 1.5;
   ctx.stroke();
-  ctx.textAlign = 'left';
+  ctx.textAlign = 'center';
   ctx.fillStyle = '#64748B';
   ctx.font = '500 15px "Prompt", sans-serif';
-  ctx.fillText('หมายเลขทำรายการ', 52, 932);
-  ctx.textAlign = 'right';
+  ctx.fillText('หมายเลขทำรายการ', width / 2, 882);
   ctx.fillStyle = '#0F172A';
-  ctx.font = 'bold 17px "JetBrains Mono", monospace';
-  ctx.fillText(transactionNo, width - 52, 932);
-  ctx.textAlign = 'left';
+  ctx.font = 'bold 18px "JetBrains Mono", monospace';
+  ctx.fillText(transactionNo, width / 2, 912, width - 120);
   ctx.fillStyle = '#64748B';
   ctx.font = '500 15px "Prompt", sans-serif';
-  ctx.fillText('วัน/เวลา', 52, 972);
-  ctx.textAlign = 'right';
+  ctx.fillText('วันและเวลาที่สร้าง QR', width / 2, 950);
   ctx.fillStyle = '#0F172A';
-  ctx.font = 'bold 15px "Prompt", sans-serif';
-  ctx.fillText(`${dateText} เวลา ${timeText} น.`, width - 52, 972);
+  ctx.font = 'bold 16px "Prompt", sans-serif';
+  ctx.fillText(`${dateText}  •  ${timeText} น.`, width / 2, 980, width - 100);
 
   if (metadata?.showVerification !== false) {
-    ctx.textAlign = 'left';
+    ctx.textAlign = 'center';
     ctx.fillStyle = '#DC2626';
-    ctx.font = '500 15px "Prompt", sans-serif';
-    ctx.fillText('ตรวจสอบ: ยอดเงินและหมายเลขทำรายการก่อนชำระเงิน', 36, 1080, width - 72);
+    ctx.font = '500 14px "Prompt", sans-serif';
+    ctx.fillText('โปรดตรวจสอบยอดเงินและชื่อบัญชีก่อนชำระเงิน', width / 2, 1060, width - 72);
   }
   return canvas;
 }
