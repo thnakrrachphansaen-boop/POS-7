@@ -53,7 +53,7 @@ export const PersonalQrView: React.FC<PersonalQrViewProps> = ({settings, onClose
 
   const createCard = async () => generatePromptPayCardCanvas(
     settings.promptPayId, amount, settings, true, accountName,
-    {...qrMetadata, showVerification: false},
+    {...qrMetadata, showVerification: true, purposeLabel: 'สำหรับรับเงิน'},
   );
 
   const handleSave = async () => {
@@ -141,7 +141,6 @@ export const PersonalQrView: React.FC<PersonalQrViewProps> = ({settings, onClose
               <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div className="bg-[#00883D] px-3 py-3 text-center text-white">
                   <p className="text-base font-extrabold tracking-wide">POS-7 QR PAYMENT</p>
-                  <p className="mt-1 text-[11px] font-semibold">สแกนจ่ายผ่านแอปธนาคารได้ทุกธนาคาร</p>
                 </div>
                 <div className="flex flex-col items-center gap-2 p-3">
                   {promptPayValid ? (
@@ -149,10 +148,12 @@ export const PersonalQrView: React.FC<PersonalQrViewProps> = ({settings, onClose
                   ) : (
                     <div className="flex h-[196px] w-[196px] items-center justify-center rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">กรุณาตั้งค่าหมายเลขพร้อมเพย์ให้ถูกต้อง</div>
                   )}
-                  <div className="w-full rounded-xl bg-emerald-50 px-3 py-2 text-center">
-                    <p className="text-[11px] font-semibold text-slate-600">ยอดที่ต้องชำระ</p>
-                    <p className="text-2xl font-extrabold text-[#00883D]">{displayedAmount}</p>
-                  </div>
+                  {personalQrMode === 'fixed' && amount > 0 && (
+                    <div className="w-full rounded-xl bg-emerald-50 px-3 py-2 text-center">
+                      <p className="text-[11px] font-semibold text-slate-600">ยอดที่ต้องชำระ</p>
+                      <p className="text-2xl font-extrabold text-[#00883D]">{displayedAmount}</p>
+                    </div>
+                  )}
                   <div className="w-full space-y-1 text-center">
                     <p className="text-sm font-bold text-slate-900">{accountName}</p>
                     <p className="text-xs font-semibold text-slate-600">พร้อมเพย์: {formatPromptPayDisplay(settings.promptPayId)}</p>
@@ -161,9 +162,9 @@ export const PersonalQrView: React.FC<PersonalQrViewProps> = ({settings, onClose
                     <div className="flex justify-between gap-2"><span className="text-slate-500">หมายเลขทำรายการ</span><span className="font-bold text-slate-800">{qrMetadata.transactionNo}</span></div>
                     <div className="mt-2 flex justify-between gap-2"><span className="text-slate-500">วัน/เวลา</span><span className="text-right font-semibold text-slate-800">{formatCreatedAtThai(qrMetadata.createdAt)}</span></div>
                   </div>
-                  <div className="w-full rounded-xl border border-amber-200 bg-amber-50 p-3">
-                    <p className="text-xs font-extrabold text-amber-900">ตรวจสอบรายการ</p>
-                    <p className="mt-1 text-[11px] leading-relaxed text-amber-800">กรุณาตรวจสอบยอดเงินและหมายเลขทำรายการก่อนชำระเงิน</p>
+                  <div className="w-full pt-2 text-center">
+                    <p className="text-[11px] font-bold text-slate-700">ตรวจสอบรายการ</p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-slate-600">กรุณาตรวจสอบยอดเงินและหมายเลขทำรายการก่อนชำระเงิน</p>
                   </div>
                 </div>
               </div>
