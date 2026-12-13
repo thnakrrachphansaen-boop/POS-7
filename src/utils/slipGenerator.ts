@@ -224,7 +224,6 @@ export interface PromptPayCardMetadata {
   transactionNo: string;
   createdAt: Date;
   showVerification?: boolean;
-  purposeLabel?: string;
 }
 
 /** Generates the saved PromptPay QR image using the existing PromptPay payload generator. */
@@ -336,17 +335,13 @@ export async function generatePromptPayCardCanvas(
   ctx.font = 'bold 15px "Prompt", sans-serif';
   ctx.fillText(`${dateText} เวลา ${timeText} น.`, width - 52, 760);
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#00883D';
-  ctx.font = 'bold 24px "Prompt", sans-serif';
-  ctx.fillText(metadata?.purposeLabel || 'สำหรับรับเงิน', width / 2, 830);
-
   if (metadata?.showVerification !== false) {
     ctx.fillStyle = '#334155';
     ctx.font = 'bold 17px "Prompt", sans-serif';
     ctx.fillText('ตรวจสอบรายการ', width / 2, 890);
     ctx.font = '500 16px "Prompt", sans-serif';
-    ctx.fillText('กรุณาตรวจสอบยอดเงินและหมายเลขทำรายการก่อนชำระเงิน', width / 2, 922, 660);
+    ctx.font = '500 15px "Prompt", sans-serif';
+    ctx.fillText('กรุณาตรวจสอบยอดเงินและหมายเลขทำรายการก่อนชำระเงิน', width / 2, 922);
     ctx.fillStyle = '#00883D';
     ctx.font = 'bold 22px "Prompt", sans-serif';
     ctx.fillText('ขอบคุณที่ใช้บริการ', width / 2, 975);
