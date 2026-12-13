@@ -24,17 +24,6 @@ const createPersonalQrMetadata = (): PersonalQrMetadata => {
   const uniquePart = String(createdAt.getTime()).slice(-8).padStart(8, '0');
   return {transactionNo: `SC-${dayMonth}${buddhistYear}-${uniquePart}`, createdAt};
 };
-const formatCreatedAtThai = (date: Date): string => {
-  const day = date.toLocaleDateString('th-TH-u-ca-buddhist', {
-    day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Bangkok',
-  });
-  const time = date.toLocaleTimeString('th-TH', {
-    hour: '2-digit', minute: '2-digit', second: '2-digit',
-    hour12: false, timeZone: 'Asia/Bangkok',
-  });
-  return `${day} เวลา ${time} น.`;
-};
-
 export const PersonalQrView: React.FC<PersonalQrViewProps> = ({settings, onClose}) => {
   const [personalQrMode, setPersonalQrMode] = useState<'open' | 'fixed'>('open');
   const [personalQrAmount, setPersonalQrAmount] = useState('');
