@@ -68,6 +68,36 @@ jobs:
 
       - name: Sync web assets to Android
         run: npx cap sync android
+
+      - name: Configure Google Maven Central mirror
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          mirror = "maven { url 'https://maven-central-eu.storage-download.googleapis.com/maven2/' }"
+          files = [
+              Path("android/build.gradle"),
+              Path("android/settings.gradle"),
+              Path("android/app/build.gradle"),
+          ]
+          changed = []
+          for path in files:
+              if not path.exists():
+                  continue
+              source = path.read_text(encoding="utf-8")
+              if mirror in source:
+                  continue
+              updated = source.replace("mavenCentral()", mirror + "\\n            mavenCentral()")
+              if updated == source:
+                  print(f"No Maven Central repository declaration in {path}; skipped.")
+                  continue
+              path.write_text(updated, encoding="utf-8")
+              changed.append(str(path))
+          if not changed:
+              raise SystemExit("No Gradle Maven Central repositories were updated.")
+          print("Google Maven Central mirror added before Maven Central in: " + ", ".join(changed))
+          PY
+
       
       - name: Configure status bar, split-screen and native file sharing
         run: |
