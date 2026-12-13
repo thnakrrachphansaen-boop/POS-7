@@ -195,7 +195,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         canvas,
         fileName,
         `ใบเสร็จรับเงิน ${completedTx.receiptNo}`,
-        `ใบเสร็จรับเงิน Grab Driver POS ยอด ${formatBaht(completedTx.totalAmount)} เลขที่ ${completedTx.receiptNo}`,
+        `POS-7 สำหรับทำรายการ ยอด ${formatBaht(completedTx.totalAmount)} หมายเลขทำรายการ ${completedTx.receiptNo}`,
       );
       showFeedback(res.message);
       if (res.shared) onNotify?.('แชร์ใบเสร็จสำเร็จ');
@@ -264,8 +264,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     }, 360);
   };
 
-  const driverName = settings.driverName.trim() || 'ธนากร ราชพันแสน';
-  const driverVehicle = settings.driverSubInfo?.trim() || 'Scoopy-i';
   const isQrShowing = !completedTx && (method === 'promptpay' || method === 'split');
 
   const rawMarquee =
@@ -350,12 +348,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             </div>
 
             <div className="flex flex-col items-start justify-center min-w-0">
-              <p className="font-display font-extrabold text-[clamp(11px,3.1vw,18px)] sm:text-lg text-[#1A1D1F] leading-snug max-w-full whitespace-normal break-words">
-                {driverName}
-              </p>
-              <p className="font-display font-bold text-[clamp(11px,2.8vw,14px)] sm:text-sm text-[#00883D] leading-tight mt-0.5 max-w-full whitespace-normal break-words">
-                {driverVehicle}
-              </p>
               <time
                 dateTime={now.toISOString()}
                 className="text-[clamp(9px,2.4vw,12px)] font-mono-tabular font-semibold text-slate-600 leading-tight mt-1 max-w-full whitespace-nowrap tabular-nums"
@@ -498,7 +490,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 บันทึกยอดรับเงินเรียบร้อย
               </h3>
               <p className="text-xs text-slate-500 mt-1">
-                เลขที่รายการ {completedTx.receiptNo} · {formatThaiDateTime(completedTx.createdAt)}
+                หมายเลขทำรายการ {completedTx.receiptNo} · {formatThaiDateTime(completedTx.createdAt)}
               </p>
 
               {/* Receipt Breakdown Card */}
