@@ -220,7 +220,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     if (isExporting) return;
     setIsExporting(true);
     try {
-      const canvas = await generatePromptPayCardCanvas(settings.promptPayId, targetAmount, settings, true, settings.promptPayAccountName || settings.storeName, {...qrCardMetadata, showVerification: true, purposeLabel: 'สำหรับรับเงิน'});
+      const canvas = await generatePromptPayCardCanvas(settings.promptPayId, targetAmount, settings, true, settings.promptPayAccountName || settings.storeName, {...qrCardMetadata, showVerification: true});
       if (!canvas) {
         showFeedback('ไม่สามารถสร้างรูปภาพ QR ได้');
         return;
@@ -245,7 +245,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     if (isExporting) return;
     setIsExporting(true);
     try {
-      const canvas = await generatePromptPayCardCanvas(settings.promptPayId, targetAmount, settings, true, settings.promptPayAccountName || settings.storeName, {...qrCardMetadata, showVerification: true, purposeLabel: 'สำหรับรับเงิน'});
+      const canvas = await generatePromptPayCardCanvas(settings.promptPayId, targetAmount, settings, true, settings.promptPayAccountName || settings.storeName, {...qrCardMetadata, showVerification: true});
       if (!canvas) {
         showFeedback('ไม่สามารถสร้างรูปภาพ QR ได้');
         return;
