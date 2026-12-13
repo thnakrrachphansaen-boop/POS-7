@@ -20,3 +20,5 @@ View your app in AI Studio: https://ai.studio/apps/595d09f5-c507-4d8f-9d86-576e8
    `npm run dev`
 
 <!-- Trigger Android build after Gradle mirror configuration. -->
+
+<!-- Trigger Android build after Gradle mirror newline fix. -->
