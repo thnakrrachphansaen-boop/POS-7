@@ -816,9 +816,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                     <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm text-slate-600 font-mono-tabular">
                       <span className="font-semibold text-slate-500">เลขพร้อมเพย์:</span>
                       <span className="font-bold text-slate-800 tracking-wider">
-                        {showFullPromptPay
-                          ? formatPromptPayDisplay(settings.promptPayId)
-                          : formatPromptPayMasked(settings.promptPayId)}
+                        {settings.maskPromptPayId !== false
+                          ? formatPromptPayMasked(settings.promptPayId)
+                          : (showFullPromptPay ? formatPromptPayDisplay(settings.promptPayId) : formatPromptPayMasked(settings.promptPayId))}
                       </span>
                       <button
                         type="button"
