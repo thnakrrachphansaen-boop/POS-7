@@ -15,6 +15,8 @@ export interface Transaction {
   note?: string;
 }
 
+export type AppThemeId = 'green' | 'blue' | 'orange' | 'purple' | 'teal' | 'red' | 'gold' | 'graphite' | 'navy' | 'pink' | 'cyan' | 'lime' | 'indigo' | 'rose' | 'amber' | 'midnight';
+
 export interface StoreSettings {
   storeName: string;
   welcomeTitle: string;
@@ -25,7 +27,15 @@ export interface StoreSettings {
   footerText: string;
   promptPayId: string;
   promptPayAccountName: string;
+  personalQrPromptPayId?: string;
+  personalQrAccountName?: string;
+  showQuickQrMenu?: boolean;
   soundEnabled: boolean;
+  keepScreenOn?: boolean;
+  showHeaderDateTime?: boolean;
+  fontScale?: number;
+  themeId?: AppThemeId;
+  colorMode?: 'light' | 'dark';
 }
 
 export type VideoSourceType = 'preset' | 'uploaded' | 'url';

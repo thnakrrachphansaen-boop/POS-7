@@ -4,30 +4,28 @@ import {
   FilePlus2,
   FileText,
   Home,
-  Link2,
-  Maximize2,
-  Minimize2,
   PlaySquare,
   Settings,
   Volume2,
   VolumeX,
   Film,
+  Moon,
+  Sun,
+  QrCode,
 } from 'lucide-react';
 import type {MediaSettings, StoreSettings, TabId} from '../types/pos';
-import {PWAInstallButton} from './PWAInstallButton';
 
 interface SideMenuDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   activeTab: TabId;
   onSelectTab: (tab: TabId) => void;
+  onOpenQuickQr: () => void;
   settings: StoreSettings;
   onUpdateSettings: (next: StoreSettings) => void;
   media: MediaSettings;
   onUpdateMedia: (next: MediaSettings) => void;
   transactionCount: number;
-  isFullscreen: boolean;
-  onToggleFullscreen: () => void;
 }
 
 export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
@@ -35,13 +33,12 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
   onClose,
   activeTab,
   onSelectTab,
+  onOpenQuickQr,
   settings,
   onUpdateSettings,
   media,
   onUpdateMedia,
   transactionCount,
-  isFullscreen,
-  onToggleFullscreen,
 }) => {
   useEffect(() => {
     if (!isOpen) return;
@@ -55,7 +52,7 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
   }, [isOpen, onClose]);
 
   const menuItems: {
-    id: TabId;
+    id: TabId | 'quick-qr';
     label: string;
     desc: string;
     icon: React.ComponentType<{className?: string}>;
@@ -65,6 +62,12 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
       label: 'หน้าแรก',
       desc: 'เครื่องคิดเงินและรับชำระลูกค้า',
       icon: Home,
+    },
+    {
+      id: 'quick-qr',
+      label: 'QR รับเงินด่วน',
+      desc: 'สร้าง QR เพื่อส่งให้เพื่อนสแกน ไม่บันทึกเป็นรายได้ร้าน',
+      icon: QrCode,
     },
     {
       id: 'history',
@@ -77,12 +80,6 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
       label: 'วิดีโอและภาพเคลื่อนไหว',
       desc: 'เลือกแบนเนอร์ VDO และข้อความวิ่ง',
       icon: PlaySquare,
-    },
-    {
-      id: 'player',
-      label: 'เครื่องเล่นวิดีโอ URL',
-      desc: 'วางลิงก์ YouTube, MP4, WEBM แล้วกด PLAY',
-      icon: Link2,
     },
     {
       id: 'label-studio',
@@ -133,13 +130,15 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
             <h2 className="font-display font-bold text-lg text-[#1A1D1F] truncate">
               เมนูและการตั้งค่า
             </h2>
-            {(settings.driverName.trim() || settings.driverSubInfo?.trim()) && (
+            {activeTab === 'history' ? (
+              <p className="text-xs text-slate-500 truncate mt-0.5">{settings.storeName.trim() || 'ข้อมูลร้านค้า'}</p>
+            ) : (settings.storeName.trim() || settings.driverName.trim() || settings.driverSubInfo?.trim()) ? (
               <p className="text-xs text-slate-500 truncate mt-0.5">
-                {settings.driverName.trim()}
-                {settings.driverName.trim() && settings.driverSubInfo?.trim() ? ' · ' : ''}
+                {settings.storeName.trim() || settings.driverName.trim()}
+                {(settings.storeName.trim() || settings.driverName.trim()) && settings.driverSubInfo?.trim() ? ' · ' : ''}
                 {settings.driverSubInfo?.trim() ?? ''}
               </p>
-            )}
+            ) : null}
           </div>
           <button
             type="button"
@@ -162,12 +161,15 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
             <div className="space-y-1.5">
               {menuItems.map((item) => {
                 const Icon = item.icon;
-                const isActive = activeTab === item.id;
+                const isActive = item.id !== 'quick-qr' && activeTab === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => handleNavigate(item.id)}
+                    onClick={() => {
+                      if (item.id === 'quick-qr') { onOpenQuickQr(); onClose(); }
+                      else handleNavigate(item.id);
+                    }}
                     className={`w-full px-3.5 py-3 rounded-2xl border flex items-center gap-3.5 text-left transition-colors cursor-pointer ${
                       isActive
                         ? 'bg-[#EAFBF1] border-[#00B14F]/40 text-[#00883D]'
@@ -204,6 +206,20 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
             </p>
 
             <div className="rounded-2xl border border-slate-200 divide-y divide-slate-100 bg-white">
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  {settings.colorMode === 'dark' ? <Moon className="w-5 h-5 text-indigo-500 shrink-0" /> : <Sun className="w-5 h-5 text-amber-500 shrink-0" />}
+                  <div className="min-w-0">
+                    <p className="font-display font-semibold text-sm text-[#1A1D1F] truncate">โหมดกลางวัน / กลางคืน</p>
+                    <p className="text-[11px] text-slate-500">{settings.colorMode === 'dark' ? 'โหมดกลางคืน' : 'โหมดกลางวัน'}</p>
+                  </div>
+                </div>
+                <button type="button" role="switch" aria-checked={settings.colorMode === 'dark'}
+                  onClick={() => onUpdateSettings({...settings, colorMode: settings.colorMode === 'dark' ? 'light' : 'dark'})}
+                  className={`w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${settings.colorMode === 'dark' ? 'bg-indigo-600' : 'bg-amber-400'}`}>
+                  <div className={`w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${settings.colorMode === 'dark' ? 'translate-x-5' : 'translate-x-0'}`} />
+                </button>
+              </div>
               <div className="px-4 py-3.5 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   {settings.soundEnabled ? (
@@ -263,30 +279,15 @@ export const SideMenuDrawer: React.FC<SideMenuDrawerProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <button
-                type="button"
-                onClick={onToggleFullscreen}
-                className="flex-1 h-11 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-display font-semibold text-slate-700 flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
-              >
-                {isFullscreen ? (
-                  <Minimize2 className="w-4 h-4" />
-                ) : (
-                  <Maximize2 className="w-4 h-4" />
-                )}
-                <span>{isFullscreen ? 'ย่อหน้าจอ' : 'แสดงเต็มจอ'}</span>
-              </button>
-              <PWAInstallButton />
             </div>
           </div>
-        </div>
 
         {/* Drawer Footer */}
         <div className="px-5 py-3 border-t border-slate-100 bg-slate-50 text-xs text-slate-500 flex items-center justify-between gap-2 shrink-0">
           <span className="font-display font-semibold text-[#00883D] truncate">
             {settings.footerText.trim()}
           </span>
-          <span className="whitespace-nowrap shrink-0">Driver POS</span>
+          <span className="whitespace-nowrap shrink-0">POS-7</span>
         </div>
       </aside>
     </div>

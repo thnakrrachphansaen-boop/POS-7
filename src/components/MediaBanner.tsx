@@ -169,12 +169,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
       : selectedTransition;
   const activeTransitionClass = TRANSITION_CLASS_MAP[resolvedTransitionEffect];
 
-  const rawVideoUrl =
-    effectiveSourceType === 'uploaded'
-      ? uploadedVideoUrl
-      : effectiveSourceType === 'url'
-        ? media.videoUrl.trim() || null
-        : null;
+  const rawVideoUrl = effectiveSourceType === 'uploaded' ? uploadedVideoUrl : effectiveSourceType === 'url' ? media.videoUrl : null;
 
   const resolvedSource = useMemo(() => {
     const isUploadedGif =
@@ -393,7 +388,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
 
     return (
       <div
-        className={`w-full overflow-hidden select-none ${marqueePaddingClass} ${marqueeBgClass} ${positionClass}`}
+        className={`w-full overflow-hidden select-none ${marqueePaddingClass} ${marqueeBgClass} ${positionClass} ${positionClass ? "video-overlay" : ""}`}
         aria-live="off"
       >
         {media.marqueeStyle === 'scroll' || media.marqueeStyle === 'scroll-right' ? (
@@ -403,12 +398,12 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
             }`}
           >
             <span
-              className={`font-display tracking-wide pr-12 ${marqueeTextSizeClass} ${blinkActiveClass}`}
+              className={`video-overlay-text font-display tracking-wide pr-12 ${marqueeTextSizeClass} ${blinkActiveClass}`}
             >
               {text}
             </span>
             <span
-              className={`font-display tracking-wide pr-12 ${marqueeTextSizeClass} ${blinkActiveClass}`}
+              className={`video-overlay-text font-display tracking-wide pr-12 ${marqueeTextSizeClass} ${blinkActiveClass}`}
               aria-hidden="true"
             >
               {text}
@@ -442,7 +437,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
           </div>
         ) : media.marqueeStyle === 'blink' ? (
           <div
-            className={`text-center font-display truncate ${marqueeTextSizeClass} ${
+            className={`video-overlay-text text-center font-display truncate ${marqueeTextSizeClass} ${
               isPlaying ? `animate-marquee-blink-${marqueeSpeedKey}` : ''
             }`}
           >
@@ -450,7 +445,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
           </div>
         ) : media.marqueeStyle === 'fade' ? (
           <div
-            className={`text-center font-display truncate ${marqueeTextSizeClass} ${
+            className={`video-overlay-text text-center font-display truncate ${marqueeTextSizeClass} ${
               isPlaying ? 'animate-fade-cycle' : ''
             } ${blinkActiveClass}`}
           >
@@ -458,7 +453,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
           </div>
         ) : (
           <div
-            className={`text-center font-display truncate ${marqueeTextSizeClass} ${blinkActiveClass}`}
+            className={`video-overlay-text text-center font-display truncate ${marqueeTextSizeClass} ${blinkActiveClass}`}
           >
             {text}
           </div>
@@ -471,24 +466,24 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
   const isMissingVideoUrl = effectiveSourceType === 'url' && !media.videoUrl.trim();
 
   return (
-    <div className="w-full rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-xs">
+    <div className="w-full h-full min-h-0 flex flex-col rounded-2xl overflow-hidden border-0 bg-transparent shadow-none">
       {media.marqueePosition === 'top' && renderMarqueeBar()}
 
       <div
-        className={`relative w-full overflow-hidden bg-slate-900 ${
-          compact ? 'aspect-[21/9] min-h-[155px]' : 'aspect-[16/8.2] min-h-[168px]'
-        }`}
+        className="media-frame relative flex-1 min-h-0 h-full w-full overflow-hidden bg-transparent"
       >
         {activeIframeSrc ? (
-          <iframe
-            key={`${activeIframeSrc}-${rotationIndex}`}
-            src={activeIframeSrc}
-            title="วิดีโอแนะนำร้าน"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-            allowFullScreen
-            className={`w-full h-full border-0 ${activeTransitionClass}`}
-          />
+          <div className={`absolute inset-0 overflow-hidden ${activeTransitionClass}`}>
+            <iframe
+              key={`${activeIframeSrc}-${rotationIndex}`}
+              src={activeIframeSrc}
+              title="วิดีโอแนะนำร้าน"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+              className="absolute inset-0 block w-full h-full border-0"
+            />
+          </div>
         ) : activeImageSrc && !videoError ? (
           <img
             key={`${activeImageSrc}-${rotationIndex}-${transitionPreviewNonce}`}
@@ -499,7 +494,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
               setVideoError(true);
             }}
             onClick={togglePlay}
-            className={`w-full h-full object-cover cursor-pointer ${activeTransitionClass}`}
+            className={`absolute inset-0 block w-full h-full object-cover cursor-pointer ${activeTransitionClass}`}
           />
         ) : activeVideoSrc && !videoError ? (
           <>
@@ -529,7 +524,7 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
                 }
               }}
               onClick={togglePlay}
-              className={`w-full h-full object-cover cursor-pointer ${activeTransitionClass}`}
+              className={`absolute inset-0 block w-full h-full object-cover cursor-pointer ${activeTransitionClass}`}
             />
             {!isPlaying && (
               <div className="pointer-events-none absolute bottom-2.5 left-3 z-20 px-2.5 py-1 rounded-lg bg-black/55 text-white text-[11px] font-display font-medium backdrop-blur-xs">
@@ -674,11 +669,9 @@ export const MediaBanner: React.FC<MediaBannerProps> = ({
           </button>
         )}
 
-        {media.marqueePosition === 'overlay' &&
+        {(media.marqueePosition === 'overlay' || media.marqueePosition === 'bottom') &&
           renderMarqueeBar('absolute bottom-0 inset-x-0 z-10')}
       </div>
-
-      {media.marqueePosition === 'bottom' && renderMarqueeBar()}
     </div>
   );
 };

@@ -1,7 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
   Banknote,
-  Calculator,
   Check,
   CheckCircle2,
   Delete,
@@ -26,7 +25,7 @@ import {
   generateReceiptCanvas,
   shareCanvasImage,
 } from '../utils/slipGenerator';
-import {playClearBeep, playSuccessChime} from '../utils/sound';
+import {playClearBeep, playKeypadBeep, playSuccessChime} from '../utils/sound';
 import {PromptPayQr} from './PromptPayQr';
 
 interface PaymentModalProps {
@@ -37,6 +36,7 @@ interface PaymentModalProps {
   media?: MediaSettings;
   now?: Date;
   onClose: () => void;
+  onNotify?: (message: string) => void;
   onComplete: (payload: {
     method: PaymentMethod;
     cashReceived: number;
@@ -47,7 +47,13 @@ interface PaymentModalProps {
   }) => Transaction;
 }
 
-export type PaymentModalTab = PaymentMethod | 'calculator';
+const createPaymentQrMetadata = () => {
+  const createdAt = new Date();
+  const datePart = createdAt.toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', timeZone: 'Asia/Bangkok'}).replace(/\//g, '');
+  const buddhistYear = createdAt.getFullYear() + 543;
+  const uniquePart = String(createdAt.getTime()).slice(-8).padStart(8, '0');
+  return {transactionNo: `SC-${datePart}${buddhistYear}-${uniquePart}`, createdAt};
+};
 
 export const PaymentModal: React.FC<PaymentModalProps> = ({
   isOpen,
@@ -57,19 +63,12 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   media,
   now = new Date(),
   onClose,
+  onNotify,
   onComplete,
 }) => {
 
-  const [method, setMethod] = useState<PaymentModalTab>(initialMethod);
-  const [lastPaymentMethod, setLastPaymentMethod] = useState<PaymentMethod>(initialMethod);
+  const [method, setMethod] = useState<PaymentMethod>(initialMethod);
   const [effectiveTotal, setEffectiveTotal] = useState<number>(totalAmount);
-
-  // Calculator State (Permanently preserved between payment & calculator screens)
-  const [calcDisplay, setCalcDisplay] = useState<string>('0');
-  const [calcExpression, setCalcExpression] = useState<string>('');
-  const [calcPrevValue, setCalcPrevValue] = useState<number | null>(null);
-  const [calcOp, setCalcOp] = useState<string | null>(null);
-  const [calcWaitingForOperand, setCalcWaitingForOperand] = useState<boolean>(false);
 
   const [cashInput, setCashInput] = useState<string>('');
   const [splitCashInput, setSplitCashInput] = useState<string>('');
@@ -80,27 +79,22 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [showFullPromptPay, setShowFullPromptPay] = useState<boolean>(false);
+  const [qrCardMetadata, setQrCardMetadata] = useState(() => createPaymentQrMetadata());
 
   const modalRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       setMethod(initialMethod);
-      setLastPaymentMethod(initialMethod);
       setEffectiveTotal(totalAmount);
       setCashInput('');
-      const suggestedHalf = Math.floor(totalAmount / 2);
-      setSplitCashInput(suggestedHalf > 0 ? String(suggestedHalf) : '0');
+      setSplitCashInput('');
       setNote('');
       setCompletedTx(null);
       setIsClosingEffect(false);
       setActionFeedback(null);
       setShowFullPromptPay(false);
-      setCalcDisplay(String(totalAmount));
-      setCalcExpression('');
-      setCalcPrevValue(null);
-      setCalcOp(null);
-      setCalcWaitingForOperand(false);
+      setQrCardMetadata(createPaymentQrMetadata());
     }
   }, [isOpen, initialMethod, totalAmount]);
 
@@ -112,11 +106,17 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const cashShort = isCashEmpty || cashReceived < currentTotal;
   const changeAmount = cashShort ? 0 : Math.round((cashReceived - currentTotal) * 100) / 100;
 
+  const isSplitCashEmpty = splitCashInput.trim() === '';
   const splitCashVal = Math.max(0, parseFloat(splitCashInput) || 0);
-  const splitCashValid = splitCashVal > 0 && splitCashVal < currentTotal;
+  const splitCashApplied = Math.min(splitCashVal, currentTotal);
+  const splitCashValid = !isSplitCashEmpty && splitCashVal > 0;
   const splitQrRemaining = Math.max(
     0,
-    Math.round((currentTotal - Math.min(splitCashVal, currentTotal)) * 100) / 100,
+    Math.round((currentTotal - splitCashApplied) * 100) / 100,
+  );
+  const splitChangeAmount = Math.max(
+    0,
+    Math.round((splitCashVal - currentTotal) * 100) / 100,
   );
 
   const showFeedback = (msg: string) => {
@@ -124,110 +124,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     setTimeout(() => setActionFeedback(null), 2500);
   };
 
-  const handleSelectTab = (tab: PaymentModalTab) => {
+  const handleSelectTab = (tab: PaymentMethod) => {
+    playKeypadBeep(settings.soundEnabled);
     setMethod(tab);
-    if (tab !== 'calculator') {
-      setLastPaymentMethod(tab);
-    }
-  };
-
-  // Calculator logic
-  const handleCalcDigit = (digit: string) => {
-    if (calcWaitingForOperand) {
-      setCalcDisplay(digit === '.' ? '0.' : digit);
-      setCalcWaitingForOperand(false);
-    } else {
-      if (digit === '.') {
-        if (!calcDisplay.includes('.')) {
-          setCalcDisplay(calcDisplay + '.');
-        }
-      } else if (digit === '00') {
-        if (calcDisplay !== '0' && calcDisplay.length < 12) {
-          setCalcDisplay(calcDisplay + '00');
-        }
-      } else {
-        if (calcDisplay === '0') {
-          setCalcDisplay(digit);
-        } else if (calcDisplay.length < 12) {
-          setCalcDisplay(calcDisplay + digit);
-        }
-      }
-    }
-  };
-
-  const handleCalcOperator = (op: string) => {
-    const inputValue = parseFloat(calcDisplay) || 0;
-
-    if (calcPrevValue === null) {
-      setCalcPrevValue(inputValue);
-      setCalcExpression(`${inputValue} ${op}`);
-    } else if (calcOp) {
-      const current = calcPrevValue;
-      let result = current;
-      if (calcOp === '+') result = current + inputValue;
-      else if (calcOp === '-') result = current - inputValue;
-      else if (calcOp === '×' || calcOp === '*') result = current * inputValue;
-      else if (calcOp === '÷' || calcOp === '/') result = inputValue !== 0 ? current / inputValue : 0;
-
-      const rounded = Math.round(result * 100) / 100;
-      setCalcPrevValue(rounded);
-      setCalcDisplay(String(rounded));
-      setCalcExpression(`${rounded} ${op}`);
-    }
-
-    setCalcWaitingForOperand(true);
-    setCalcOp(op);
-  };
-
-  const handleCalcEquals = () => {
-    if (calcOp === null || calcPrevValue === null) return;
-    const inputValue = parseFloat(calcDisplay) || 0;
-    let result = calcPrevValue;
-    if (calcOp === '+') result = calcPrevValue + inputValue;
-    else if (calcOp === '-') result = calcPrevValue - inputValue;
-    else if (calcOp === '×' || calcOp === '*') result = calcPrevValue * inputValue;
-    else if (calcOp === '÷' || calcOp === '/') result = inputValue !== 0 ? calcPrevValue / inputValue : 0;
-
-    const rounded = Math.round(result * 100) / 100;
-    setCalcExpression(`${calcPrevValue} ${calcOp} ${inputValue} =`);
-    setCalcDisplay(String(rounded));
-    setCalcPrevValue(null);
-    setCalcOp(null);
-    setCalcWaitingForOperand(true);
-  };
-
-  const handleCalcClear = () => {
-    setCalcDisplay('0');
-    setCalcExpression('');
-    setCalcPrevValue(null);
-    setCalcOp(null);
-    setCalcWaitingForOperand(false);
-  };
-
-  const handleCalcBackspace = () => {
-    if (calcWaitingForOperand) return;
-    if (calcDisplay.length <= 1 || (calcDisplay.length === 2 && calcDisplay.startsWith('-'))) {
-      setCalcDisplay('0');
-    } else {
-      setCalcDisplay(calcDisplay.slice(0, -1));
-    }
-  };
-
-  const handleApplyCalcToTotal = () => {
-    const val = Math.max(0, parseFloat(calcDisplay) || 0);
-    if (val > 0) {
-      setEffectiveTotal(val);
-      showFeedback(`ปรับยอดชำระเป็น ${formatBaht(val)} เรียบร้อย`);
-    }
-    setMethod(lastPaymentMethod);
-  };
-
-  const handleApplyCalcToCash = () => {
-    const val = Math.max(0, parseFloat(calcDisplay) || 0);
-    setCashInput(val % 1 === 0 ? String(val) : val.toFixed(2));
-    showFeedback(`บันทึกเงินสดรับมา ${formatBaht(val)} เรียบร้อย`);
-    setMethod('cash');
-    setLastPaymentMethod('cash');
   };
 
   const handleConfirmCash = () => {
@@ -263,9 +162,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     const tx = onComplete({
       method: 'split',
       cashReceived: splitCashVal,
-      changeAmount: 0,
+      changeAmount: splitChangeAmount,
       qrAmount: splitQrRemaining,
-      cashPart: splitCashVal,
+      cashPart: splitCashApplied,
       note: note.trim() || undefined,
     });
     setCompletedTx(tx);
@@ -283,7 +182,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       const fileName = `slip-${completedTx.receiptNo}.png`;
       const ok = await downloadCanvasImage(canvas, fileName);
       if (ok) {
+        playSuccessChime(settings.soundEnabled);
         showFeedback('บันทึกรูปภาพสลิปลงเครื่องเรียบร้อย');
+        onNotify?.('บันทึกใบเสร็จสำเร็จ');
       } else {
         showFeedback('ไม่สามารถบันทึกไฟล์ได้ กรุณาลองใหม่อีกครั้ง');
       }
@@ -304,9 +205,10 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         canvas,
         fileName,
         `ใบเสร็จรับเงิน ${completedTx.receiptNo}`,
-        `ใบเสร็จรับเงิน Grab Driver POS ยอด ${formatBaht(completedTx.totalAmount)} เลขที่ ${completedTx.receiptNo}`,
+        `POS-7 สำหรับทำรายการ ยอด ${formatBaht(completedTx.totalAmount)} หมายเลขทำรายการ ${completedTx.receiptNo}`,
       );
       showFeedback(res.message);
+      if (res.shared) onNotify?.('แชร์ใบเสร็จสำเร็จ');
     } catch {
       showFeedback('เกิดข้อผิดพลาดในการแชร์');
     } finally {
@@ -318,7 +220,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     if (isExporting) return;
     setIsExporting(true);
     try {
-      const canvas = await generatePromptPayCardCanvas(settings.promptPayId, targetAmount, settings);
+      const canvas = await generatePromptPayCardCanvas(settings.promptPayId, targetAmount, settings, true, settings.promptPayAccountName || settings.storeName, {...qrCardMetadata, showVerification: true, purposeLabel: 'สำหรับรับเงิน'});
       if (!canvas) {
         showFeedback('ไม่สามารถสร้างรูปภาพ QR ได้');
         return;
@@ -326,7 +228,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       const fileName = `qr-promptpay-${targetAmount}.png`;
       const ok = await downloadCanvasImage(canvas, fileName);
       if (ok) {
+        playSuccessChime(settings.soundEnabled);
         showFeedback('บันทึกรูปภาพ QR ลงเครื่องเรียบร้อย');
+        onNotify?.('บันทึก QR พร้อมเพย์สำเร็จ');
       } else {
         showFeedback('ไม่สามารถบันทึกไฟล์ได้ กรุณาลองใหม่อีกครั้ง');
       }
@@ -341,7 +245,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     if (isExporting) return;
     setIsExporting(true);
     try {
-      const canvas = await generatePromptPayCardCanvas(settings.promptPayId, targetAmount, settings);
+      const canvas = await generatePromptPayCardCanvas(settings.promptPayId, targetAmount, settings, true, settings.promptPayAccountName || settings.storeName, {...qrCardMetadata, showVerification: true, purposeLabel: 'สำหรับรับเงิน'});
       if (!canvas) {
         showFeedback('ไม่สามารถสร้างรูปภาพ QR ได้');
         return;
@@ -369,11 +273,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       onClose();
     }, 360);
   };
-
-  const driverName = settings.driverName.trim() || 'ธนากร ราชพันแสน';
-  const driverVehicle = settings.driverSubInfo?.trim() || 'Scoopy-i';
-  const welcomeText = settings.welcomeTitle.trim() || 'ยินดีต้อนรับ';
-  const welcomeSub = settings.welcomeSubtitle.trim() || 'ขอบคุณที่ใช้บริการ';
 
   const isQrShowing = !completedTx && (method === 'promptpay' || method === 'split');
 
@@ -423,7 +322,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 transition-opacity duration-300 ${
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 transition-opacity duration-300 payment-modal-safe-area ${
         isClosingEffect ? 'opacity-0' : 'opacity-100'
       }`}
       role="dialog"
@@ -432,7 +331,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     >
       <div
         ref={modalRef}
-        className={`w-full sm:max-w-xl bg-white h-dvh sm:h-auto sm:max-h-[96vh] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col relative transition-all ${
+        className={`payment-modal-safe-area-panel w-full sm:max-w-xl bg-white h-dvh sm:h-auto sm:max-h-[96vh] rounded-none sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col relative transition-all ${
           isClosingEffect ? 'animate-modal-exit' : ''
         }`}
       >
@@ -440,50 +339,42 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
         <div className="h-1.5 w-full bg-[#00B14F] shrink-0" />
 
         {/* Comprehensive Top Bar Showing All Header Info (Logo, Driver, Vehicle, Date/Time, Total Amount, Close) */}
-        <div className="bg-gradient-to-r from-slate-50 via-white to-[#EAFBF1]/60 px-3.5 sm:px-5 py-2 sm:py-2.5 border-b border-slate-200/80 flex items-center justify-between gap-2.5 shrink-0">
-          {/* Left: Framed Logo + Driver Info */}
-          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-slate-200/90 bg-white shadow-xs flex items-center justify-center overflow-hidden shrink-0">
+        {/* Driver header follows the home-screen layout; no welcome or thank-you copy on payment screens. */}
+        <div className="bg-gradient-to-r from-slate-50 via-white to-[#EAFBF1]/60 px-2.5 sm:px-5 py-1.5 sm:py-2.5 border-b border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
+          {/* Left: Same 56px logo frame and driver text scale as the home header */}
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-[1.15] basis-0">
+            <div className="w-14 h-14 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-slate-50 shadow-xs flex items-center justify-center overflow-hidden shrink-0">
               {settings.headerLogoDataUrl ? (
                 <img
                   src={settings.headerLogoDataUrl}
                   alt="โลโก้ร้าน"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#EAFBF1] to-white text-[#00B14F]">
-                  <User className="w-5 h-5" />
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 text-[#00B14F]">
+                  <User className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
               )}
             </div>
 
             <div className="flex flex-col items-start justify-center min-w-0">
-              <p className="font-display font-extrabold text-sm sm:text-base text-[#1A1D1F] leading-snug truncate max-w-full">
-                {driverName}
-              </p>
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-display font-bold text-xs text-[#00883D] leading-none">
-                  {driverVehicle}
-                </span>
-                <span className="text-slate-300 text-xs">·</span>
-                <time
-                  dateTime={now.toISOString()}
-                  className="text-[10px] sm:text-[11px] font-mono-tabular font-medium text-slate-500 leading-none whitespace-nowrap"
-                >
-                  {formatThaiDateTime(now)}
-                </time>
-              </div>
+              <time
+                dateTime={now.toISOString()}
+                className="text-[clamp(9px,2.4vw,12px)] font-mono-tabular font-semibold text-slate-600 leading-tight mt-1 max-w-full whitespace-nowrap tabular-nums"
+              >
+                {formatThaiDateTime(now)} น.
+              </time>
             </div>
           </div>
 
-          {/* Right: Total Amount Badge + Welcome Greeting + Close Button */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Right: Fixed amount and close controls stay inside their own column */}
+          <div className="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
             {!completedTx && (
-              <div className="flex flex-col items-end text-right">
+              <div className="w-[82px] sm:w-[108px] shrink-0 flex flex-col items-end text-right">
                 <span className="text-[10px] font-display font-semibold text-slate-500 leading-none">
                   ยอดชำระ
                 </span>
-                <span className="font-mono-tabular font-black text-lg sm:text-xl text-[#00883D] leading-tight">
+                <span className="w-full font-mono-tabular font-black text-[11px] sm:text-[13px] text-[#00883D] leading-tight whitespace-nowrap tabular-nums text-right overflow-hidden">
                   {formatBaht(totalAmount)}
                 </span>
               </div>
@@ -493,7 +384,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               type="button"
               onClick={handleNextCustomerWithEffect}
               aria-label="ปิดหน้าต่าง"
-              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer transition-colors"
+              className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -609,7 +500,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 บันทึกยอดรับเงินเรียบร้อย
               </h3>
               <p className="text-xs text-slate-500 mt-1">
-                เลขที่รายการ {completedTx.receiptNo} · {formatThaiDateTime(completedTx.createdAt)}
+                หมายเลขทำรายการ {completedTx.receiptNo} · {formatThaiDateTime(completedTx.createdAt)}
               </p>
 
               {/* Receipt Breakdown Card */}
@@ -643,7 +534,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                     </span>
                   </div>
                 )}
-                {completedTx.method === 'cash' && (
+                {(completedTx.method === 'cash' || completedTx.method === 'split') && (
                   <>
                     <div className="flex justify-between text-xs">
                       <span className="text-slate-500">รับเงินสดมา</span>
@@ -711,8 +602,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             </div>
           ) : (
             <>
-              {/* Payment Method Switcher (Cash, QR, Split, Calculator) */}
-              <div className="grid grid-cols-4 gap-1 p-0.5 bg-slate-100 rounded-xl mb-2 shrink-0">
+              {/* Payment Method Switcher (Cash, QR, Split) */}
+              <div className={`grid grid-cols-3 gap-1 p-0.5 bg-slate-100 rounded-xl mb-2 shrink-0`}>
                 <button
                   type="button"
                   onClick={() => handleSelectTab('cash')}
@@ -748,18 +639,6 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                 >
                   <Split className={`w-3.5 h-3.5 shrink-0 ${method === 'split' ? 'text-white' : 'text-violet-600'}`} />
                   <span>เงินสด+QR</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectTab('calculator')}
-                  className={`py-1.5 px-1 sm:px-2 rounded-lg text-[11px] sm:text-xs font-display font-bold flex items-center justify-center gap-1 transition-all whitespace-nowrap cursor-pointer ${
-                    method === 'calculator'
-                      ? 'bg-amber-600 text-white shadow-xs'
-                      : 'text-amber-800 hover:bg-amber-50'
-                  }`}
-                >
-                  <Calculator className={`w-3.5 h-3.5 shrink-0 ${method === 'calculator' ? 'text-white' : 'text-amber-600'}`} />
-                  <span>เครื่องคิดเลข</span>
                 </button>
               </div>
 
@@ -977,7 +856,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                       title="บันทึกรูปภาพ QR Code พร้อมเพย์ลงเครื่อง"
                     >
                       <Download className="w-3.5 h-3.5 text-[#00B14F]" />
-                      <span>บันทึกไฟล์ QR</span>
+                      <span>บันทึกไฟล์</span>
                     </button>
                     <button
                       type="button"
@@ -987,7 +866,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                       title="แชร์ QR Code ไปยังแอปอื่น"
                     >
                       <Share2 className="w-3.5 h-3.5 text-[#00883D]" />
-                      <span>แชร์ QR</span>
+                      <span>แชร์</span>
                     </button>
                   </div>
 
@@ -1003,101 +882,109 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
 
               {/* Method 3: Split (Cash + PromptPay QR) */}
               {method === 'split' && (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
-                      <label className="block text-sm font-display font-bold text-slate-800 mb-1.5">
-                        1. จ่ายด้วยเงินสด (บาท)
+                <div className="space-y-3.5">
+                  {/* Match the cash-payment verification frame while keeping one manual cash field. */}
+                  <div
+                    className={`rounded-2xl border-2 p-3.5 sm:p-4 space-y-3 ${
+                      isSplitCashEmpty
+                        ? 'bg-slate-50 border-slate-200'
+                        : splitQrRemaining > 0
+                          ? 'bg-[#EAFBF1]/80 border-[#00B14F]/45'
+                          : 'bg-slate-50 border-slate-200'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3 border-b border-slate-200/80 pb-2">
+                      <span className="min-w-0 text-xs sm:text-sm font-display font-bold text-slate-600">
+                        ตรวจสอบยอดรับเงินสดและยอด QR
+                      </span>
+                      <span className="shrink-0 whitespace-nowrap font-mono-tabular font-black text-base sm:text-lg text-slate-900">
+                        {formatBaht(totalAmount)}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                      <div className="min-w-0 rounded-xl bg-white border border-slate-200 p-3 flex flex-col justify-between shadow-2xs">
+                        <span className="text-xs sm:text-sm font-display font-bold text-slate-600">
+                          จำนวนเงินสดที่รับมา
+                        </span>
+                        <span className="font-mono-tabular font-black text-xl sm:text-2xl text-[#1A1D1F] tabular-nums mt-1 text-right whitespace-nowrap">
+                          {isSplitCashEmpty ? '—' : formatBaht(splitCashVal)}
+                        </span>
+                      </div>
+                      <div className="min-w-0 rounded-xl bg-white border border-emerald-200 p-3 flex flex-col justify-between shadow-2xs">
+                        <span className="text-xs sm:text-sm font-display font-bold text-[#00883D]">
+                          ยอดที่ต้องสแกน QR
+                        </span>
+                        <span className="font-mono-tabular font-black text-xl sm:text-2xl text-[#00883D] tabular-nums mt-1 text-right whitespace-nowrap">
+                          {formatBaht(isSplitCashEmpty ? totalAmount : splitQrRemaining)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm sm:text-base font-display font-extrabold text-slate-800 mb-2">
+                        จ่ายด้วยเงินสด (บาท) — ระบุจำนวนเงินที่รับมา
                       </label>
                       <input
                         type="number"
                         inputMode="decimal"
                         step="0.01"
                         min="0"
-                        max={totalAmount}
+                        autoFocus
                         value={splitCashInput}
                         onChange={(e) => setSplitCashInput(e.target.value)}
-                        className="w-full h-13 px-3 rounded-xl bg-white border border-slate-300 font-mono-tabular font-black text-2xl text-right text-[#1A1D1F] focus:outline-none focus:border-[#00B14F]"
+                        placeholder="กรอกจำนวนเงินสดที่รับมา..."
+                        className="w-full h-16 px-4 rounded-2xl bg-white border-2 border-slate-300 focus:border-[#00B14F] focus:ring-4 focus:ring-[#00B14F]/15 focus:outline-none font-mono-tabular font-black text-3xl sm:text-4xl text-right text-[#1A1D1F] placeholder:font-sans placeholder:text-base placeholder:font-medium placeholder:text-slate-400"
                       />
                     </div>
 
-                    <div className="p-3.5 rounded-2xl bg-[#EAFBF1] border border-[#BBF7D0] flex flex-col justify-between">
-                      <span className="text-sm font-display font-bold text-[#00883D]">
-                        2. ยอดคงเหลือสแกน QR พร้อมเพย์
-                      </span>
-                      <div className="font-mono-tabular font-black text-3xl text-right text-[#00B14F] mt-1">
-                        {formatBaht(splitQrRemaining)}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSplitCashInput(String(Math.round((totalAmount / 2) * 100) / 100))
-                      }
-                      className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-700 cursor-pointer"
-                    >
-                      แบ่งครึ่ง 50%
-                    </button>
-                    {[20, 50, 100, 500]
-                      .filter((v) => v < totalAmount)
-                      .map((v) => (
-                        <button
-                          key={v}
-                          type="button"
-                          onClick={() => setSplitCashInput(String(v))}
-                          className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-mono-tabular font-medium text-slate-700 cursor-pointer"
-                        >
-                          สด ฿{v}
-                        </button>
-                      ))}
-                  </div>
-
-                  {!splitCashValid ? (
-                    <div className="rounded-xl bg-amber-50 border border-amber-200 p-3 text-xs text-amber-800 text-center">
-                      กรุณาระบุยอดเงินสดมากกว่า 0 และน้อยกว่ายอดรวม ({formatBaht(totalAmount)}) เพื่อสร้าง QR สำหรับยอดที่เหลือ
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center pt-1 space-y-2">
-                      <PromptPayQr
-                        promptPayId={settings.promptPayId}
-                        amount={splitQrRemaining}
-                        size={176}
-                      />
-                      <p className="text-sm font-display font-bold text-slate-700">
-                        สแกนจ่ายส่วนที่เหลือ{' '}
-                        <span className="font-mono-tabular font-black text-xl sm:text-2xl text-[#00883D] ml-1">
-                          {formatBaht(splitQrRemaining)}
-                        </span>
+                    {!isSplitCashEmpty && splitQrRemaining <= 0 && (
+                      <p className="text-sm font-display font-bold text-center text-[#00883D]">
+                        เงินสดครบยอดชำระแล้ว ไม่ต้องรับชำระผ่าน QR
+                        {splitChangeAmount > 0 && ` · เงินทอน ${formatBaht(splitChangeAmount)}`}
                       </p>
-                      <div className="flex items-center gap-1.5 text-xs text-slate-500 font-mono-tabular">
-                        <span>พร้อมเพย์:</span>
-                        <span className="font-semibold text-slate-700">
-                          {formatPromptPayMasked(settings.promptPayId)}
+                    )}
+                  </div>
+
+                  {/* Keep the QR visible in the transaction screen even before cash is entered. */}
+                  {(isSplitCashEmpty || splitQrRemaining > 0) && (
+                    <div className="w-full rounded-2xl border-2 border-[#00B14F]/45 bg-gradient-to-b from-[#EAFBF1] to-white p-3.5 sm:p-4 flex flex-col items-center gap-2.5 shadow-xs">
+                      <div className="w-full flex items-center justify-between gap-2">
+                        <span className="min-w-0 text-sm sm:text-base font-display font-extrabold text-[#00883D]">
+                          สแกน QR เพื่อชำระยอดคงเหลือ
+                        </span>
+                        <span className="shrink-0 whitespace-nowrap font-mono-tabular font-black text-2xl sm:text-3xl text-[#00883D]">
+                          {formatBaht(isSplitCashEmpty ? totalAmount : splitQrRemaining)}
                         </span>
                       </div>
-                      <div className="w-full grid grid-cols-2 gap-2 pt-1">
+                      <div className="rounded-xl bg-white p-2.5 shadow-sm border border-emerald-100">
+                        <PromptPayQr
+                          promptPayId={settings.promptPayId}
+                          amount={isSplitCashEmpty ? totalAmount : splitQrRemaining}
+                          size={220}
+                        />
+                      </div>
+                      <p className="text-xs sm:text-sm font-display font-bold text-slate-700 text-center">
+                        {settings.promptPayAccountName || settings.storeName}
+                      </p>
+                      <div className="flex flex-wrap justify-center gap-2 w-full">
                         <button
                           type="button"
                           disabled={isExporting}
-                          onClick={() => handleSaveQrCard(splitQrRemaining)}
-                          className="h-10 rounded-xl bg-white border border-slate-200 hover:border-[#00B14F]/60 hover:bg-[#EAFBF1] text-xs font-display font-bold text-slate-800 flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer transition-colors disabled:opacity-50"
-                          title="บันทึกรูปภาพ QR Code พร้อมเพย์ลงเครื่อง"
+                          onClick={() => handleSaveQrCard(isSplitCashEmpty ? totalAmount : splitQrRemaining)}
+                          className="h-10 px-4 rounded-xl bg-white border border-emerald-200 text-xs font-display font-bold text-slate-800 flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer disabled:opacity-50"
                         >
                           <Download className="w-3.5 h-3.5 text-[#00B14F]" />
-                          <span>บันทึกไฟล์ QR</span>
+                          <span>บันทึก QR</span>
                         </button>
                         <button
                           type="button"
                           disabled={isExporting}
-                          onClick={() => handleShareQrCard(splitQrRemaining)}
-                          className="h-10 rounded-xl bg-white border border-slate-200 hover:border-[#00B14F]/60 hover:bg-[#EAFBF1] text-xs font-display font-bold text-[#00883D] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer transition-colors disabled:opacity-50"
-                          title="แชร์ QR Code ไปยังแอปอื่น"
+                          onClick={() => handleShareQrCard(isSplitCashEmpty ? totalAmount : splitQrRemaining)}
+                          className="h-10 px-4 rounded-xl bg-white border border-emerald-200 text-xs font-display font-bold text-[#00883D] flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer disabled:opacity-50"
                         >
-                          <Share2 className="w-3.5 h-3.5 text-[#00883D]" />
-                          <span>แชร์ QR</span>
+                          <Share2 className="w-3.5 h-3.5" />
+                          <span>แชร์</span>
                         </button>
                       </div>
                     </div>
@@ -1108,9 +995,8 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="หมายเหตุรายการ (ไม่บังคับ)"
-                    className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
+                    className="w-full h-10 px-3.5 rounded-xl border border-slate-200 text-sm focus:border-[#00B14F] focus:outline-none"
                   />
-
                 </div>
               )}
             </>
@@ -1152,7 +1038,9 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
               >
                 <CheckCircle2 className="w-5 h-5 stroke-[2.4] shrink-0" />
                 <span className="whitespace-nowrap text-center">
-                  ยืนยันรับเงินสด {formatBaht(splitCashVal)} + QR {formatBaht(splitQrRemaining)}
+                  {splitQrRemaining > 0
+                    ? `ยืนยันรับเงินสด ${formatBaht(splitCashApplied)} และ QR ${formatBaht(splitQrRemaining)}`
+                    : `ยืนยันรับเงินสด ${formatBaht(splitCashVal)} · ทอน ${formatBaht(splitChangeAmount)}`}
                 </span>
               </button>
             )}

@@ -1,91 +1,32 @@
 import React, {useMemo, useState} from 'react';
-import {ArrowLeft, Delete, Calculator as CalculatorIcon, RotateCcw} from 'lucide-react';
-
-const STORAGE_KEY = 'pos7_standalone_calculator_v1';
-type Operator = '+' | '−' | '×' | '÷';
-
+import {ArrowLeft, Calculator as CalculatorIcon} from 'lucide-react';
+import {playClearBeep, playKeypadBeep} from '../utils/sound';
 function calculate(expression: string): number | null {
-  const normalized = expression.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/\s/g, '');
-  if (!normalized || !/^[0-9.+*/-]+$/.test(normalized)) return null;
-  const tokens = normalized.match(/(?:\d+\.?\d*|\.\d+|[+*/-])/g);
-  if (!tokens || tokens.join('') !== normalized) return null;
-  const values: number[] = [];
-  const ops: string[] = [];
-  const precedence = (op: string) => (op === '+' || op === '-' ? 1 : 2);
-  const apply = () => {
-    const op = ops.pop();
-    const b = values.pop();
-    const a = values.pop();
-    if (op == null || a == null || b == null) return false;
-    if (op === '+') values.push(a + b);
-    else if (op === '-') values.push(a - b);
-    else if (op === '*') values.push(a * b);
-    else if (op === '/') { if (b === 0) return false; values.push(a / b); }
-    return true;
-  };
-  let expectNumber = true;
-  for (const token of tokens) {
-    if (/^(?:\d+\.?\d*|\.\d+)$/.test(token)) {
-      if (!expectNumber) return null;
-      values.push(Number(token)); expectNumber = false;
-    } else {
-      if (expectNumber) {
-        if (token === '-' && values.length === 0) { values.push(0); }
-        else return null;
-      }
-      while (ops.length && precedence(ops[ops.length - 1]) >= precedence(token)) if (!apply()) return null;
-      ops.push(token); expectNumber = true;
-    }
-  }
-  if (expectNumber) return null;
-  while (ops.length) if (!apply()) return null;
-  return values.length === 1 && Number.isFinite(values[0]) ? values[0] : null;
+ const s=expression.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\s/g,'');
+ if(!s||!/^[0-9.+*/-]+$/.test(s)) return null;
+ const t=s.match(/(?:\d+\.?\d*|\.\d+|[+*/-])/g); if(!t||t.join('')!==s)return null;
+ const v:number[]=[],o:string[]=[]; const prec=(x:string)=>x==='+'||x==='-'?1:2;
+ const apply=()=>{const op=o.pop(),b=v.pop(),a=v.pop();if(op==null||a==null||b==null)return false;
+ if(op==='+')v.push(a+b);else if(op==='-')v.push(a-b);else if(op==='*')v.push(a*b);else if(op==='/'){if(b===0)return false;v.push(a/b);}return true;};
+ let expect=true; for(const x of t){if(/^(?:\d+\.?\d*|\.\d+)$/.test(x)){if(!expect)return null;v.push(Number(x));expect=false;}else{if(expect){if(x==='-'&&v.length===0)v.push(0);else return null;}while(o.length&&prec(o[o.length-1])>=prec(x))if(!apply())return null;o.push(x);expect=true;}}
+ if(expect)return null;while(o.length)if(!apply())return null;return v.length===1&&Number.isFinite(v[0])?v[0]:null;
 }
-
-function loadSaved(): {expression: string; history: string[]} {
-  try { const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); return {expression: typeof value.expression === 'string' ? value.expression : '0', history: Array.isArray(value.history) ? value.history : []}; }
-  catch { return {expression: '0', history: []}; }
-}
-
-export const CalculatorView: React.FC<{onBack: () => void}> = ({onBack}) => {
-  const [saved, setSaved] = useState(loadSaved);
-  const {expression, history} = saved;
-  const result = useMemo(() => calculate(expression), [expression]);
-  const persist = (next: {expression: string; history: string[]}) => { setSaved(next); try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* storage unavailable */ } };
-  const append = (value: string) => {
-    let next = expression;
-    if (/^[+−×÷]$/.test(value)) {
-      if (/[+−×÷]$/.test(next)) next = next.slice(0, -1);
-      if (next === '0' && value !== '−') return;
-      next += value;
-    } else if (value === '.') {
-      const current = next.split(/[+−×÷]/).pop() || '';
-      if (current.includes('.')) return;
-      next = next === '0' ? '0.' : next + '.';
-    } else next = next === '0' ? value : next + value;
-    persist({...saved, expression: next});
-  };
-  const clear = () => persist({...saved, expression: '0'});
-  const backspace = () => persist({...saved, expression: expression.length > 1 ? expression.slice(0, -1) : '0'});
-  const equals = () => { if (result == null) return; const line = `${expression} = ${Number(result.toFixed(8))}`; persist({expression: String(Number(result.toFixed(8))), history: [line, ...history].slice(0, 12)}); };
-  const keys = ['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+'];
-  return <section className="w-full max-w-xl mx-auto flex flex-col gap-4">
-    <div className="flex items-center justify-between gap-3">
-      <button onClick={onBack} className="h-10 px-3 rounded-xl bg-white border border-slate-200 flex items-center gap-2 font-bold text-sm"><ArrowLeft className="w-4 h-4 text-emerald-600"/>กลับหน้าคิดเงิน</button>
-      <div className="flex items-center gap-2 text-violet-700 font-extrabold"><CalculatorIcon className="w-5 h-5"/>เครื่องคิดเลข</div>
-    </div>
-    <div className="rounded-2xl border-2 border-violet-500 bg-white shadow-sm overflow-hidden">
-      <div className="bg-violet-600 text-white px-4 py-3 font-bold">สมการและผลลัพธ์</div>
-      <div className="p-5 min-h-32 flex flex-col items-end justify-center gap-2">
-        <div className="text-slate-500 text-xl sm:text-2xl font-semibold break-all text-right">{expression}</div>
-        <div className="text-slate-900 text-4xl sm:text-5xl font-black tabular-nums break-all text-right">{result == null ? '—' : Number(result.toFixed(8)).toLocaleString('en-US')}</div>
-      </div>
-    </div>
-    <div className="grid grid-cols-4 gap-2">
-      {keys.map((key) => <button key={key} onClick={() => key === '=' ? equals() : append(key)} className={`h-16 rounded-2xl border font-extrabold text-2xl shadow-sm active:scale-[.98] ${key === '=' ? 'bg-violet-600 border-violet-700 text-white' : /^[+−×÷]$/.test(key) ? 'bg-violet-50 border-violet-200 text-violet-700' : 'bg-white border-slate-200 text-slate-900'}`}>{key}</button>)}
-      <button onClick={backspace} className="col-span-2 h-12 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 font-bold flex items-center justify-center gap-2"><Delete className="w-4 h-4"/>ลบตัวล่าสุด</button>
-      <button onClick={clear} className="col-span-2 h-12 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 font-bold flex items-center justify-center gap-2"><RotateCcw className="w-4 h-4"/>ล้างค่า</button>
-    </div>
-    {history.length > 0 && <div className="bg-white border border-slate-200 rounded-2xl p-4"><div className="font-bold text-slate-700 mb-2">ประวัติการคำนวณ</div><div className="space-y-2">{history.map((item, i) => <div key={`${item}-${i}`} className="text-right font-mono text-slate-600 border-b border-slate-100 pb-2">{item}</div>)}</div></div>}
-  </section>;
+const fmt=(n:number)=>Number(n.toFixed(8)).toLocaleString('en-US',{maximumFractionDigits:8});
+export const CalculatorView:React.FC<{onBack:()=>void;soundEnabled?:boolean}>=({onBack,soundEnabled=true})=>{
+ const [expression,setExpression]=useState('0');const [evaluated,setEvaluated]=useState(false);const result=useMemo(()=>calculate(expression),[expression]);
+ const append=(key:string)=>{const op=/^[+−×÷]$/.test(key);let next=expression;if(evaluated){next=op&&result!=null?String(Number(result.toFixed(8))):'0';setEvaluated(false);}
+ if(op){if(/[+−×÷]$/.test(next))next=next.slice(0,-1);if(next==='0'&&key!=='−')return;next+=key;}
+ else if(key==='.'){const cur=next.split(/[+−×÷]/).pop()||'';if(cur.includes('.'))return;next=next==='0'?'0.':next+'.';}
+ else next=next==='0'?key:next+key;setExpression(next);};
+ const clear=()=>{setExpression('0');setEvaluated(false);};const del=()=>{setExpression(expression.length>1?expression.slice(0,-1):'0');setEvaluated(false);};
+ const equal=()=>{if(result!=null){setExpression(fmt(result).replace(/,/g,''));setEvaluated(true);}};
+ const toggleSign=()=>{const parts=expression.split(/([+−×÷])/);const last=parts[parts.length-1];if(!last)return;parts[parts.length-1]=last.startsWith('-')?last.slice(1):'-'+last;setExpression(parts.join(''));setEvaluated(false);};
+ const percent=()=>{const parts=expression.split(/([+−×÷])/);const last=Number(parts[parts.length-1]);if(Number.isFinite(last)){parts[parts.length-1]=String(last/100);setExpression(parts.join(''));setEvaluated(false);}};
+ const keys=['AC','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='];
+ const handleKeyPress=(key:string)=>{if(key==='AC')playClearBeep(soundEnabled);else playKeypadBeep(soundEnabled);if(key==='AC')clear();else if(key==='±')toggleSign();else if(key==='%')percent();else if(key==='=')equal();else append(key);};
+ return <section className="w-full max-w-xl mx-auto min-h-full flex flex-col gap-3 sm:gap-4">
+ <div className="flex items-center justify-between shrink-0"><div className="flex items-center gap-2 text-slate-800 font-extrabold"><CalculatorIcon className="w-5 h-5"/>เครื่องคิดเลข</div><span className="text-xs text-slate-500">คำนวณแบบเรียลไทม์</span></div>
+ <div className="rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden shrink-0"><div className="bg-slate-900 text-white px-4 py-2.5 font-bold text-sm">เครื่องคิดเลข</div><div className="px-4 py-5 min-h-32 sm:min-h-40 flex flex-col items-end justify-center gap-2"><div className="w-full min-h-7 text-slate-500 text-lg sm:text-2xl font-semibold break-all text-right">{expression}</div><div aria-live="polite" className="w-full text-slate-900 text-4xl sm:text-5xl font-black tabular-nums break-all text-right">{result==null?'—':fmt(result)}</div></div></div>
+ <div className="grid grid-cols-4 gap-2 sm:gap-3">{keys.map(k=><button key={k} type="button" onClick={()=>handleKeyPress(k)} className={'min-w-0 h-[clamp(58px,9dvh,78px)] rounded-full border font-extrabold text-xl sm:text-2xl shadow-sm active:scale-[.96] touch-manipulation '+(k==='0'?'col-span-2 ':'')+(k==='='?'bg-[#00B14F] border-[#00883D] text-white':k==='AC'||k==='±'||k==='%'?'bg-slate-200 border-slate-300 text-slate-800':/^[+−×÷]$/.test(k)?'bg-[#E8F5EC] border-[#D2E8D8] text-[#00883D]':'bg-white border-slate-200 text-slate-900')}>{k}</button>)}</div>
+ <div className="mt-auto flex justify-end"><button type="button" onClick={() => { playKeypadBeep(soundEnabled); onBack(); }} className="h-12 px-5 rounded-full bg-[#00B14F] text-white border border-[#00883D] flex items-center gap-2 font-bold text-sm"><ArrowLeft className="w-4 h-4"/>กลับหน้าคิดเงิน</button></div></section>;
 };

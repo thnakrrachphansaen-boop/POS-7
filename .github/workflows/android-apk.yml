@@ -1,0 +1,731 @@
+name: POS-7 Android APK
+
+on:
+  push:
+    branches:
+      - fix/pos7-home-fullscreen-edge-to-edge
+      - fix/pos7-order-label-round5
+      - fix/pos7-home-buttons-label-scale-round6
+      - fix/pos7-round7-keypad-sound-label-fit-lock-portrait
+      - fix/pos7-round8-home-viewport-label-margins
+      - fix/pos7-final-fit-portrait-label-scale
+      - fix/pos7-back-exit-split-ui-round9
+      - fix/pos7-split-screen-fixed-full-ui-round10
+      - fix/pos7-split-screen-flex-scroll-round11
+      - fix/pos7-fullscreen-html-layout-round12
+      - fix/pos7-fullscreen-button-height-round13
+      - fix/pos7-font-scale-statusbar-round14
+      - fix/pos7-split-cash-qr-cash-verification-round15
+      - fix/pos7-split-cash-qr-simplified-round16
+      - fix/pos7-split-payment-frame-qr-keypad-round17
+      - fix/pos7-home-amount-payment-menu-round18
+      - fix/pos7-balanced-amount-keypad-payment-themes-round19
+      - fix/pos7-driver-bar-keypad-theme-round20
+      - fix/pos7-amount-frame-keypad-qr-safe-area-round21
+      - fix/pos7-amount-menu-driver-safe-area-round22
+      - feat/pos7-launch-icon-animation-round23
+      - fix/pos7-home-video-fill-frame-round24
+      - fix/video-frame-fill-round25
+      - fix/video-frame-fill-round26
+      - fix/video-frame-contain-caption-round27
+      - fix/video-box-full-height-round28
+      - feat/pos7-kplus-notification-listener
+      - feat/pos7-clean-edition
+      - fix/pos7-brand-logo-build208
+      - fix/pos7-quick-qr-design-build274
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build POS-7 debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web application
+        run: npm run build
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Sync web assets to Android
+        run: npx cap sync android
+      
+      - name: Configure status bar, split-screen and native file sharing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          android = Path("android/app/src/main")
+          manifest = android / "AndroidManifest.xml"
+          source = manifest.read_text(encoding="utf-8")
+          activity = re.search(r'<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>', source, re.S)
+          if not activity:
+              activity = re.search(r'<activity\b[^>]*>', source, re.S)
+          if not activity:
+              raise SystemExit("AndroidManifest.xml has no activity element")
+          tag = activity.group(0)
+          tag = re.sub(r'\s+android:screenOrientation="[^"]+"', '', tag)
+          tag = re.sub(r'\s+android:resizeableActivity="[^"]+"', '', tag)
+          tag = tag[:-1] + ' android:resizeableActivity="true">'
+          source = source[:activity.start()] + tag + source[activity.end():]
+          manifest.write_text(source, encoding="utf-8")
+
+          java_file = android / "java/com/thanakorn/pos7/clean/MainActivity.java"
+          java_file.parent.mkdir(parents=True, exist_ok=True)
+          java_file.write_text("""package com.thanakorn.pos7.clean;
+
+          import android.content.ContentValues;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.view.View;
+          import android.view.WindowManager;
+          import androidx.core.view.WindowCompat;
+          import android.content.pm.ActivityInfo;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.os.Build;
+          import android.os.Environment;
+          import android.util.Base64;
+          import android.webkit.JavascriptInterface;
+          import android.widget.Toast;
+          import android.provider.MediaStore;
+          import java.io.OutputStream;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  // Keep Android's real status bar visible so time, signal and notifications remain accessible.
+                  WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+                  getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                  getWindow().setStatusBarColor(Color.WHITE);
+                  getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+                  getBridge().getWebView().addJavascriptInterface(new FileBridge(), "POS7FileBridge");
+              }
+
+              @Override
+              public void onBackPressed() {
+                  getBridge().getWebView().evaluateJavascript(
+                      "window.dispatchEvent(new Event('pos7hardwareback'));", null
+                  );
+              }
+
+              private class FileBridge {
+                  @JavascriptInterface
+                  public void exitApp() {
+                      runOnUiThread(() -> finishAndRemoveTask());
+                  }
+
+                  @JavascriptInterface
+                  public void showExitHint() {
+                      runOnUiThread(() -> Toast.makeText(MainActivity.this, "กดกลับอีกครั้งเพื่อออกจากแอป", Toast.LENGTH_SHORT).show());
+                  }
+
+                  @JavascriptInterface
+                  public boolean savePng(String dataUrl, String requestedName) {
+                      Uri uri = writePng(dataUrl, requestedName);
+                      if (uri == null) return false;
+                      return true;
+                  }
+
+                  @JavascriptInterface
+                  public boolean sharePng(String dataUrl, String requestedName) {
+                      Uri uri = writePng(dataUrl, requestedName);
+                      if (uri == null) return false;
+                      Intent send = new Intent(Intent.ACTION_SEND);
+                      send.setType("image/png");
+                      send.putExtra(Intent.EXTRA_STREAM, uri);
+                      send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                      runOnUiThread(() -> startActivity(Intent.createChooser(send, "แชร์ไฟล์รูปภาพ")));
+                      return true;
+                  }
+
+                  @JavascriptInterface
+                  public boolean saveFile(String dataUrl, String requestedName, String mimeType) {
+                      return writeFile(dataUrl, requestedName, mimeType) != null;
+                  }
+
+                  @JavascriptInterface
+                  public boolean shareFile(String dataUrl, String requestedName, String mimeType) {
+                      Uri uri = writeFile(dataUrl, requestedName, mimeType);
+                      if (uri == null) return false;
+                      Intent send = new Intent(Intent.ACTION_SEND);
+                      send.setType(mimeType == null ? "application/octet-stream" : mimeType);
+                      send.putExtra(Intent.EXTRA_STREAM, uri);
+                      send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                      runOnUiThread(() -> startActivity(Intent.createChooser(send, "แชร์ไฟล์")));
+                      return true;
+                  }
+
+                  private Uri writeFile(String dataUrl, String requestedName, String mimeType) {
+                      Uri createdUri = null;
+                      try {
+                          if (Build.VERSION.SDK_INT < 29 || dataUrl == null || !dataUrl.startsWith("data:")) return null;
+                          int comma = dataUrl.indexOf(',');
+                          if (comma < 0 || comma == dataUrl.length() - 1) return null;
+                          String header = dataUrl.substring(0, comma).toLowerCase(java.util.Locale.ROOT);
+                          String expectedMime = mimeType == null ? "application/octet-stream" : mimeType;
+                          if (!header.contains(expectedMime.toLowerCase(java.util.Locale.ROOT))) return null;
+                          byte[] bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT);
+                          if (bytes.length == 0) return null;
+
+                          String safeName = requestedName == null ? "POS-7-export" : requestedName.trim();
+                          safeName = safeName.replaceAll("[^a-zA-Z0-9._-]", "_");
+                          String extension = expectedMime.equals("application/pdf") ? ".pdf"
+                              : expectedMime.equals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") ? ".xlsx" : "";
+                          if (extension.isEmpty()) return null;
+                          int dot = safeName.lastIndexOf('.');
+                          if (dot > 0) safeName = safeName.substring(0, dot);
+                          safeName = safeName + extension;
+
+                          ContentValues values = new ContentValues();
+                          values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
+                          values.put(MediaStore.MediaColumns.MIME_TYPE, expectedMime);
+                          values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/POS-7");
+                          values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                          createdUri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                          if (createdUri == null) return null;
+                          try (OutputStream output = getContentResolver().openOutputStream(createdUri, "w")) {
+                              if (output == null) throw new java.io.IOException("Unable to open destination file");
+                              output.write(bytes);
+                              output.flush();
+                          }
+                          ContentValues completed = new ContentValues();
+                          completed.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                          int updated = getContentResolver().update(createdUri, completed, null, null);
+                           if (updated <= 0) throw new java.io.IOException("Unable to finalize saved file");
+                           return createdUri;
+                      } catch (Exception error) {
+                          if (createdUri != null) {
+                              try { getContentResolver().delete(createdUri, null, null); } catch (Exception ignored) { }
+                          }
+                          android.util.Log.e("POS7FileBridge", "Failed to save export file", error);
+                          return null;
+                      }
+                  }
+
+                  private Uri writePng(String dataUrl, String requestedName) {
+                      try {
+                          String encoded = dataUrl.substring(dataUrl.indexOf(',') + 1);
+                          byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+                          String safeName = requestedName == null ? "smart-pos-export.png" : requestedName.replaceAll("[^a-zA-Z0-9._-]", "_");
+                          if (!safeName.toLowerCase().endsWith(".png")) safeName += ".png";
+                          ContentValues values = new ContentValues();
+                          values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
+                          values.put(MediaStore.MediaColumns.MIME_TYPE, "image/png");
+                          values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/POS-7");
+                          Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                          if (uri == null) return null;
+                          try (OutputStream output = getContentResolver().openOutputStream(uri)) {
+                              if (output == null) return null;
+                              output.write(bytes);
+                              output.flush();
+                          }
+                          return uri;
+                      } catch (Exception error) {
+                          return null;
+                      }
+                  }
+              }
+          }
+          """, encoding="utf-8")
+
+          print("Resizable Android multi-window and native file sharing configured; system bars remain visible.")
+          PY
+          grep -q 'android:resizeableActivity="true"' android/app/src/main/AndroidManifest.xml
+          ! grep -q 'android:screenOrientation="portrait"' android/app/src/main/AndroidManifest.xml
+          grep -q 'exitApp' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'showExitHint' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'onBackPressed' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'POS7FileBridge' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'sharePng' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'saveFile' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'shareFile' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          echo "Resizable split-screen, hardware Back exit, visible system bars, and file sharing verified."
+
+      - name: Configure POS-7 Android Widget and App Shortcuts
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path('android/app/src/main')
+          java_dir = root / 'java/com/thanakorn/pos7/clean'
+          res = root / 'res'
+          java_dir.mkdir(parents=True, exist_ok=True)
+          (res / 'xml').mkdir(parents=True, exist_ok=True)
+          (res / 'layout').mkdir(parents=True, exist_ok=True)
+          (res / 'drawable').mkdir(parents=True, exist_ok=True)
+
+          manifest = root / 'AndroidManifest.xml'
+          xml = manifest.read_text(encoding='utf-8')
+          activity = re.search(r'<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>', xml, re.S)
+          if not activity:
+              raise SystemExit('MainActivity declaration not found')
+          tag = activity.group(0)
+          tag = re.sub(r'\s+android:launchMode="[^"]*"', '', tag)
+          tag = tag[:-1] + ' android:launchMode="singleTask">'
+          xml = xml[:activity.start()] + tag + xml[activity.end():]
+          if 'pos7://open/' not in xml:
+              close = xml.find('</activity>', activity.start())
+              intent_filter = '''
+                  <intent-filter>
+                    <action android:name="android.intent.action.VIEW" />
+                    <category android:name="android.intent.category.DEFAULT" />
+                    <category android:name="android.intent.category.BROWSABLE" />
+                    <data android:scheme="pos7" android:host="open" />
+                  </intent-filter>
+              '''
+              xml = xml[:close] + intent_filter + xml[close:]
+          if 'POS7WidgetProvider' not in xml:
+              receiver = '''
+              <receiver android:name=".POS7WidgetProvider" android:label="POS-7 Widget" android:exported="true">
+                <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+                <meta-data android:name="android.appwidget.provider" android:resource="@xml/pos7_widget_info" />
+              </receiver>
+          '''
+              xml = xml.replace('</application>', receiver + '\n</application>')
+          manifest.write_text(xml, encoding='utf-8')
+
+          main = java_dir / 'MainActivity.java'
+          source = main.read_text(encoding='utf-8')
+          extra_imports = [
+              'import android.content.SharedPreferences;',
+              'import android.content.pm.ShortcutInfo;',
+              'import android.content.pm.ShortcutManager;',
+              'import android.graphics.drawable.Icon;',
+              'import android.os.Build;',
+              'import java.util.ArrayList;',
+          ]
+          for imp in extra_imports:
+              if imp not in source:
+                  source = source.replace('import android.content.Intent;', 'import android.content.Intent;\n' + imp, 1)
+          source = source.replace('        getBridge().getWebView().addJavascriptInterface(new FileBridge(), "POS7FileBridge");',
+              '                  getBridge().getWebView().addJavascriptInterface(new FileBridge(), "POS7FileBridge");\n                  queueDestination(getIntent());\n                  configureDynamicShortcuts();\n                  POS7WidgetProvider.updateAll(MainActivity.this);')
+          methods = '''
+
+              private String normalizeDestination(String value) {
+                  if (value == null) return "";
+                  switch (value) {
+                      case "home": case "qr": case "video": case "payment": return value;
+                      default: return "";
+                  }
+              }
+
+              private void queueDestination(Intent intent) {
+                  if (intent == null || intent.getData() == null) return;
+                  String value = intent.getData().getLastPathSegment();
+                  String destination = normalizeDestination(value);
+                  if (!destination.isEmpty()) {
+                      getSharedPreferences("pos7_widget_data", MODE_PRIVATE).edit().putString("pending_destination", destination).apply();
+                  }
+              }
+
+              @Override
+              protected void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  setIntent(intent);
+                  queueDestination(intent);
+                  String destination = intent != null && intent.getData() != null ? normalizeDestination(intent.getData().getLastPathSegment()) : "";
+                  if (!destination.isEmpty() && getBridge() != null && getBridge().getWebView() != null) {
+                      getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(
+                          "window.dispatchEvent(new CustomEvent('pos7nativeopen',{detail:'" + destination + "'}));", null));
+                  }
+              }
+
+              private void configureDynamicShortcuts() {
+                  if (Build.VERSION.SDK_INT < 25) return;
+                  ShortcutManager manager = getSystemService(ShortcutManager.class);
+                  if (manager == null) return;
+                  String[] ids = {"home", "qr", "video", "payment"};
+                  String[] labels = {"เปิด POS-7", "QR พร้อมเพย์", "แม่แบบและภาพ", "รับชำระเงิน"};
+                  ArrayList<ShortcutInfo> shortcuts = new ArrayList<>();
+                  for (int i = 0; i < ids.length; i++) {
+                      Intent target = new Intent(Intent.ACTION_VIEW, Uri.parse("pos7://open/" + ids[i]), this, MainActivity.class);
+                      target.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                      shortcuts.add(new ShortcutInfo.Builder(this, "pos7-" + ids[i])
+                          .setShortLabel(labels[i]).setLongLabel(labels[i])
+                          .setIcon(Icon.createWithResource(this, R.mipmap.ic_launcher))
+                          .setIntent(target).setRank(i).build());
+                  }
+                  manager.setDynamicShortcuts(shortcuts);
+              }
+
+          '''
+          if 'private void configureDynamicShortcuts()' not in source:
+              source = source.replace('    private class FileBridge {', methods + '\n    private class FileBridge {')
+          source = source.replace('              @JavascriptInterface\n                  public void exitApp()', '              @JavascriptInterface\n                  public void exitApp()')
+          bridge_marker = '    private class FileBridge {\n'
+          bridge_methods = '''
+                  @JavascriptInterface
+                  public String getPendingDestination() {
+                      SharedPreferences prefs = getSharedPreferences("pos7_widget_data", MODE_PRIVATE);
+                      String value = prefs.getString("pending_destination", "");
+                      prefs.edit().remove("pending_destination").apply();
+                      return value == null ? "" : value;
+                  }
+
+                  @JavascriptInterface
+                  public void updateWidgetData(String driverName, String vehicleInfo) {
+                      getSharedPreferences("pos7_widget_data", MODE_PRIVATE).edit()
+                          .putString("driver_name", driverName == null || driverName.trim().isEmpty() ? "ข้อมูลผู้ขับขี่" : driverName)
+                          .putString("vehicle_info", vehicleInfo == null || vehicleInfo.trim().isEmpty() ? "ยังไม่ได้ตั้งค่ารถ" : vehicleInfo)
+                          .apply();
+                      runOnUiThread(() -> POS7WidgetProvider.updateAll(MainActivity.this));
+                  }
+          '''
+          if 'getPendingDestination()' not in source:
+              source = source.replace(bridge_marker, bridge_marker + bridge_methods + '\n')
+          main.write_text(source, encoding='utf-8')
+
+          provider = '''package com.thanakorn.pos7.clean;
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.widget.RemoteViews;
+
+          public class POS7WidgetProvider extends AppWidgetProvider {
+              @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
+                  for (int id : ids) updateOne(context, manager, id);
+              }
+              public static void updateAll(Context context) {
+                  AppWidgetManager manager = AppWidgetManager.getInstance(context);
+                  int[] ids = manager.getAppWidgetIds(new ComponentName(context, POS7WidgetProvider.class));
+                  for (int id : ids) updateOne(context, manager, id);
+              }
+              private static void updateOne(Context context, AppWidgetManager manager, int id) {
+                  android.content.SharedPreferences prefs = context.getSharedPreferences("pos7_widget_data", Context.MODE_PRIVATE);
+                  RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.pos7_widget);
+                  views.setImageViewResource(R.id.widget_logo, R.mipmap.ic_launcher);
+                  views.setTextViewText(R.id.widget_driver, prefs.getString("driver_name", "ยังไม่ได้ตั้งค่าข้อมูลผู้ขับขี่"));
+                  views.setTextViewText(R.id.widget_vehicle, prefs.getString("vehicle_info", "ยังไม่ได้ตั้งค่ารถ"));
+                  bind(context, views, R.id.widget_open, "home", 10);
+                  bind(context, views, R.id.widget_qr, "qr", 11);
+                  bind(context, views, R.id.widget_video, "video", 12);
+                  bind(context, views, R.id.widget_payment, "payment", 13);
+                  manager.updateAppWidget(id, views);
+              }
+              private static void bind(Context context, RemoteViews views, int viewId, String destination, int requestCode) {
+                  Intent intent = new Intent(context, MainActivity.class);
+                  intent.setAction(Intent.ACTION_VIEW);
+                  intent.setData(Uri.parse("pos7://open/" + destination));
+                  intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                  int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+                  if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+                  PendingIntent pending = PendingIntent.getActivity(context, requestCode, intent, flags);
+                  views.setOnClickPendingIntent(viewId, pending);
+              }
+          }
+          '''
+          (java_dir / 'POS7WidgetProvider.java').write_text(provider, encoding='utf-8')
+
+          info = '''<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="150dp" android:minHeight="120dp"
+              android:minResizeWidth="110dp" android:minResizeHeight="90dp"
+              android:targetCellWidth="2" android:targetCellHeight="2"
+              android:updatePeriodMillis="0" android:initialLayout="@layout/pos7_widget"
+              android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen" />'''
+          (res / 'xml/pos7_widget_info.xml').write_text(info, encoding='utf-8')
+
+          layout = '''<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="8dp" android:background="@drawable/pos7_widget_bg">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+              <ImageView android:id="@+id/widget_logo" android:layout_width="28dp" android:layout_height="28dp" android:contentDescription="POS-7" />
+              <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="POS-7" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="14sp" />
+            </LinearLayout>
+            <TextView android:id="@+id/widget_driver" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:maxLines="1" android:ellipsize="end" android:text="ยังไม่ได้ตั้งค่าข้อมูลผู้ขับขี่" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" />
+            <TextView android:id="@+id/widget_vehicle" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end" android:text="ยังไม่ได้ตั้งค่ารถ" android:textColor="#E5FBEF" android:textSize="10sp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="5dp">
+              <Button android:id="@+id/widget_open" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="2dp" android:background="@drawable/pos7_widget_button" android:text="เปิดแอป" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="10sp" />
+              <Button android:id="@+id/widget_qr" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="2dp" android:background="@drawable/pos7_widget_button" android:text="QR" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="10sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center">
+              <Button android:id="@+id/widget_video" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="2dp" android:background="@drawable/pos7_widget_button" android:text="วิดีโอ" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="10sp" />
+              <Button android:id="@+id/widget_payment" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="2dp" android:background="@drawable/pos7_widget_button" android:text="รับชำระ" android:textAllCaps="false" android:textColor="#FFFFFF" android:textSize="10sp" />
+            </LinearLayout>
+          </LinearLayout>'''
+          (res / 'layout/pos7_widget.xml').write_text(layout, encoding='utf-8')
+          (res / 'drawable/pos7_widget_bg.xml').write_text('''<shape xmlns:android="http://schemas.android.com/apk/res/android"><corners android:radius="16dp"/><gradient android:angle="0" android:startColor="#006B35" android:endColor="#45D483"/><padding android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp"/></shape>''', encoding='utf-8')
+          (res / 'drawable/pos7_widget_button.xml').write_text('''<shape xmlns:android="http://schemas.android.com/apk/res/android"><corners android:radius="10dp"/><solid android:color="#00883D"/><stroke android:width="1dp" android:color="#80FFFFFF"/></shape>''', encoding='utf-8')
+          print('POS-7 widget provider, resizeable widget layout, deep links and dynamic shortcuts configured.')
+          PY
+          grep -q 'POS7WidgetProvider' android/app/src/main/AndroidManifest.xml
+          grep -q 'pos7_widget_info' android/app/src/main/AndroidManifest.xml
+          grep -q 'getPendingDestination' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'updateWidgetData' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'setDynamicShortcuts' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          test -s android/app/src/main/res/layout/pos7_widget.xml
+          test -s android/app/src/main/java/com/thanakorn/pos7/clean/POS7WidgetProvider.java
+          echo "POS-7 native widget and shortcut source files verified."
+      - name: Configure K PLUS incoming payment notification listener
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          root = Path('android/app/src/main')
+          java_dir = root / 'java/com/thanakorn/pos7/clean'
+          java_dir.mkdir(parents=True, exist_ok=True)
+
+          # Enable Kotlin compilation for the native NotificationListenerService.
+          root_gradle = Path('android/build.gradle')
+          root_text = root_gradle.read_text(encoding='utf-8')
+          if 'kotlin-gradle-plugin' not in root_text:
+              match = re.search(r'dependencies\s*\{', root_text)
+              if not match:
+                  raise SystemExit('Root Gradle dependencies block not found')
+              pos = match.end()
+              root_text = root_text[:pos] + "\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'" + root_text[pos:]
+              root_gradle.write_text(root_text, encoding='utf-8')
+
+          app_gradle = Path('android/app/build.gradle')
+          app_text = app_gradle.read_text(encoding='utf-8')
+          if "apply plugin: 'kotlin-android'" not in app_text:
+              if 'apply plugin:' in app_text:
+                  app_text = app_text.replace("apply plugin: 'com.android.application'", "apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'", 1)
+              elif re.search(r'plugins\s*\{', app_text):
+                  app_text += "\napply plugin: 'kotlin-android'\n"
+              else:
+                  app_text = "apply plugin: 'kotlin-android'\n" + app_text
+          if 'kotlinOptions' not in app_text:
+              app_text += "\n\nandroid {\n    kotlinOptions { jvmTarget = '21' }\n}\n"
+          app_gradle.write_text(app_text, encoding='utf-8')
+
+          listener = r'''package com.thanakorn.pos7.clean
+
+          import android.app.Notification
+          import android.service.notification.NotificationListenerService
+          import android.service.notification.StatusBarNotification
+          import org.json.JSONObject
+
+          class KPlusNotificationListener : NotificationListenerService() {
+              override fun onNotificationPosted(sbn: StatusBarNotification) {
+                  if (sbn.packageName != "com.kasikorn.retail.mbanking") return
+
+                  val extras = sbn.notification.extras
+                  val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+                  val text = (
+                      extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()
+                          ?: extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()
+                          ?: ""
+                      ).trim()
+                  val combined = "$title $text"
+
+                  val incomingPattern = Regex("เงินเข้า|รับโอน|ได้รับเงิน|โอนเข้า|เข้าบัญชี|รายการเงินเข้า")
+                  val outgoingPattern = Regex("โอนออก|เงินออก|ถอนเงิน|รายการถอน|จ่ายเงิน|ชำระเงิน")
+                  if (!title.contains("รายการโอน") && !incomingPattern.containsMatchIn(combined)) return
+                  if (outgoingPattern.containsMatchIn(combined)) return
+                  if (!incomingPattern.containsMatchIn(combined)) return
+
+                  val amountRegex = Regex("""จำนวนเงิน\s*([\d,]+(?:\.\d{1,2})?)\s*บาท""")
+                  val amountStr = amountRegex.find(combined)?.groupValues?.get(1)?.replace(",", "")
+                  val amount = amountStr?.toDoubleOrNull() ?: return
+                  if (amount <= 0.0) return
+
+                  val accountRegex = Regex("""บัญชี\s*([xX0-9-]+)""")
+                  val account = accountRegex.find(combined)?.groupValues?.get(1).orEmpty()
+                  val eventId = "\${sbn.key}:\${sbn.postTime}:$amount"
+                  val prefs = getSharedPreferences("pos7_kplus_listener", MODE_PRIVATE)
+                  if (prefs.getString("last_event_id", "") == eventId) return
+
+                  val event = JSONObject().apply {
+                      put("id", eventId)
+                      put("amount", amount)
+                      put("account", account)
+                      put("title", title)
+                      put("rawText", text)
+                      put("postedAt", sbn.postTime)
+                  }
+                  prefs.edit()
+                      .putString("last_event_id", eventId)
+                      .putString("pending_event", event.toString())
+                      .apply()
+              }
+          }
+          '''
+          (java_dir / 'KPlusNotificationListener.kt').write_text(listener, encoding='utf-8')
+
+          manifest = root / 'AndroidManifest.xml'
+          xml = manifest.read_text(encoding='utf-8')
+          if 'KPlusNotificationListener' not in xml:
+              service = '''
+              <service
+                  android:name=".KPlusNotificationListener"
+                  android:label="POS-7 K PLUS Notification Listener"
+                  android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+                  android:exported="true">
+                <intent-filter>
+                  <action android:name="android.service.notification.NotificationListenerService" />
+                </intent-filter>
+              </service>
+          '''
+              xml = xml.replace('</application>', service + '\n</application>')
+              manifest.write_text(xml, encoding='utf-8')
+
+          main = java_dir / 'MainActivity.java'
+          source = main.read_text(encoding='utf-8')
+          bridge_marker = '    private class FileBridge {\n'
+          methods = '''    private class FileBridge {
+                  @JavascriptInterface
+                  public String consumeKPlusPaymentEvent() {
+                      android.content.SharedPreferences prefs = getSharedPreferences("pos7_kplus_listener", MODE_PRIVATE);
+                      String event = prefs.getString("pending_event", "");
+                      if (event != null && !event.isEmpty()) {
+                          prefs.edit().remove("pending_event").apply();
+                          return event;
+                      }
+                      return "";
+                  }
+
+                  @JavascriptInterface
+                  public boolean hasKPlusNotificationAccess() {
+                      String enabled = android.provider.Settings.Secure.getString(
+                          getContentResolver(), "enabled_notification_listeners");
+                      return enabled != null && enabled.contains(getPackageName() + "/" + KPlusNotificationListener.class.getName());
+                  }
+
+                  @JavascriptInterface
+                  public void openKPlusNotificationSettings() {
+                      try {
+                          startActivity(new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                      } catch (Exception error) {
+                          runOnUiThread(() -> android.widget.Toast.makeText(MainActivity.this,
+                              "ไม่สามารถเปิดการตั้งค่าสิทธิ์แจ้งเตือนได้", android.widget.Toast.LENGTH_SHORT).show());
+                      }
+                  }
+          '''
+          if 'consumeKPlusPaymentEvent()' not in source:
+              if bridge_marker not in source:
+                  raise SystemExit('FileBridge insertion point not found in MainActivity.java')
+              source = source.replace(bridge_marker, methods + '\n')
+              main.write_text(source, encoding='utf-8')
+
+          print('K PLUS notification listener, manifest service, Kotlin build plugin, and WebView bridge generated.')
+          PY
+          test -s android/app/src/main/java/com/thanakorn/pos7/clean/KPlusNotificationListener.kt
+          grep -q 'KPlusNotificationListener' android/app/src/main/AndroidManifest.xml
+          grep -q 'consumeKPlusPaymentEvent' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'openKPlusNotificationSettings' android/app/src/main/java/com/thanakorn/pos7/clean/MainActivity.java
+          grep -q 'kotlin-android' android/app/build.gradle
+          echo "K PLUS notification listener integration verified."
+      - name: Generate and verify Android launcher icons
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          mkdir -p android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
+          # Use the dedicated app icon artwork uploaded for the launcher.
+          # Do not substitute the in-app POS-7 logo (public/pos7-logo.svg).
+          test -s public/icon.svg
+          grep -q '<svg' public/icon.svg
+          convert -background none public/icon.svg -resize 512x512 -gravity center -extent 512x512 /tmp/pos7-launcher-icon.png
+          convert /tmp/pos7-launcher-icon.png -strip public/icon.png
+          cp public/icon.png dist/icon.png
+          cmp -s public/icon.png dist/icon.png
+          convert /tmp/pos7-launcher-icon.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          convert /tmp/pos7-launcher-icon.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          convert /tmp/pos7-launcher-icon.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          convert /tmp/pos7-launcher-icon.png -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          convert /tmp/pos7-launcher-icon.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp android/app/src/main/res/mipmap-$density/ic_launcher.png android/app/src/main/res/mipmap-$density/ic_launcher_round.png
+          done
+          # Android 8+ requires adaptive icons. Keep the complete POS-7 artwork inside
+          # the launcher safe zone so circle/squircle masks do not crop the logo or text.
+          mkdir -p android/app/src/main/res/drawable
+          convert /tmp/pos7-launcher-icon.png -resize 300x300 -gravity center -background none -extent 432x432 android/app/src/main/res/drawable/ic_launcher_foreground.png
+          cat > android/app/src/main/res/values/ic_launcher_background.xml <<'EOF'
+          <resources>
+            <color name="ic_launcher_background">#064B38</color>
+          </resources>
+          EOF
+          cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@color/ic_launcher_background"/>
+            <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+          </adaptive-icon>
+          EOF
+          cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          m = re.search(r'<application\b[^>]*>', s, re.S)
+          if not m:
+              raise SystemExit("AndroidManifest.xml has no application element")
+          tag = m.group(0)
+          tag = re.sub(r'\s+android:(?:roundIcon|icon)="[^"]*"', '', tag)
+          tag = tag[:-1] + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">'
+          p.write_text(s[:m.start()] + tag + s[m.end():])
+          print(tag)
+          PY
+          test -s android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cmp -s android/app/src/main/res/mipmap-$density/ic_launcher.png android/app/src/main/res/mipmap-$density/ic_launcher_round.png
+          done
+          identify -format '%wx%h %m\\n' public/icon.svg public/icon.png /tmp/pos7-launcher-icon.png
+          test "$(identify -format '%wx%h' /tmp/pos7-launcher-icon.png)" = "512x512"
+          sha256sum public/icon.svg public/icon.png /tmp/pos7-launcher-icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          test -s android/app/src/main/res/drawable/ic_launcher_foreground.png
+          grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' android/app/src/main/AndroidManifest.xml
+          identify android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          echo "Android launcher icon resources generated from public/icon.svg and verified."
+
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: POS-7-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+# Round 19 build trigger refresh
+
+# Round 21 workflow trigger refresh
+
+# Round 21 safe-area height fix build refresh
+
+# Round 22 workflow trigger refresh
+
+# Round 23 launch animation build trigger
+
+# Round 24: trigger build for full-frame home video player fix
+
+# Round 24 white-edge removal build refresh
+
+# Round 28: trigger Android APK build for full-height video frame fix.
+
+# Trigger Android APK build for marquee bottom alignment fix.

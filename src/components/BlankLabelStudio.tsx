@@ -79,6 +79,7 @@ import {
   THERMAL_PAPER_PRESETS,
 } from '../utils/orderLabelGenerator';
 import {downloadCanvasImage, shareCanvasImage} from '../utils/slipGenerator';
+import {playSuccessChime} from '../utils/sound';
 
 interface BlankLabelStudioProps {
   settings: StoreSettings;
@@ -1029,6 +1030,7 @@ export const BlankLabelStudio: React.FC<BlankLabelStudioProps> = ({
       elements,
     };
     setSavedTemplates((prev) => [item, ...prev]);
+    playSuccessChime(settings.soundEnabled);
     setShowSaveModal(false);
     setTemplateNameInput('');
     showToast(`บันทึก "${cleanName}" ลงในแม่แบบเรียบร้อย`);
@@ -1067,6 +1069,7 @@ export const BlankLabelStudio: React.FC<BlankLabelStudioProps> = ({
         canvas,
         `blank-label-${widthMm}x${heightMm}mm.png`,
       );
+      if (ok) playSuccessChime(settings.soundEnabled);
       showToast(ok ? 'บันทึกรูปใบปะหน้า (.PNG) เรียบร้อย' : 'ไม่สามารถบันทึกไฟล์ได้');
     } catch {
       showToast('เกิดข้อผิดพลาดในการสร้างไฟล์');

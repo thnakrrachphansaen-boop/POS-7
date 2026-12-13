@@ -89,6 +89,7 @@ export interface OrderLabelData {
   arrivalTimeText: string;
   paymentTitle?: string;
   paymentLabel: string;
+  noteText?: string;
   thankLine1?: string;
   thankLine2?: string;
   showStars?: boolean;
@@ -96,6 +97,10 @@ export interface OrderLabelData {
   orientation: LabelOrientation;
   widthMm: number;
   heightMm: number;
+  marginTopMm?: number;
+  marginRightMm?: number;
+  marginBottomMm?: number;
+  marginLeftMm?: number;
 }
 
 export function formatThaiShortArrivalTime(date: Date = new Date()): string {
@@ -183,10 +188,32 @@ export async function generateOrderLabelCanvas(
   if (!ctx) throw new Error('Canvas not supported');
 
   const pad = Math.round(Math.min(width, height) * 0.045);
+  // Scale minimum font, header, and stroke sizes with the selected physical paper size.
+  const paperScale = Math.sqrt((width * height) / (480 * 800));
+  const minTextPx = Math.max(4, Math.round(10 * paperScale));
+  const minHeaderPx = Math.max(6, Math.round(16 * paperScale));
+  const minOrderPx = Math.max(7, Math.round(18 * paperScale));
+  const minValuePx = Math.max(5, Math.round(13 * paperScale));
+  const minStrokePx = Math.max(1, Math.round(2 * paperScale));
 
   // Pure white thermal background
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, width, height);
+
+  // Reserve a true printable area in millimetres and uniformly scale the full label into it.
+  const maxMarginPx = Math.min(width, height) * 0.25;
+  const marginTopPx = Math.min(maxMarginPx, Math.max(0, (data.marginTopMm ?? 0) * pxPerMm));
+  const marginRightPx = Math.min(maxMarginPx, Math.max(0, (data.marginRightMm ?? 0) * pxPerMm));
+  const marginBottomPx = Math.min(maxMarginPx, Math.max(0, (data.marginBottomMm ?? 0) * pxPerMm));
+  const marginLeftPx = Math.min(maxMarginPx, Math.max(0, (data.marginLeftMm ?? 0) * pxPerMm));
+  const printableWidth = Math.max(1, width - marginLeftPx - marginRightPx);
+  const printableHeight = Math.max(1, height - marginTopPx - marginBottomPx);
+  const contentScale = Math.min(printableWidth / width, printableHeight / height);
+  const contentOffsetX = marginLeftPx + (printableWidth - width * contentScale) / 2;
+  const contentOffsetY = marginTopPx + (printableHeight - height * contentScale) / 2;
+  ctx.save();
+  ctx.translate(contentOffsetX, contentOffsetY);
+  ctx.scale(contentScale, contentScale);
 
   const defaultServiceTitle = data.service === 'GM' ? 'GRAB MART' : 'GRAB FOOD';
   const serviceTitle =
@@ -203,6 +230,7 @@ export async function generateOrderLabelCanvas(
 
   const payTitle = data.paymentTitle !== undefined ? data.paymentTitle.trim() : 'ชำระเงิน:';
   const payText = data.paymentLabel;
+  const noteText = data.noteText?.trim() || '';
 
   const thankLine1 =
     data.thankLine1 !== undefined ? data.thankLine1 : 'ขอบคุณที่ใช้บริการ';
@@ -217,7 +245,7 @@ export async function generateOrderLabelCanvas(
     const barY = pad;
     const barW = width - pad * 2;
     const hasHeader = serviceTitle.length > 0;
-    const barH = hasHeader ? Math.max(44, Math.round(height * 0.19)) : 0;
+    const barH = hasHeader ? Math.max(Math.round(44 * paperScale), Math.round(height * 0.19)) : 0;
 
     if (hasHeader) {
       ctx.fillStyle = '#000000';
@@ -229,7 +257,7 @@ export async function generateOrderLabelCanvas(
         serviceTitle,
         barW * 0.88,
         Math.round(barH * 0.62),
-        16,
+        minHeaderPx,
         '900',
       );
       ctx.font = `900 ${titleSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
@@ -246,7 +274,7 @@ export async function generateOrderLabelCanvas(
     // Vertical dashed divider
     ctx.save();
     ctx.strokeStyle = '#000000';
-    ctx.lineWidth = Math.max(2, Math.round(width * 0.004));
+    ctx.lineWidth = Math.max(minStrokePx, Math.round(width * 0.004));
     ctx.setLineDash([Math.round(height * 0.03), Math.round(height * 0.024)]);
     ctx.beginPath();
     ctx.moveTo(splitX, bodyTop + 2);
@@ -263,7 +291,7 @@ export async function generateOrderLabelCanvas(
         orderText,
         leftAvailW,
         Math.round(bodyH * 0.34),
-        18,
+        minOrderPx,
         '900',
       );
       ctx.fillStyle = '#000000';
@@ -283,7 +311,7 @@ export async function generateOrderLabelCanvas(
         arrivalText,
         leftAvailW,
         Math.round(bodyH * 0.095),
-        10,
+        minTextPx,
         '600',
       );
       ctx.fillStyle = '#000000';
@@ -298,11 +326,11 @@ export async function generateOrderLabelCanvas(
     const rightW = width - pad - rightX;
     const rightCenterX = rightX + rightW / 2;
     const hasPayBox = payTitle.length > 0 || payText.trim().length > 0;
-    const boxH = hasPayBox ? Math.round(bodyH * 0.36) : 0;
+    const boxH = hasPayBox ? Math.round(bodyH * 0.29) : 0;
 
     if (hasPayBox) {
       ctx.strokeStyle = '#000000';
-      ctx.lineWidth = Math.max(2, Math.round(width * 0.004));
+      ctx.lineWidth = Math.max(minStrokePx, Math.round(width * 0.004));
       ctx.strokeRect(rightX, bodyTop, rightW, boxH);
 
       ctx.fillStyle = '#000000';
@@ -314,8 +342,8 @@ export async function generateOrderLabelCanvas(
           ctx,
           payTitle,
           rightW * 0.9,
-          Math.max(12, Math.round(boxH * 0.24)),
-          10,
+          Math.max(Math.round(12 * paperScale), Math.round(boxH * 0.24)),
+          minTextPx,
           '700',
         );
         ctx.font = `700 ${payTitleSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
@@ -332,7 +360,7 @@ export async function generateOrderLabelCanvas(
           payText.trim(),
           rightW * 0.88,
           Math.round(boxH * 0.42),
-          13,
+          minValuePx,
           '900',
         );
         ctx.font = `900 ${payValSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
@@ -344,7 +372,26 @@ export async function generateOrderLabelCanvas(
       }
     }
 
-    const msgTop = hasPayBox ? bodyTop + boxH + bodyH * 0.06 : bodyTop;
+    const hasNote = noteText.length > 0;
+    const noteTop = hasPayBox ? bodyTop + boxH + bodyH * 0.035 : bodyTop;
+    const noteH = hasNote ? Math.round(bodyH * 0.18) : 0;
+    if (hasNote) {
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = Math.max(minStrokePx, Math.round(width * 0.004));
+      ctx.strokeRect(rightX, noteTop, rightW, noteH);
+      ctx.fillStyle = '#000000';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const noteTitleSize = fitTextSize(ctx, 'หมายเหตุ', rightW * 0.9, Math.round(noteH * 0.34), minTextPx, '700');
+      ctx.font = `700 ${noteTitleSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
+      ctx.fillText('หมายเหตุ', rightCenterX, noteTop + noteH * 0.3);
+      const noteValueSize = fitTextSize(ctx, noteText, rightW * 0.9, Math.round(noteH * 0.38), minTextPx, '600');
+      ctx.font = `600 ${noteValueSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
+      ctx.fillText(noteText, rightCenterX, noteTop + noteH * 0.7);
+    }
+    const msgTop = hasNote
+      ? noteTop + noteH + bodyH * 0.035
+      : hasPayBox ? bodyTop + boxH + bodyH * 0.035 : bodyTop;
     const msgH = bodyBottom - msgTop;
     ctx.fillStyle = '#000000';
     ctx.textAlign = 'center';
@@ -356,7 +403,7 @@ export async function generateOrderLabelCanvas(
         thankLine1.trim(),
         rightW * 0.94,
         Math.round(msgH * 0.21),
-        10,
+        minTextPx,
         '800',
       );
       ctx.font = `800 ${thankSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
@@ -369,7 +416,7 @@ export async function generateOrderLabelCanvas(
         thankLine2.trim(),
         rightW * 0.92,
         Math.round(msgH * 0.17),
-        10,
+        minTextPx,
         '700',
       );
       ctx.font = `700 ${subSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
@@ -377,7 +424,7 @@ export async function generateOrderLabelCanvas(
     }
 
     if (showStars) {
-      const starOuter = Math.max(8, Math.min(Math.round(rightW * 0.072), Math.round(msgH * 0.14)));
+      const starOuter = Math.max(Math.round(8 * paperScale), Math.min(Math.round(rightW * 0.072), Math.round(msgH * 0.14)));
       const starInner = starOuter * 0.44;
       const starGap = starOuter * 2.45;
       const starsStartX = rightCenterX - starGap * 2;
@@ -400,7 +447,7 @@ export async function generateOrderLabelCanvas(
         thankLine3.trim(),
         rightW * 0.94,
         Math.round(msgH * 0.17),
-        10,
+        minTextPx,
         '700',
       );
       ctx.font = `700 ${footSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
@@ -412,7 +459,7 @@ export async function generateOrderLabelCanvas(
     const barY = pad;
     const barW = width - pad * 2;
     const hasHeader = serviceTitle.length > 0;
-    const barH = hasHeader ? Math.max(44, Math.round(height * 0.13)) : 0;
+    const barH = hasHeader ? Math.max(Math.round(44 * paperScale), Math.round(height * 0.13)) : 0;
 
     if (hasHeader) {
       ctx.fillStyle = '#000000';
@@ -424,7 +471,7 @@ export async function generateOrderLabelCanvas(
         serviceTitle,
         barW * 0.88,
         Math.round(barH * 0.56),
-        16,
+        minHeaderPx,
         '900',
       );
       ctx.font = `900 ${titleSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
@@ -442,7 +489,7 @@ export async function generateOrderLabelCanvas(
     ctx.textBaseline = 'middle';
 
     if (orderText.trim()) {
-      const orderSize = fitTextSize(ctx, orderText, barW * 0.94, Math.round(bodyH * 0.2), 18, '900');
+      const orderSize = fitTextSize(ctx, orderText, barW * 0.94, Math.round(bodyH * 0.2), minOrderPx, '900');
       ctx.font = `900 ${orderSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
       ctx.fillText(orderText, width / 2, bodyTop + bodyH * 0.14);
     }
@@ -453,7 +500,7 @@ export async function generateOrderLabelCanvas(
         arrivalText,
         barW * 0.96,
         Math.round(bodyH * 0.056),
-        10,
+        minTextPx,
         '600',
       );
       ctx.font = `600 ${arrivalSize}px "IBM Plex Sans Thai", "Prompt", sans-serif`;
@@ -463,7 +510,7 @@ export async function generateOrderLabelCanvas(
     const dividerY = bodyTop + bodyH * 0.36;
     ctx.save();
     ctx.strokeStyle = '#000000';
-    ctx.lineWidth = Math.max(2, Math.round(height * 0.003));
+    ctx.lineWidth = Math.max(minStrokePx, Math.round(height * 0.003));
     ctx.setLineDash([Math.round(width * 0.03), Math.round(width * 0.022)]);
     ctx.beginPath();
     ctx.moveTo(pad, dividerY);
@@ -473,11 +520,11 @@ export async function generateOrderLabelCanvas(
 
     const hasPayBox = payTitle.length > 0 || payText.trim().length > 0;
     const boxY = dividerY + bodyH * 0.05;
-    const boxH = hasPayBox ? Math.round(bodyH * 0.22) : 0;
+    const boxH = hasPayBox ? Math.round(bodyH * 0.18) : 0;
 
     if (hasPayBox) {
       ctx.strokeStyle = '#000000';
-      ctx.lineWidth = Math.max(2, Math.round(width * 0.005));
+      ctx.lineWidth = Math.max(minStrokePx, Math.round(width * 0.005));
       ctx.strokeRect(pad, boxY, barW, boxH);
 
       if (payTitle) {
@@ -485,8 +532,8 @@ export async function generateOrderLabelCanvas(
           ctx,
           payTitle,
           barW * 0.9,
-          Math.max(12, Math.round(boxH * 0.24)),
-          10,
+          Math.max(Math.round(12 * paperScale), Math.round(boxH * 0.24)),
+          minTextPx,
           '700',
         );
         ctx.font = `700 ${payTitleSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
@@ -499,7 +546,7 @@ export async function generateOrderLabelCanvas(
           payText.trim(),
           barW * 0.9,
           Math.round(boxH * 0.42),
-          13,
+          minValuePx,
           '900',
         );
         ctx.font = `900 ${payValSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
@@ -507,7 +554,23 @@ export async function generateOrderLabelCanvas(
       }
     }
 
-    const msgTop = hasPayBox ? boxY + boxH + bodyH * 0.05 : dividerY + bodyH * 0.05;
+    const hasNote = noteText.length > 0;
+    const noteY = boxY + boxH + bodyH * 0.035;
+    const noteH = hasNote ? Math.round(bodyH * 0.14) : 0;
+    if (hasNote) {
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = Math.max(minStrokePx, Math.round(width * 0.005));
+      ctx.strokeRect(pad, noteY, barW, noteH);
+      const noteTitleSize = fitTextSize(ctx, 'หมายเหตุ', barW * 0.9, Math.round(noteH * 0.3), minTextPx, '700');
+      ctx.font = `700 ${noteTitleSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
+      ctx.fillText('หมายเหตุ', width / 2, noteY + noteH * 0.3);
+      const noteValueSize = fitTextSize(ctx, noteText, barW * 0.92, Math.round(noteH * 0.34), minTextPx, '600');
+      ctx.font = `600 ${noteValueSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
+      ctx.fillText(noteText, width / 2, noteY + noteH * 0.7);
+    }
+    const msgTop = hasNote
+      ? noteY + noteH + bodyH * 0.035
+      : hasPayBox ? boxY + boxH + bodyH * 0.035 : boxY;
     const msgH = bodyBottom - msgTop;
 
     if (thankLine1.trim()) {
@@ -516,7 +579,7 @@ export async function generateOrderLabelCanvas(
         thankLine1.trim(),
         barW * 0.94,
         Math.round(msgH * 0.19),
-        10,
+        minTextPx,
         '800',
       );
       ctx.font = `800 ${thankSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
@@ -529,7 +592,7 @@ export async function generateOrderLabelCanvas(
         thankLine2.trim(),
         barW * 0.92,
         Math.round(msgH * 0.16),
-        10,
+        minTextPx,
         '700',
       );
       ctx.font = `700 ${subSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
@@ -537,7 +600,7 @@ export async function generateOrderLabelCanvas(
     }
 
     if (showStars) {
-      const starOuter = Math.max(9, Math.min(Math.round(barW * 0.068), Math.round(msgH * 0.13)));
+      const starOuter = Math.max(Math.round(9 * paperScale), Math.min(Math.round(barW * 0.068), Math.round(msgH * 0.13)));
       const starInner = starOuter * 0.44;
       const starGap = starOuter * 2.45;
       const starsStartX = width / 2 - starGap * 2;
@@ -560,7 +623,7 @@ export async function generateOrderLabelCanvas(
         thankLine3.trim(),
         barW * 0.94,
         Math.round(msgH * 0.16),
-        10,
+        minTextPx,
         '700',
       );
       ctx.font = `700 ${footSize}px "Prompt", "IBM Plex Sans Thai", sans-serif`;
@@ -568,6 +631,7 @@ export async function generateOrderLabelCanvas(
     }
   }
 
+  ctx.restore();
   return canvas;
 }
 

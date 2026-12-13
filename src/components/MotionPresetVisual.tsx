@@ -93,16 +93,6 @@ export const MOTION_PRESETS: MotionPresetMeta[] = [
     accentColorClass: 'text-[#67E8F9]',
     bgClass: 'from-[#091C28] via-[#0B3B49] to-[#00796B]',
   },
-  {
-    id: 'grab-sticker-sheet',
-    title: 'ไรเดอร์ Grab พร้อมรถ Scoopy-i',
-    desc: 'ภาพตัวละครไรเดอร์ Grab พร้อมรถจักรยานยนต์คู่ใจ',
-    headline: 'ไรเดอร์ Grab พร้อมให้บริการทุกออเดอร์',
-    subline: 'รับงานไว ส่งไว ยิ้มสู้ทุกสถานการณ์ พร้อมสแกนจ่ายสะดวกปลอดภัย',
-    accentLine: 'GRAB RIDER SCOOPY-I',
-    accentColorClass: 'text-[#C6F6D5]',
-    bgClass: 'from-[#006837] via-[#009E47] to-[#00B14F]',
-  },
 ];
 
 export function getMotionPresetMeta(presetId: MotionPresetId): MotionPresetMeta {
@@ -123,29 +113,12 @@ export const MotionPresetVisual: React.FC<MotionPresetVisualProps> = ({
   presetId,
   isPlaying = true,
   size = 'banner',
-  customImageSrc,
-  customAccentLine,
-  customHeadline,
-  customSubline,
 }) => {
   const preset = getMotionPresetMeta(presetId);
   const isThumb = size === 'thumb';
-  const isCustomTemplate = presetId === 'grab-sticker-sheet';
-
-  const displayAccentLine =
-    isCustomTemplate && customAccentLine !== undefined && customAccentLine.trim() !== ''
-      ? customAccentLine.trim()
-      : preset.accentLine;
-  const displayHeadline =
-    isCustomTemplate && customHeadline !== undefined && customHeadline.trim() !== ''
-      ? customHeadline.trim()
-      : preset.headline;
-  const displaySubline =
-    isCustomTemplate && customSubline !== undefined && customSubline.trim() !== ''
-      ? customSubline.trim()
-      : preset.subline;
-  const displayCustomImage =
-    isCustomTemplate && customImageSrc?.trim() ? customImageSrc : '/grab_rider_character.jpg';
+  const displayAccentLine = preset.accentLine;
+  const displayHeadline = preset.headline;
+  const displaySubline = preset.subline;
 
   return (
     <div
@@ -337,32 +310,7 @@ export const MotionPresetVisual: React.FC<MotionPresetVisualProps> = ({
         </>
       )}
 
-      {presetId === 'grab-sticker-sheet' && (
-        <>
-          {/* Animated road track & glowing ring behind custom rider scene */}
-          <div
-            className="pointer-events-none absolute -right-8 -top-8 w-52 h-52 rounded-full border-2 border-dashed border-emerald-200/30 animate-orbit-slow"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-4 bg-black/20 overflow-hidden flex items-center"
-            aria-hidden="true"
-          >
-            <div className="flex w-[200%] animate-road-scroll">
-              <div className="w-1/2 flex justify-around">
-                {Array.from({length: 8}).map((_, i) => (
-                  <span key={i} className="w-5 h-1 rounded-full bg-white/45" />
-                ))}
-              </div>
-              <div className="w-1/2 flex justify-around">
-                {Array.from({length: 8}).map((_, i) => (
-                  <span key={i} className="w-5 h-1 rounded-full bg-white/45" />
-                ))}
-              </div>
-            </div>
-          </div>
-        </>
-      )}
+
 
       {/* Foreground Content + Right-Side Animated Visual */}
       <div
@@ -681,21 +629,7 @@ export const MotionPresetVisual: React.FC<MotionPresetVisualProps> = ({
             </div>
           )}
 
-          {presetId === 'grab-sticker-sheet' && (
-            <div className="animate-gentle-float">
-              <div
-                className={`${
-                  isThumb ? 'w-16 h-14 rounded-xl' : 'w-28 h-28 sm:w-32 sm:h-32 rounded-2xl'
-                } overflow-hidden shadow-xl border-2 border-white/40 bg-white/95 flex items-center justify-center p-1`}
-              >
-                <img
-                  src={displayCustomImage}
-                  alt={displayHeadline}
-                  className="w-full h-full object-contain object-center drop-shadow-md"
-                />
-              </div>
-            </div>
-          )}
+
         </div>
       </div>
     </div>

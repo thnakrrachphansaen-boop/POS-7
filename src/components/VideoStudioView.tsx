@@ -62,7 +62,6 @@ interface VideoStudioViewProps {
   onUpdateMedia: (next: MediaSettings) => void;
   onUploadVideo: (file: File) => Promise<void>;
   onRemoveUploadedVideo: () => Promise<void>;
-  onOpenUrlPlayer?: () => void;
 }
 
 const SAMPLE_MARQUEE_TEXTS = [
@@ -77,7 +76,6 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({
   onUpdateMedia,
   onUploadVideo,
   onRemoveUploadedVideo,
-  onOpenUrlPlayer,
 }) => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const customImageInputRef = useRef<HTMLInputElement | null>(null);
@@ -279,13 +277,7 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({
       fileInputRef.current?.click();
       return;
     }
-    if (source === 'url') {
-      setExpandedEditor((prev) => (prev === 'url' ? null : 'url'));
-      window.setTimeout(() => {
-        urlInlineInputRef.current?.focus();
-      }, 40);
-      return;
-    }
+    if (source === 'url') { setExpandedEditor((prev) => prev === 'url' ? null : 'url'); return; }
     setExpandedEditor((prev) => (prev === 'preset' ? null : 'preset'));
   };
 
@@ -311,7 +303,7 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({
       <input
         ref={fileInputRef}
         type="file"
-        accept="video/mp4,video/webm,video/quicktime,video/*,image/gif,image/webp"
+        accept="video/mp4,video/webm,video/quicktime,video/*,image/png,image/jpeg,image/gif,image/webp"
         onChange={handleFileSelected}
         className="hidden"
       />
@@ -413,14 +405,10 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({
             <button
               type="button"
               onClick={() => update('sourceType', 'url')}
-              className={`py-2 px-2 rounded-lg text-xs font-display font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
-                media.sourceType === 'url'
-                  ? 'bg-white text-[#00883D] shadow-xs'
-                  : 'text-slate-600'
-              }`}
+              className={`py-2 px-2 rounded-lg text-xs font-display font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${media.sourceType === 'url' ? 'bg-white text-[#00883D] shadow-xs' : 'text-slate-600'}`}
             >
-              <Link2 className="w-3.5 h-3.5 text-slate-600" />
-              <span>ลิงก์วิดีโอ URL</span>
+              <Link2 className="w-3.5 h-3.5 text-[#00883D]" />
+              <span>เพิ่มลิงก์ URL</span>
             </button>
           </div>
 
@@ -730,16 +718,6 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({
                   {urlFeedback.text}
                 </p>
               )}
-              {onOpenUrlPlayer && (
-                <button
-                  type="button"
-                  onClick={onOpenUrlPlayer}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#EAFBF1] hover:bg-[#d7f7e4] text-xs font-display font-bold text-[#00883D] cursor-pointer transition-colors"
-                >
-                  <Link2 className="w-3.5 h-3.5" />
-                  <span>เปิดในเครื่องเล่นวิดีโอ URL (PLAY / ปรับเสียง / เต็มจอ)</span>
-                </button>
-              )}
             </div>
           )}
 
@@ -832,14 +810,6 @@ export const VideoStudioView: React.FC<VideoStudioViewProps> = ({
                         ? `พร้อมใช้งาน · ${media.uploadedVideoName || 'ไฟล์ในเครื่อง'}`
                         : 'ยังไม่ได้อัปโหลดไฟล์ VDO',
                       icon: Upload,
-                    },
-                    {
-                      id: 'url',
-                      label: 'ลิงก์วิดีโอ URL',
-                      statusText: media.videoUrl.trim()
-                        ? 'พร้อมใช้งาน · เชื่อมต่อลิงก์แล้ว'
-                        : 'ยังไม่ได้ใส่ลิงก์วิดีโอ URL',
-                      icon: Link2,
                     },
                   ] as {
                     id: VideoSourceType;
