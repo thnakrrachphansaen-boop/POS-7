@@ -87,7 +87,7 @@ jobs:
               source = path.read_text(encoding="utf-8")
               if mirror in source:
                   continue
-              updated = source.replace("mavenCentral()", mirror + "\\n            mavenCentral()")
+              updated = source.replace("mavenCentral()", mirror + "\n            mavenCentral()")
               if updated == source:
                   print(f"No Maven Central repository declaration in {path}; skipped.")
                   continue
