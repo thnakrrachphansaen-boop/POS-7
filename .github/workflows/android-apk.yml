@@ -637,14 +637,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
-          # Use the dedicated app icon artwork uploaded for the launcher.
-          # Do not substitute the in-app POS-7 logo (public/pos7-logo.svg).
-          test -s public/icon.svg
-          grep -q '<svg' public/icon.svg
-          convert -background none public/icon.svg -resize 512x512 -gravity center -extent 512x512 /tmp/pos7-launcher-icon.png
-          convert /tmp/pos7-launcher-icon.png -strip public/icon.png
-          cp public/icon.png dist/icon.png
-          cmp -s public/icon.png dist/icon.png
+          # Build the Android APK launcher icon from the existing POS-7 app logo.
+          # Only Android launcher resources are changed; web/PWA icon files stay untouched.
+          test -s public/pos7-logo.svg
+          grep -q '<svg' public/pos7-logo.svg
+          convert -background none public/pos7-logo.svg -resize 512x512 -gravity center -extent 512x512 /tmp/pos7-launcher-icon.png
           convert /tmp/pos7-launcher-icon.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
           convert /tmp/pos7-launcher-icon.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
           convert /tmp/pos7-launcher-icon.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
@@ -659,7 +656,7 @@ jobs:
           convert /tmp/pos7-launcher-icon.png -resize 300x300 -gravity center -background none -extent 432x432 android/app/src/main/res/drawable/ic_launcher_foreground.png
           cat > android/app/src/main/res/values/ic_launcher_background.xml <<'EOF'
           <resources>
-            <color name="ic_launcher_background">#064B38</color>
+            <color name="ic_launcher_background">#07162B</color>
           </resources>
           EOF
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
@@ -697,7 +694,7 @@ jobs:
           grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
           grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' android/app/src/main/AndroidManifest.xml
           identify android/app/src/main/res/mipmap-mdpi/ic_launcher.png
-          echo "Android launcher icon resources generated from public/icon.svg and verified."
+          echo "Android launcher icon resources generated from public/pos7-logo.svg; web/PWA icons unchanged."
 
       - name: Build APK
         working-directory: android
