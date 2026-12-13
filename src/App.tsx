@@ -42,6 +42,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   footerText: '',
   promptPayId: '',
   promptPayAccountName: '',
+  maskPromptPayId: true,
   showQuickQrMenu: true,
   soundEnabled: true,
   keepScreenOn: false,
