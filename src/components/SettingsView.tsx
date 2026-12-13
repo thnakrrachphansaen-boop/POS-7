@@ -1,7 +1,7 @@
 import React, {useRef, useState} from 'react';
 import {BellRing, Bluetooth, Check, Download, ImagePlus, Palette, QrCode, RotateCcw, SlidersHorizontal, Smartphone, Store, Trash2, WalletCards, X} from 'lucide-react';
 import type {StoreSettings} from '../types/pos';
-import {formatPromptPayDisplay, validatePromptPayId} from '../utils/promptpay';
+import {formatPromptPayDisplay, formatPromptPayMasked, validatePromptPayId} from '../utils/promptpay';
 import {PromptPayQr} from './PromptPayQr';
 import {downloadCanvasImage, generatePromptPayCardCanvas} from '../utils/slipGenerator';
 import {playSuccessChime} from '../utils/sound';
@@ -371,6 +371,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               />
             </div>
           </div>
+          <label className="mt-4 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={settings.maskPromptPayId !== false}
+              onChange={(e) => handleFieldChange('maskPromptPayId', e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-emerald-700"
+            />
+            <span className="min-w-0">
+              <span className="block text-sm font-bold text-slate-800">ปิดบังหมายเลขพร้อมเพย์บางส่วน</span>
+              <span className="block mt-1 text-xs text-slate-600">ซ่อนตัวเลขบางหลักในหน้าจอและภาพส่งออกทุกจุด แต่ข้อมูลจริงใน QR ยังคงเดิมเพื่อให้สแกนรับเงินได้</span>
+            </span>
+          </label>
         </div>
 
       <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 flex flex-col items-center text-center">
@@ -388,7 +400,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             {settings.promptPayAccountName || settings.storeName}
           </p>
           <p className="font-mono-tabular text-slate-500">
-            หมายเลขพร้อมเพย์: {formatPromptPayDisplay(settings.promptPayId)}
+            หมายเลขพร้อมเพย์: {settings.maskPromptPayId !== false ? formatPromptPayMasked(settings.promptPayId) : formatPromptPayDisplay(settings.promptPayId)}
           </p>
         </div>
 
