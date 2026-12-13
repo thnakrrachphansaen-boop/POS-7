@@ -20,7 +20,8 @@ const createPersonalQrMetadata = (): PersonalQrMetadata => {
     day: '2-digit', month: '2-digit', timeZone: 'Asia/Bangkok',
   }).replace(/\//g, '');
   const buddhistYear = createdAt.getFullYear() + 543;
-  const uniquePart = String(Date.now() % 10000).padStart(4, '0');
+  // Millisecond timestamp suffix is unique within the same Thai calendar date.
+  const uniquePart = String(createdAt.getTime()).slice(-8).padStart(8, '0');
   return {transactionNo: `SC-${dayMonth}${buddhistYear}-${uniquePart}`, createdAt};
 };
 const formatCreatedAtThai = (date: Date): string => {
