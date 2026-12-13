@@ -144,6 +144,7 @@ export const PersonalQrView: React.FC<PersonalQrViewProps> = ({settings, onClose
                     <p className="text-sm font-bold text-slate-900">{accountName}</p>
                     <p className="text-xs font-semibold text-slate-600">พร้อมเพย์: {formatPromptPayDisplay(settings.promptPayId)}</p>
                   </div>
+                  <p className="w-full whitespace-nowrap text-center text-[clamp(9px,2.5vw,11px)] font-medium text-slate-600">กรุณาตรวจสอบยอดเงินและหมายเลขทำรายการก่อนชำระเงิน</p>
 
                 </div>
               </div>
