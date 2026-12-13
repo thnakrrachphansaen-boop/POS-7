@@ -49,7 +49,7 @@ interface PaymentModalProps {
 
 const createPaymentQrMetadata = () => {
   const createdAt = new Date();
-  const datePart = createdAt.toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', timeZone: 'Asia/Bangkok'}).replace(/\\//g, '');
+  const datePart = createdAt.toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', timeZone: 'Asia/Bangkok'}).replace(/\//g, '');
   const buddhistYear = createdAt.getFullYear() + 543;
   const uniquePart = String(createdAt.getTime()).slice(-8).padStart(8, '0');
   return {transactionNo: `SC-${datePart}${buddhistYear}-${uniquePart}`, createdAt};
