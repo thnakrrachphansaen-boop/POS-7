@@ -218,12 +218,20 @@ export async function generateReceiptCanvas(
 /**
  * Generates an official PromptPay QR payment card on canvas ready for instant saving/sharing.
  */
+export interface PromptPayCardMetadata {
+  transactionNo: string;
+  createdAt: Date;
+  showVerification?: boolean;
+}
+
+/** Generates the saved PromptPay QR image using the existing PromptPay payload generator. */
 export async function generatePromptPayCardCanvas(
   promptPayId: string,
   amount: number,
   settings: StoreSettings,
   showAmount = true,
   accountNameOverride?: string,
+  metadata?: PromptPayCardMetadata,
 ): Promise<HTMLCanvasElement | null> {
   const validation = validatePromptPayId(promptPayId);
   if (!validation.valid) return null;
@@ -231,42 +239,37 @@ export async function generatePromptPayCardCanvas(
 
   const canvas = document.createElement('canvas');
   const width = 560;
-  const height = 900;
+  const height = 1120;
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  // Match the saved QR card to the in-app PromptPay preview and requested reading order.
-  ctx.fillStyle = '#F8FAFC';
-  ctx.fillRect(0, 0, width, height);
-
-  ctx.fillStyle = '#0F172A';
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 26px "Prompt", sans-serif';
-  ctx.fillText('สแกนเพื่อรับเงิน', width / 2, 58);
-
-  ctx.fillStyle = '#00883D';
-  ctx.fillRect(0, 88, width, 76);
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 25px "Prompt", sans-serif';
-  ctx.fillText('POS-7 QR PAYMENT : พร้อมเพย์', width / 2, 135);
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#00883D';
+  ctx.fillRect(0, 0, width, 132);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 30px "Prompt", sans-serif';
+  ctx.fillText('POS-7 QR PAYMENT', width / 2, 54);
+  ctx.font = '600 18px "Prompt", sans-serif';
+  ctx.fillText('สแกนจ่ายผ่านแอปธนาคารได้ทุกธนาคาร', width / 2, 94);
 
   try {
     const qrCanvas = document.createElement('canvas');
     await QRCode.toCanvas(qrCanvas, payload, {
-      width: 360,
-      margin: 2,
+      width: 320, margin: 2,
       color: {dark: '#1A1D1F', light: '#FFFFFF'},
       errorCorrectionLevel: 'M',
     });
-    const qrX = (width - 360) / 2;
-    const qrY = 190;
+    const qrX = (width - 320) / 2;
+    const qrY = 164;
     ctx.fillStyle = '#FFFFFF';
     ctx.strokeStyle = '#E2E8F0';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(qrX - 16, qrY - 16, 392, 392, 20);
+    ctx.roundRect(qrX - 14, qrY - 14, 348, 348, 18);
     ctx.fill();
     ctx.stroke();
     ctx.drawImage(qrCanvas, qrX, qrY);
@@ -274,32 +277,81 @@ export async function generatePromptPayCardCanvas(
     return null;
   }
 
-  const accountName = (accountNameOverride || settings.promptPayAccountName || 'บัญชีรับเงินพร้อมเพย์').trim();
+  const accountName = (accountNameOverride || settings.promptPayAccountName || settings.storeName || 'บัญชีรับเงินพร้อมเพย์').trim();
+  const amountLabel = amount > 0 && showAmount ? formatBaht(amount) : 'ไม่กำหนดยอด';
+
   ctx.fillStyle = '#64748B';
-  ctx.font = '500 17px "Prompt", sans-serif';
+  ctx.font = '600 17px "Prompt", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('ชื่อบัญชีผู้รับเงิน', width / 2, 625);
-  ctx.fillStyle = '#0F172A';
-  ctx.font = 'bold 24px "Prompt", sans-serif';
-  ctx.fillText(accountName.slice(0, 48), width / 2, 665, 500);
+  ctx.fillText('ยอดที่ต้องชำระ', width / 2, 548);
+  ctx.fillStyle = '#00883D';
+  ctx.font = 'bold 34px "Prompt", sans-serif';
+  ctx.fillText(amountLabel, width / 2, 592);
 
   ctx.fillStyle = '#64748B';
-  ctx.font = '500 17px "Prompt", sans-serif';
-  ctx.fillText('หมายเลขพร้อมเพย์', width / 2, 720);
+  ctx.font = '500 16px "Prompt", sans-serif';
+  ctx.fillText('ชื่อบัญชี', width / 2, 642);
+  ctx.fillStyle = '#0F172A';
+  ctx.font = 'bold 22px "Prompt", sans-serif';
+  ctx.fillText(accountName.slice(0, 48), width / 2, 676, 500);
+
   ctx.fillStyle = '#00883D';
-  ctx.font = 'bold 27px "JetBrains Mono", monospace';
-  ctx.fillText(formatPromptPayMasked(promptPayId), width / 2, 765);
+  ctx.font = 'bold 20px "Prompt", sans-serif';
+  ctx.fillText(`พร้อมเพย์: ${formatPromptPayDisplay(promptPayId)}`, width / 2, 724, 510);
 
-  if (amount > 0 && showAmount) {
-    ctx.fillStyle = '#EAFBF1';
+  const transactionNo = metadata?.transactionNo || '—';
+  const createdAt = metadata?.createdAt || new Date();
+  const dateText = createdAt.toLocaleDateString('th-TH-u-ca-buddhist', {
+    day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Bangkok',
+  });
+  const timeText = createdAt.toLocaleTimeString('th-TH', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hour12: false, timeZone: 'Asia/Bangkok',
+  });
+
+  ctx.fillStyle = '#F8FAFC';
+  ctx.beginPath();
+  ctx.roundRect(32, 752, width - 64, 104, 14);
+  ctx.fill();
+  ctx.strokeStyle = '#E2E8F0';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#64748B';
+  ctx.font = '500 15px "Prompt", sans-serif';
+  ctx.fillText('หมายเลขทำรายการ', 52, 785);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#0F172A';
+  ctx.font = 'bold 17px "JetBrains Mono", monospace';
+  ctx.fillText(transactionNo, width - 52, 785);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#64748B';
+  ctx.font = '500 15px "Prompt", sans-serif';
+  ctx.fillText('วัน/เวลา', 52, 827);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#0F172A';
+  ctx.font = 'bold 15px "Prompt", sans-serif';
+  ctx.fillText(`${dateText} เวลา ${timeText} น.`, width - 52, 827);
+
+  if (metadata?.showVerification !== false) {
+    ctx.fillStyle = '#FFF7ED';
+    ctx.strokeStyle = '#FED7AA';
     ctx.beginPath();
-    ctx.roundRect(70, 795, width - 140, 58, 14);
+    ctx.roundRect(32, 878, width - 64, 94, 14);
     ctx.fill();
+    ctx.stroke();
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#9A3412';
+    ctx.font = 'bold 17px "Prompt", sans-serif';
+    ctx.fillText('ตรวจสอบรายการ', 52, 914);
+    ctx.font = '500 15px "Prompt", sans-serif';
+    ctx.fillText('กรุณาตรวจสอบยอดเงินและหมายเลขทำรายการก่อนชำระเงิน', 52, 944, 456);
+  } else {
     ctx.fillStyle = '#00883D';
-    ctx.font = 'bold 23px "JetBrains Mono", monospace';
-    ctx.fillText(formatBaht(amount), width / 2, 832);
+    ctx.font = 'bold 25px "Prompt", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ขอบคุณที่ใช้บริการ', width / 2, 930);
   }
-
   return canvas;
 }
 
