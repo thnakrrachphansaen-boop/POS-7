@@ -47,6 +47,14 @@ interface PaymentModalProps {
   }) => Transaction;
 }
 
+const createPaymentQrMetadata = () => {
+  const createdAt = new Date();
+  const datePart = createdAt.toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', timeZone: 'Asia/Bangkok'}).replace(/\\//g, '');
+  const buddhistYear = createdAt.getFullYear() + 543;
+  const uniquePart = String(createdAt.getTime()).slice(-8).padStart(8, '0');
+  return {transactionNo: `SC-${datePart}${buddhistYear}-${uniquePart}`, createdAt};
+};
+
 export const PaymentModal: React.FC<PaymentModalProps> = ({
   isOpen,
   totalAmount,
@@ -71,6 +79,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [showFullPromptPay, setShowFullPromptPay] = useState<boolean>(false);
+  const [qrCardMetadata, setQrCardMetadata] = useState(() => createPaymentQrMetadata());
 
   const modalRef = useRef<HTMLDivElement | null>(null);
 
@@ -85,6 +94,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
       setIsClosingEffect(false);
       setActionFeedback(null);
       setShowFullPromptPay(false);
+      setQrCardMetadata(createPaymentQrMetadata());
     }
   }, [isOpen, initialMethod, totalAmount]);
 
@@ -210,7 +220,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     if (isExporting) return;
     setIsExporting(true);
     try {
-      const canvas = await generatePromptPayCardCanvas(settings.promptPayId, targetAmount, settings);
+      const canvas = await generatePromptPayCardCanvas(settings.promptPayId, targetAmount, settings, true, settings.promptPayAccountName || settings.storeName, {...qrCardMetadata, showVerification: true, purposeLabel: 'สำหรับรับเงิน'});
       if (!canvas) {
         showFeedback('ไม่สามารถสร้างรูปภาพ QR ได้');
         return;
@@ -235,7 +245,7 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
     if (isExporting) return;
     setIsExporting(true);
     try {
-      const canvas = await generatePromptPayCardCanvas(settings.promptPayId, targetAmount, settings);
+      const canvas = await generatePromptPayCardCanvas(settings.promptPayId, targetAmount, settings, true, settings.promptPayAccountName || settings.storeName, {...qrCardMetadata, showVerification: true, purposeLabel: 'สำหรับรับเงิน'});
       if (!canvas) {
         showFeedback('ไม่สามารถสร้างรูปภาพ QR ได้');
         return;
