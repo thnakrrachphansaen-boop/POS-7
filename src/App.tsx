@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import QRCode from 'qrcode';
 import {ArrowLeft, ChevronLeft, Settings, User} from 'lucide-react';
 import {BlankLabelStudio} from './components/BlankLabelStudio';
 import {CalculatorView} from './components/CalculatorView';
@@ -20,6 +21,7 @@ import type {
   VideoSourceType,
 } from './types/pos';
 import {formatThaiDateTime, generateReceiptNo} from './utils/format';
+import {generatePromptPayPayload, validatePromptPayId, formatPromptPayMasked, formatPromptPayDisplay} from './utils/promptpay';
 import {
   clearUploadedVideo,
   getUploadedVideo,
@@ -276,10 +278,32 @@ export default function App() {
 
   useEffect(() => {
     const bridge = (window as any).POS7FileBridge;
-    if (typeof bridge?.updateWidgetData === 'function') {
-      bridge.updateWidgetData(settings.storeName || settings.driverName || '', settings.driverSubInfo || '');
-    }
-  }, [settings.storeName, settings.driverName, settings.driverSubInfo]);
+    if (typeof bridge?.updateWidgetData !== 'function') return;
+    let cancelled = false;
+    const updateNativeWidget = async () => {
+      let qrDataUrl = '';
+      if (validatePromptPayId(settings.promptPayId).valid) {
+        try {
+          const payload = generatePromptPayPayload(settings.promptPayId, 0);
+          qrDataUrl = await QRCode.toDataURL(payload, {width: 240, margin: 1, errorCorrectionLevel: 'M'});
+        } catch { qrDataUrl = ''; }
+      }
+      if (cancelled) return;
+      const accountName = settings.promptPayAccountName || settings.storeName || 'บัญชีรับเงินพร้อมเพย์';
+      const promptPayDisplay = settings.maskPromptPayId !== false
+        ? formatPromptPayMasked(settings.promptPayId)
+        : formatPromptPayDisplay(settings.promptPayId);
+      bridge.updateWidgetData(
+        settings.storeName || settings.driverName || '',
+        settings.driverSubInfo || '',
+        accountName,
+        promptPayDisplay,
+        qrDataUrl,
+      );
+    };
+    void updateNativeWidget();
+    return () => { cancelled = true; };
+  }, [settings.storeName, settings.driverName, settings.driverSubInfo, settings.promptPayId, settings.promptPayAccountName, settings.maskPromptPayId]);
 
   useEffect(() => {
     const palettes = {
