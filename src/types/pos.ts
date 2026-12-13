@@ -27,6 +27,8 @@ export interface StoreSettings {
   footerText: string;
   promptPayId: string;
   promptPayAccountName: string;
+  /** Hide part of the PromptPay ID anywhere it is displayed; QR payload remains unchanged. */
+  maskPromptPayId?: boolean;
   personalQrPromptPayId?: string;
   personalQrAccountName?: string;
   showQuickQrMenu?: boolean;
