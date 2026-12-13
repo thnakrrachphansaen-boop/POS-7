@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {Check, Download, QrCode, Share2} from 'lucide-react';
 import type {StoreSettings} from '../types/pos';
-import {formatPromptPayDisplay, validatePromptPayId} from '../utils/promptpay';
+import {formatPromptPayDisplay, formatPromptPayMasked, validatePromptPayId} from '../utils/promptpay';
 import {PromptPayQr} from './PromptPayQr';
 import {downloadCanvasImage, generatePromptPayCardCanvas, shareCanvasImage} from '../utils/slipGenerator';
 import {playSuccessChime} from '../utils/sound';
@@ -142,7 +142,7 @@ export const PersonalQrView: React.FC<PersonalQrViewProps> = ({settings, onClose
                   )}
                   <div className="w-full space-y-1 text-center">
                     <p className="text-sm font-bold text-slate-900">{accountName}</p>
-                    <p className="text-xs font-semibold text-slate-600">พร้อมเพย์: {formatPromptPayDisplay(settings.promptPayId)}</p>
+                    <p className="text-xs font-semibold text-slate-600">พร้อมเพย์: {settings.maskPromptPayId !== false ? formatPromptPayMasked(settings.promptPayId) : formatPromptPayDisplay(settings.promptPayId)}</p>
                   </div>
                   <p className="w-full whitespace-nowrap text-center text-[clamp(9px,2.5vw,11px)] font-medium text-slate-600">กรุณาตรวจสอบยอดเงินและหมายเลขทำรายการก่อนชำระเงิน</p>
 
