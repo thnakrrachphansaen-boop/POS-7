@@ -299,7 +299,7 @@ export async function generatePromptPayCardCanvas(
 
   ctx.fillStyle = '#00883D';
   ctx.font = 'bold 20px "Prompt", sans-serif';
-  ctx.fillText(`พร้อมเพย์: ${formatPromptPayDisplay(promptPayId)}`, width / 2, 660, 650);
+  ctx.fillText(`พร้อมเพย์: ${settings.maskPromptPayId !== false ? formatPromptPayMasked(promptPayId) : formatPromptPayDisplay(promptPayId)}`, width / 2, 660, 650);
 
   const transactionNo = metadata?.transactionNo || '—';
   const createdAt = metadata?.createdAt || new Date();
