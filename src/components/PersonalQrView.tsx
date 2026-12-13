@@ -95,67 +95,77 @@ export const PersonalQrView: React.FC<PersonalQrViewProps> = ({settings, onClose
           </div>
         </div>
       )}
-      <div className="fixed inset-0 z-[85] overflow-y-auto bg-slate-50 p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]" role="dialog" aria-modal="true" aria-label="QR รับเงินด่วน">
-        <div className="mx-auto w-full max-w-md">
-          <div className="mb-3 flex justify-end">
-            <button type="button" onClick={onClose} className="h-10 w-10 rounded-full bg-white border border-slate-200 text-slate-700 text-xl shadow-sm" aria-label="ปิด QR">×</button>
-          </div>
-          <div className="w-full space-y-5">
-            <div className="w-full rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 text-left space-y-3">
-              <div className="flex items-center gap-2">
-                <QrCode className="w-5 h-5 text-[#00883D]" />
-                <div>
-                  <h3 className="font-display font-bold text-sm text-slate-800">QR รับเงินด่วน</h3>
-                  <p className="text-[11px] text-slate-500">สร้าง QR เพื่อส่งให้ผู้โอน ไม่บันทึกเป็นรายได้ร้าน</p>
-                </div>
+      <div className="fixed inset-0 z-[85] overflow-y-auto bg-[#F2F5F7] pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]" role="dialog" aria-modal="true" aria-label="QR รับเงินด่วน">
+        <div className="mx-auto w-full max-w-md px-4">
+          <div className="mb-4 flex items-center justify-between rounded-2xl bg-[#00883D] px-4 py-3 text-white shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15"><QrCode className="h-5 w-5" /></div>
+              <div>
+                <h3 className="font-display text-base font-extrabold">QR รับเงินด่วน</h3>
+                <p className="mt-0.5 text-[11px] text-white/85">สแกนจ่ายผ่านแอปธนาคาร</p>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+            </div>
+            <button type="button" onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-2xl leading-none text-white" aria-label="ปิด QR">×</button>
+          </div>
+
+          <div className="space-y-3">
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="mb-3 text-xs font-bold text-slate-700">เลือกรูปแบบยอดเงิน</p>
+              <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
                 <button type="button" onClick={() => setPersonalQrMode('open')} aria-pressed={personalQrMode === 'open'}
-                  className={`rounded-xl border p-3 text-left ${personalQrMode === 'open' ? 'border-[#00B14F] bg-emerald-50 text-[#00883D]' : 'border-slate-200 text-slate-600'}`}>
-                  <span className="block text-sm font-bold">ไม่กำหนดยอด</span><span className="block text-[11px] mt-1">ให้ผู้โอนกรอกยอดเอง</span>
+                  className={`min-h-11 rounded-lg px-2 py-2 text-center text-xs font-bold transition-colors ${personalQrMode === 'open' ? 'bg-white text-[#00883D] shadow-sm ring-1 ring-slate-200' : 'text-slate-500'}`}>
+                  ไม่กำหนดยอด
                 </button>
                 <button type="button" onClick={() => setPersonalQrMode('fixed')} aria-pressed={personalQrMode === 'fixed'}
-                  className={`rounded-xl border p-3 text-left ${personalQrMode === 'fixed' ? 'border-[#00B14F] bg-emerald-50 text-[#00883D]' : 'border-slate-200 text-slate-600'}`}>
-                  <span className="block text-sm font-bold">กำหนดยอด</span><span className="block text-[11px] mt-1">ล็อกยอดเงินใน QR</span>
+                  className={`min-h-11 rounded-lg px-2 py-2 text-center text-xs font-bold transition-colors ${personalQrMode === 'fixed' ? 'bg-white text-[#00883D] shadow-sm ring-1 ring-slate-200' : 'text-slate-500'}`}>
+                  กำหนดยอด
                 </button>
               </div>
               {personalQrMode === 'fixed' && (
-                <label className="block text-xs font-semibold text-slate-600 space-y-1">
+                <label className="mt-3 block space-y-1.5 text-xs font-semibold text-slate-600">
                   จำนวนเงินที่ต้องการกำหนด (บาท)
-                  <input type="number" min="0.01" step="0.01" inputMode="decimal" value={personalQrAmount}
-                    onChange={(e) => setPersonalQrAmount(e.target.value)} placeholder="กรอกจำนวนเงิน"
-                    className="w-full h-11 px-3 rounded-xl border border-slate-200 text-sm text-slate-800" />
+                  <div className="flex h-12 items-center rounded-xl border border-slate-200 bg-white px-3 focus-within:border-[#00883D]">
+                    <span className="mr-2 text-sm font-bold text-slate-400">฿</span>
+                    <input type="number" min="0.01" step="0.01" inputMode="decimal" value={personalQrAmount}
+                      onChange={(e) => setPersonalQrAmount(e.target.value)} placeholder="0.00"
+                      className="h-full min-w-0 flex-1 bg-transparent text-lg font-bold text-slate-900 outline-none" />
+                  </div>
                 </label>
               )}
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="flex flex-col items-center gap-3 p-5 text-center">
-                  {promptPayValid ? (
-                    <div className="rounded-xl border border-slate-100 bg-white p-2"><PromptPayQr promptPayId={settings.promptPayId} amount={amount} size={180} /></div>
-                  ) : (
-                    <div className="flex h-[196px] w-[196px] items-center justify-center rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">กรุณาตั้งค่าหมายเลขพร้อมเพย์ให้ถูกต้อง</div>
-                  )}
-                  {personalQrMode === 'fixed' && amount > 0 && (
-                    <div className="w-full rounded-xl bg-emerald-50 px-3 py-2 text-center">
-                      <p className="text-[11px] font-semibold text-slate-600">ยอดที่ต้องชำระ</p>
-                      <p className="text-2xl font-extrabold text-[#00883D]">{displayedAmount}</p>
-                    </div>
-                  )}
-                  <div className="w-full space-y-1 text-center">
-                    <p className="text-sm font-bold text-slate-900">{accountName}</p>
-                    <p className="text-xs font-semibold text-slate-600">พร้อมเพย์: {settings.maskPromptPayId !== false ? formatPromptPayMasked(settings.promptPayId) : formatPromptPayDisplay(settings.promptPayId)}</p>
-                  </div>
-                  <p className="w-full whitespace-nowrap text-center text-[clamp(9px,2.5vw,11px)] font-medium text-slate-600">กรุณาตรวจสอบยอดเงินและหมายเลขทำรายการก่อนชำระเงิน</p>
+            </section>
 
-                </div>
+            <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="border-b border-slate-100 px-4 py-3 text-center">
+                <p className="text-[11px] font-semibold text-slate-500">บัญชีผู้รับเงิน</p>
+                <p className="mt-1 text-sm font-extrabold text-slate-900">{accountName}</p>
+                <p className="mt-1 text-xs font-semibold text-slate-600">พร้อมเพย์ {settings.maskPromptPayId !== false ? formatPromptPayMasked(settings.promptPayId) : formatPromptPayDisplay(settings.promptPayId)}</p>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button type="button" disabled={personalQrBusy || !promptPayValid || !amountIsValid} onClick={handleSave}
-                  className="h-11 rounded-xl bg-[#00883D] text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"><Download className="w-4 h-4" /> บันทึก QR</button>
-                <button type="button" disabled={personalQrBusy || !promptPayValid || !amountIsValid} onClick={handleShare}
-                  className="h-11 rounded-xl border border-[#00883D] text-[#00883D] text-xs font-bold flex items-center justify-center gap-1.5 disabled:opacity-50"><Share2 className="w-4 h-4" /> แชร์ QR</button>
+              <div className="flex flex-col items-center px-4 pb-4 pt-4 text-center">
+                {personalQrMode === 'fixed' && amount > 0 && (
+                  <div className="mb-3 w-full rounded-xl bg-emerald-50 px-3 py-2">
+                    <p className="text-[11px] font-semibold text-slate-500">ยอดที่ต้องชำระ</p>
+                    <p className="mt-0.5 text-2xl font-extrabold text-[#00883D]">{displayedAmount}</p>
+                  </div>
+                )}
+                {promptPayValid ? (
+                  <div className="rounded-2xl border border-slate-100 bg-white p-2 shadow-[0_2px_12px_rgba(15,23,42,0.05)]">
+                    <PromptPayQr promptPayId={settings.promptPayId} amount={amount} size={220} />
+                  </div>
+                ) : (
+                  <div className="flex h-[236px] w-[236px] items-center justify-center rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">กรุณาตั้งค่าหมายเลขพร้อมเพย์ให้ถูกต้อง</div>
+                )}
+                <p className="mt-3 text-[11px] font-medium text-slate-500">เปิดแอปธนาคารแล้วสแกน QR เพื่อชำระเงิน</p>
+                <p className="mt-1 text-[10px] text-slate-400">โปรดตรวจสอบชื่อบัญชีและยอดเงินก่อนยืนยันการโอน</p>
               </div>
-              {personalQrFeedback && <p role="status" className="text-xs text-center font-semibold text-[#00883D]">{personalQrFeedback}</p>}
+            </section>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" disabled={personalQrBusy || !promptPayValid || !amountIsValid} onClick={handleSave}
+                className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#00883D] text-sm font-bold text-white shadow-sm disabled:opacity-50"><Download className="h-4 w-4" /> บันทึก QR</button>
+              <button type="button" disabled={personalQrBusy || !promptPayValid || !amountIsValid} onClick={handleShare}
+                className="flex h-12 items-center justify-center gap-2 rounded-xl border border-[#00883D] bg-white text-sm font-bold text-[#00883D] disabled:opacity-50"><Share2 className="h-4 w-4" /> แชร์ QR</button>
             </div>
+            {personalQrFeedback && <p role="status" className="rounded-xl bg-white px-3 py-2 text-center text-xs font-semibold text-[#00883D] shadow-sm">{personalQrFeedback}</p>}
           </div>
         </div>
       </div>

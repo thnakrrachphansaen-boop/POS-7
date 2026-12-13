@@ -346,10 +346,6 @@ export async function generatePromptPayCardCanvas(
     ctx.font = '500 15px "Prompt", sans-serif';
     ctx.fillText('ตรวจสอบ: ยอดเงินและหมายเลขทำรายการก่อนชำระเงิน', 36, 1080, width - 72);
   }
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#00883D';
-  ctx.font = 'bold 24px "Prompt", sans-serif';
-  ctx.fillText('ขอบคุณที่ใช้บริการ', width / 2, 1165);
   return canvas;
 }
 
