@@ -474,7 +474,7 @@ jobs:
             <TextView android:id="@+id/widget_promptpay_number" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" android:textColor="#E5FBEF" android:textSize="11sp" android:gravity="center" />
             <Button android:id="@+id/widget_save_qr" android:layout_width="match_parent" android:layout_height="42dp" android:layout_marginTop="6dp" android:background="@drawable/pos7_widget_button" android:text="บันทึกภาพ QR" android:textAllCaps="false" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="12sp" />
           </LinearLayout>'''
-                    (res / 'layout/pos7_widget.xml').write_text(layout, encoding='utf-8')
+          (res / 'layout/pos7_widget.xml').write_text(layout, encoding='utf-8')
           (res / 'drawable/pos7_widget_bg.xml').write_text('''<shape xmlns:android="http://schemas.android.com/apk/res/android"><corners android:radius="16dp"/><gradient android:angle="0" android:startColor="#006B35" android:endColor="#45D483"/><padding android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp"/></shape>''', encoding='utf-8')
           (res / 'drawable/pos7_widget_button.xml').write_text('''<shape xmlns:android="http://schemas.android.com/apk/res/android"><corners android:radius="10dp"/><solid android:color="#00883D"/><stroke android:width="1dp" android:color="#80FFFFFF"/></shape>''', encoding='utf-8')
           print('POS-7 widget provider, resizeable widget layout, deep links and dynamic shortcuts configured.')
