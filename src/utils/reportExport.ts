@@ -73,7 +73,7 @@ export async function exportTransactionsXlsx(
     const wb = XLSX.utils.book_new();
     wb.Props = {Title: 'รายงานบัญชี POS-7', Subject: 'รายได้และประวัติบิล', Author: settings.storeName || 'POS-7'};
     const rows = [...transactions].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
-    const detailHeader = ['เลขที่บิล', 'วันที่', 'เวลา', 'วันที่และเวลา', 'ช่องทางชำระเงิน', 'ยอดชำระรวม (บาท)', 'เงินสด (บาท)', 'พร้อมเพย์ (บาท)', 'รับเงินสด (บาท)', 'เงินทอน (บาท)', 'หมายเหตุ'];
+    const detailHeader = ['หมายเลขทำรายการ', 'วันที่', 'เวลา', 'วันที่และเวลา', 'ช่องทางชำระเงิน', 'ยอดชำระรวม (บาท)', 'เงินสด (บาท)', 'พร้อมเพย์ (บาท)', 'รับเงินสด (บาท)', 'เงินทอน (บาท)', 'หมายเหตุ'];
     const details = scope === 'all'
       ? [detailHeader, ...rows.map((tx) => {
           const date = new Date(tx.createdAt);
@@ -183,11 +183,9 @@ async function drawReportPage(
         if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 1038, 72, 112, 112);
       } catch { /* optional logo */ }
     }
-    const driverName = settings.driverName?.trim() || '';
     text('รายงานรายได้ POS-7', 90, 125, 34, green, 700);
-    text(driverName, 90, 170, 27, ink, 700);
-    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate}    จัดทำ ${generatedAt}`, 90, 220, 19, muted);
-    line(90, 275, 1150, 275, green, 5);
+    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate}    จัดทำ ${generatedAt}`, 90, 180, 19, muted);
+    line(90, 225, 1150, 225, green, 5);
 
     const totals = summarize(transactions);
     const cards = [
@@ -241,13 +239,11 @@ async function drawReportPage(
     text('#POS-7', canvas.width / 2, 1630, 22, muted, 700);
     ctx.restore();
   } else {
-    const driverName = settings.driverName?.trim() || '';
     text('รายละเอียดประวัติบิล POS-7', 90, 112, 38, green, 700);
-    text(driverName, 90, 160, 27, ink, 700);
-    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate}    จัดทำ ${generatedAt}`, 90, 205, 19, muted);
-    line(90, 245, 1150, 245, green, 5);
+    text(`ช่วงวันที่ ${fromDate} ถึง ${toDate}    จัดทำ ${generatedAt}`, 90, 165, 19, muted);
+    line(90, 205, 1150, 205, green, 5);
     const cols = [90, 300, 565, 830, 1030];
-    text('เลขที่บิล', cols[0], 305, 19, green, 700);
+    text('หมายเลขทำรายการ', cols[0], 305, 19, green, 700);
     text('วันที่และเวลา', cols[1], 305, 19, green, 700);
     text('ช่องทาง', cols[2], 305, 19, green, 700);
     text('ยอดชำระ (บาท)', cols[3], 305, 19, green, 700);
