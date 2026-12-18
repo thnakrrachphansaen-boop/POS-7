@@ -1,16 +1,12 @@
 import React, {useEffect, useRef, useState} from 'react';
 import QRCode from 'qrcode';
 import {ArrowLeft, ChevronLeft, Settings, User} from 'lucide-react';
-import {BlankLabelStudio} from './components/BlankLabelStudio';
 import {CalculatorView} from './components/CalculatorView';
-import {HistoryView} from './components/HistoryView';
 import {OrderLabelModal} from './components/OrderLabelModal';
 import {PersonalQrView} from './components/PersonalQrView';
 import {PaymentModal} from './components/PaymentModal';
 import {PosTerminal} from './components/PosTerminal';
-import {SettingsView} from './components/SettingsView';
 import {SideMenuDrawer} from './components/SideMenuDrawer';
-import {VideoStudioView} from './components/VideoStudioView';
 import type {
   MediaSettings,
   MotionPresetId,
@@ -29,6 +25,12 @@ import {
 } from './utils/mediaDb';
 import {inferVideoMimeType} from './utils/videoSource';
 import {playSuccessChime} from './utils/sound';
+
+// Defer secondary screens until the user opens them to reduce initial JS work.
+const BlankLabelStudio = React.lazy(() => import('./components/BlankLabelStudio').then((m) => ({default: m.BlankLabelStudio})));
+const HistoryView = React.lazy(() => import('./components/HistoryView').then((m) => ({default: m.HistoryView})));
+const SettingsView = React.lazy(() => import('./components/SettingsView').then((m) => ({default: m.SettingsView})));
+const VideoStudioView = React.lazy(() => import('./components/VideoStudioView').then((m) => ({default: m.VideoStudioView})));
 
 const SETTINGS_STORAGE_KEY = 'pos7_clean_settings_v1';
 const MEDIA_STORAGE_KEY = 'pos7_clean_media_v1';
@@ -550,6 +552,7 @@ export default function App() {
 
           {/* Main Content Workspace */}
           <main className={`app-main flex-1 min-h-0 w-full max-w-7xl mx-auto px-3.5 sm:px-6 py-3.5 sm:py-5 pb-safe ${activeTab === 'home' ? 'app-main-home' : 'overflow-y-auto'}`}>
+            <React.Suspense fallback={null}>
             {activeTab !== 'home' && activeTab !== 'calculator' && (
           <div className="mb-4 flex items-center justify-between gap-3">
             <button
@@ -619,6 +622,7 @@ export default function App() {
           />
         )}
 
+            </React.Suspense>
           </main>
 
           {/* Clean Footer (Desktop & Tablet) */}
