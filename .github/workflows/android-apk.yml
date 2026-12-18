@@ -33,6 +33,7 @@ on:
       - feat/pos7-clean-edition
       - fix/pos7-brand-logo-build208
       - fix/pos7-quick-qr-design-build274
+      - fix/pos7-icon-payment-info-performance
   workflow_dispatch:
 
 permissions:
@@ -673,11 +674,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y imagemagick
           mkdir -p android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
-          # Use the dedicated app icon artwork uploaded for the launcher.
-          # Do not substitute the in-app POS-7 logo (public/pos7-logo.svg).
-          test -s public/icon.svg
-          grep -q '<svg' public/icon.svg
-          convert -background none public/icon.svg -resize 512x512 -gravity center -extent 512x512 /tmp/pos7-launcher-icon.png
+          # Use the same POS-7 logo artwork shown in the app header.
+          test -s public/pos7-logo.svg
+          grep -q '<svg' public/pos7-logo.svg
+          convert -background none public/pos7-logo.svg -resize 512x512 -gravity center -extent 512x512 /tmp/pos7-launcher-icon.png
           convert /tmp/pos7-launcher-icon.png -strip public/icon.png
           cp public/icon.png dist/icon.png
           cmp -s public/icon.png dist/icon.png
