@@ -724,20 +724,33 @@ jobs:
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             cmp -s android/app/src/main/res/mipmap-$density/ic_launcher.png android/app/src/main/res/mipmap-$density/ic_launcher_round.png
           done
-          identify -format '%wx%h %m\\n' public/icon.svg public/icon.png /tmp/pos7-launcher-icon.png
+          identify -format '%wx%h %m\\n' public/pos7-logo.svg public/icon.png /tmp/pos7-launcher-icon.png
           test "$(identify -format '%wx%h' /tmp/pos7-launcher-icon.png)" = "512x512"
-          sha256sum public/icon.svg public/icon.png /tmp/pos7-launcher-icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          sha256sum public/pos7-logo.svg public/icon.png /tmp/pos7-launcher-icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
           test -s android/app/src/main/res/drawable/ic_launcher_foreground.png
           grep -q 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
           grep -q 'android:roundIcon="@mipmap/ic_launcher_round"' android/app/src/main/AndroidManifest.xml
           identify android/app/src/main/res/mipmap-mdpi/ic_launcher.png
-          echo "Android launcher icon resources generated from public/icon.svg and verified."
+          echo "Android launcher icon resources generated from public/pos7-logo.svg and verified."
 
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
+
+      - name: Verify launcher icon is packaged in APK
+        working-directory: android
+        shell: bash
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$AAPT"
+          "$AAPT" dump badging "$APK" | tee /tmp/pos7-apk-badging.txt
+          grep -q "application:.*icon='" /tmp/pos7-apk-badging.txt
+          grep -q "application-icon-" /tmp/pos7-apk-badging.txt
+          echo "Verified: the built APK contains a launcher icon resource."
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
