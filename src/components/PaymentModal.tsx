@@ -358,9 +358,19 @@ export const PaymentModal: React.FC<PaymentModalProps> = ({
             </div>
 
             <div className="flex flex-col items-start justify-center min-w-0">
+              {(settings.storeName.trim() || settings.driverName.trim()) && (
+                <p className="font-display font-extrabold text-[clamp(10px,2.8vw,16px)] sm:text-base text-[#1A1D1F] leading-snug max-w-full whitespace-normal break-words">
+                  {settings.storeName.trim() || settings.driverName.trim()}
+                </p>
+              )}
+              {settings.driverSubInfo?.trim() && (
+                <p className="font-display font-bold text-[clamp(9px,2.4vw,13px)] sm:text-sm text-[#00883D] leading-tight mt-0.5 max-w-full whitespace-normal break-words">
+                  {settings.driverSubInfo.trim()}
+                </p>
+              )}
               <time
                 dateTime={now.toISOString()}
-                className="text-[clamp(9px,2.4vw,12px)] font-mono-tabular font-semibold text-slate-600 leading-tight mt-1 max-w-full whitespace-nowrap tabular-nums"
+                className="text-[clamp(8px,2.1vw,11px)] font-mono-tabular font-semibold text-slate-600 leading-tight mt-0.5 max-w-full whitespace-nowrap tabular-nums"
               >
                 {formatThaiDateTime(now)} น.
               </time>
